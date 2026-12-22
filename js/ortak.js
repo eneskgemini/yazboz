@@ -36,6 +36,7 @@ const METIN = {
   SIK_AYNI: 'İki şık aynı olamaz.',
   SORU_VAR: 'Bu soru zaten var.',
   KONU_AZ: 'Bir konuda en az 10 soru kalmalı. Önce yenisini ekle.',
+  CAY_BEKLE: 'Az önce istedin, birkaç saat sonra tekrar isteyebilirsin.',
   VIDEO_EKSIK: 'Video sonuna kadar izlenmeden enerji gelmiyor.',
 };
 let uyariZ;

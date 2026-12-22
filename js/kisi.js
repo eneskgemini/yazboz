@@ -1,10 +1,10 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=18';
-import { GOOGLE } from './ayar.js?v=18';
-import * as ses from './ses.js?v=18';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=18';
-import { ROZET, kapak } from './rozet.js?v=18';
-import { sesSimge } from './resim.js?v=18';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=19';
+import { GOOGLE } from './ayar.js?v=19';
+import * as ses from './ses.js?v=19';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=19';
+import { ROZET, kapak } from './rozet.js?v=19';
+import { sesSimge } from './resim.js?v=19';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
@@ -12,12 +12,17 @@ const A = () => ({ p_anahtar: kayit.profil });
 export const cagirP = async (f, v = {}) => { const j = await cagir(f, { ...A(), ...v }); if (j?.ben) koy(j); return j; };
 
 function koy(j) {
-  const eski = P; P = j;
+  const eski = P; P = j; j.veresiye ??= [];
   if (dinlenen !== j.ben.id) { dinlenen = j.ben.id; kisiDinle(j.ben.id, yenile); }
   if (eski) {
     const yeni = j.davetler.find(d => !eski.davetler.some(e => e.kod === d.kod && e.an === d.an));
     if (yeni && !kanca.odada()) davetGoster(yeni);
     else if (j.istekler.some(i => !i.benden && !eski.istekler.some(e => e.id === i.id)) && !kanca.odada()) { bildir('Yeni arkadaşlık isteğin var.'); ses.cin(); }
+    else if (!kanca.odada()) {   // çay isteyen ya da borcunu silen olduysa haber ver
+      const eskisi = v => eski.veresiye.find(e => e.id === v.id && e.benden), iste = j.veresiye.find(v => v.benden && !v.okundu && eskisi(v)?.istek !== v.istek);
+      const silen = eski.veresiye.find(e => e.benden && e.adet > (j.veresiye.find(v => v.id === e.id && v.benden)?.adet ?? 0));
+      if (iste) { bildir(`${iste.ad} çayını istiyor.`); ses.cin(1); } else if (silen) { bildir(`${silen.ad} çay borcunu defterden sildi.`); ses.onay(); }
+    }
   }
   kanca.taze?.();
 }
@@ -28,7 +33,8 @@ export async function yenile() {
 }
 setInterval(() => { if (!document.hidden && !kanca.odada()) yenile(); }, 25000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) yenile(); });
-export const okunmamis = () => P ? P.davetler.length + P.istekler.filter(i => !i.benden).length : 0;
+const cayIsteyen = () => P.veresiye.filter(v => v.benden && !v.okundu);
+export const okunmamis = () => P ? P.davetler.length + P.istekler.filter(i => !i.benden).length + cayIsteyen().length : 0;
 
 /* ---------- yüzler: çay tabağının içinde fotoğraf ---------- */
 const yuzler = new Map();       // id -> { s, veri }
@@ -178,7 +184,8 @@ export async function paylas(text, url) {
 export function dostEkran() {
   sayfa('dost', 'Arkadaşlar', () => {
     const gelen = P.istekler.filter(i => !i.benden), giden = P.istekler.filter(i => i.benden);
-    return `<div class="kodum"><p>Arkadaş kodun</p><b>${P.ben.davet}</b><button class="ikinci" id="kodpaylas">Gönder</button></div>
+    return `<button class="defterac" id="defterac"><span class="kapakcik"><i>Veresiye<br>Defteri</i></span><span><b>Veresiye defteri</b><small>${kanca.kapakYazi?.() ?? ''}</small></span></button>
+    <div class="kodum"><p>Arkadaş kodun</p><b>${P.ben.davet}</b><button class="ikinci" id="kodpaylas">Gönder</button></div>
     <form class="kodekle"><input id="dkod" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Arkadaşının kodu" aria-label="Arkadaşının kodu"><button class="ana">Ekle</button></form>
     ${gelen.length ? `<h2>Gelen istekler</h2><ul class="liste">${gelen.map(istekSatir).join('')}</ul>` : ''}
     ${P.arkadaslar.length ? `<ul class="liste">${P.arkadaslar.map(k => `<li>${yuz(k)}<span class="isim">${kacis(k.ad)}<small class="${k.burada ? 'burada' : ''}">${k.burada ? 'Şu an burada' : `${sayi(k.puan)} puan`}</small></span><button class="minik dolu" data-cagir="${k.id}">Oyuna çağır</button><button class="nokta3" data-sil="${k.id}" data-ad="${kacis(k.ad)}" aria-label="${kacis(k.ad)} için seçenekler">⋮</button></li>`).join('')}</ul>`
@@ -186,6 +193,7 @@ export function dostEkran() {
     ${giden.length ? `<h2>Cevap beklenenler</h2><ul class="liste">${giden.map(k => `<li>${yuz(k)}<span class="isim">${kacis(k.ad)}</span><button class="minik" data-red="${k.id}">Geri çek</button></li>`).join('')}</ul>` : ''}`;
   });
   if (!P) return;
+  $('#defterac').onclick = () => { ses.dokun(true); kanca.sekme('veresiye'); };
   $('#kodpaylas').onclick = () => paylas(`Yazboz'da arkadaş olalım. Kodum: ${P.ben.davet}`, davetLink());
   const f = $('.kodekle'); f.onsubmit = e => { e.preventDefault(); mesgul($('button', f), async () => { const k = $('#dkod').value.trim(); if (k.length < 6) throw new Error('KISI_YOK'); await cagirP('arkadas_ekle', { p_davet: k }); bildir('İstek gönderildi.'); dostEkran(); }); };
   istekBagla(dostEkran);
@@ -206,11 +214,11 @@ export async function odayaGir(kod) { kanca.gir(await cagir('odaya_gir', { ...A(
 export function haberEkran() {
   sayfa('haber', 'Bildirimler', () => {
     const gelen = P.istekler.filter(i => !i.benden);
-    if (!gelen.length && !P.davetler.length) return '<p class="bosyazi">Şimdilik haber yok. Arkadaşların seni oyuna çağırınca burada görürsün.</p>';
-    return `<ul class="liste">${P.davetler.map(d => `<li>${yuz(d)}<span class="isim">${kacis(d.ad)}<small>Seni oyuna çağırdı</small></span><button class="minik dolu" data-katil="${d.kod}">Katıl</button><button class="minik" data-gec="${d.kod}">Sil</button></li>`).join('')}${gelen.map(istekSatir).join('')}</ul>`;
+    if (!gelen.length && !P.davetler.length && !cayIsteyen().length) return '<p class="bosyazi">Şimdilik haber yok. Arkadaşların seni oyuna çağırınca burada görürsün.</p>';
+    return `<ul class="liste">${P.davetler.map(d => `<li>${yuz(d)}<span class="isim">${kacis(d.ad)}<small>Seni oyuna çağırdı</small></span><button class="minik dolu" data-katil="${d.kod}">Katıl</button><button class="minik" data-gec="${d.kod}">Sil</button></li>`).join('')}${cayIsteyen().map(v => `<li>${yuz(v)}<span class="isim">${kacis(v.ad)}<small>Senden ${v.adet > 1 ? `${v.adet} çay` : 'çayını'} istiyor</small></span><button class="minik" data-cay="${v.id}">Tamam</button></li>`).join('')}${gelen.map(istekSatir).join('')}</ul>`;
   });
   if (!P) return;
-  istekBagla(haberEkran); bas('[data-katil]', v => odayaGir(v.katil)); bas('[data-gec]', async v => { await cagirP('davet_sil', { p_kod: v.gec }); haberEkran(); });
+  istekBagla(haberEkran); bas('[data-katil]', v => odayaGir(v.katil)); bas('[data-cay]', async v => { await cagirP('cay_goruldu', { p_kim: v.cay }); haberEkran(); }); bas('[data-gec]', async v => { await cagirP('davet_sil', { p_kod: v.gec }); haberEkran(); });
 }
 function davetGoster(d) {
   ses.cin(1); const p = pencere(`<div class="davetkart">${yuz(d)}<div><h2>${kacis(d.ad)} seni çağırıyor</h2><p>Oda ${d.kod} açık, oyun başlamak üzere.</p></div></div><button class="ana" id="kat">Katıl</button><button class="duz koyu" id="sonra">Sonra</button>`, 'xsiz');

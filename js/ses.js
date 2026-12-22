@@ -77,6 +77,16 @@ export const tas = cal((t, k = 1) => { hisirti(t, .03, 1500, .95 * k); ton(540, 
 // Onay: iki tahta çubuk notası, ikincisi daha tiz
 const cubuk = (f, t, g) => { ton(f, t, .42, g); ton(f * 3.93, t, .07, g * .22); ton(f / 2, t, .2, g * .3); };
 export const onay = cal(t => { cubuk(587, t, .26); cubuk(880, t + .12, .3); });
+// Fırlatılan eşyanın çarpması: 1 domates, 2 yumurta, 3 terlik, 4 kaşık, 5 gül
+export const carp = cal((t, ne) => {
+  if (ne === 1 || ne === 2) {   // vıcık
+    if (ne === 2) [0, .018, .04].forEach((x, i) => { hisirti(t + x, .016, 3400 - i * 500, .7); });
+    const b = t + (ne === 2 ? .03 : 0); hisirti(b, .09, 620, 1.1); hisirti(b + .05, .2, 380, .85); hisirti(b + .13, .12, 900, .3);
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(210, b); o.frequency.exponentialRampToValueAtTime(62, b + .16); g.gain.setValueAtTime(.5, b); g.gain.exponentialRampToValueAtTime(.0001, b + .22); o.connect(g).connect(ana); o.start(b); o.stop(b + .24);
+  } else if (ne === 3) { hisirti(t, .035, 1300, 1.5); hisirti(t + .012, .07, 700, .9); ton(150, t, .12, .45, 'triangle'); }   // şak
+  else if (ne === 4) { [[2350, .5, .13], [3720, .34, .08], [5480, .2, .05]].forEach(([f, s, g]) => ton(f * (.97 + Math.random() * .06), t, s, g)); hisirti(t, .012, 4200, .5); }
+  else [784, 988, 1175].forEach((f, i) => ton(f, t + i * .085, .5, .13));
+});
 export const vin = cal(t => hisirti(t, .3, 760, .2));
 export const bitis = cal(t => { [0, .14, .3, .52].forEach((x, i) => cam(t + x, [1180, 1320, 1575, 1770][i], .15)); });
 

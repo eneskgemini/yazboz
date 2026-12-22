@@ -1,4 +1,4 @@
-import { SUNUCU, ANAHTAR } from './ayar.js?v=18';
+import { SUNUCU, ANAHTAR } from './ayar.js?v=19';
 
 const yerel = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const KOK = yerel ? location.origin : SUNUCU;
@@ -51,13 +51,14 @@ export async function girisYap(saglayici, id_token, nonce, anahtar) {
   if (!y.ok) throw new Error(j?.message || 'GIRIS_YOK');
   return j;
 }
-export async function dinle(kod, haber, laf) {
+export async function dinle(kod, haber, laf, at) {
   birak();
   try {
     await baglan();
     kanal = istemci.channel(`masa-${kod}`, { config: { broadcast: { self: false } } })
       .on('broadcast', { event: 'degisti' }, m => haber(m.payload?.s ?? 0))
       .on('broadcast', { event: 'laf' }, m => laf(m.payload))
+      .on('broadcast', { event: 'at' }, m => at(m.payload))
       .subscribe();
   } catch { /* yoklama yeterli */ }
 }
