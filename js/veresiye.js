@@ -1,8 +1,8 @@
 // Veresiye defteri: arkadaşlar arasında çay borcu
-import * as ses from './ses.js?v=20';
-import { ciz } from './kalem.js?v=20';
-import { ekran, $, $$, kacis, bildir, mesgul, pencere, kanca } from './ortak.js?v=20';
-import { P, yuz, yuzleriDoldur, cagirP, menu, menuBagla, tepe, tepeBagla, hesapSor } from './kisi.js?v=20';
+import * as ses from './ses.js?v=21';
+import { ciz } from './kalem.js?v=21';
+import { ekran, $, $$, kacis, bildir, mesgul, pencere, kanca } from './ortak.js?v=21';
+import { P, yuz, yuzleriDoldur, cagirP, menu, menuBagla, tepe, tepeBagla, hesapSor } from './kisi.js?v=21';
 
 const hepsi = () => P?.veresiye ?? [];
 export const alacak = () => hepsi().filter(v => !v.benden).reduce((a, v) => a + v.adet, 0);
@@ -20,29 +20,53 @@ function cetele(n, tohum) {
   return `<svg class="cetele" viewBox="0 0 ${g * 34} 27" style="width:${g * 34}px" aria-hidden="true"><path d="${d}"/></svg>`;
 }
 const satir = v => `<li data-id="${v.id}"${v.benden ? ' class="benden"' : ''}>${yuz(v)}<div class="kimne"><b class="el">${kacis(v.ad)}</b>${cetele(v.adet, v.id)}</div><p class="kaccay"><b class="el">${v.adet}</b>çay</p>
-  ${v.benden ? '' : `<div class="defterdugme"><button class="minik" data-odendi="${v.id}">Ödendi</button><button class="minik dolu" data-iste="${v.id}"${v.istek && Date.now() - v.istek < 216e5 ? ' disabled>İstendi' : '>Çayını iste'}</button></div>`}</li>`;
+  ${v.benden ? `<div class="defterdugme"><button class="minik dolu" data-ode="${v.id}">Öde</button></div>` : `<div class="defterdugme"><button class="minik" data-odendi="${v.id}">Borcu sil</button><button class="minik dolu" data-iste="${v.id}"${v.istek && Date.now() - v.istek < 216e5 ? ' disabled>İstendi' : '>Çayını iste'}</button></div>`}</li>`;
 function defterIc() {
   const l = hepsi(), al = l.filter(v => !v.benden), ver = l.filter(v => v.benden);
   if (!l.length) return '<p class="bosyazi">Defter tertemiz, kimsenin kimseye borcu yok.</p><p class="defternot">Arkadaşlarınla oda kurup oynayınca sonuncu olan, masadaki herkese bir çay yazar.</p>';
   return `<dl class="defterozet"><div><dt>Alacağın</dt><dd><b class="el">${alacak()}</b> çay</dd></div><div><dt>Borcun</dt><dd><b class="el">${borc()}</b> çay</dd></div></dl>
     ${al.length ? `<h2>Sana borçlu olanlar</h2><ul>${al.map(satir).join('')}</ul>` : ''}
-    ${ver.length ? `<h2>Senin borçların</h2><ul>${ver.map(satir).join('')}</ul><p class="defternot">Çayı ısmarladığında alacaklın bu borcu kendi defterinden siler.</p>` : ''}`;
+    ${ver.length ? `<h2>Senin borçların</h2><ul>${ver.map(satir).join('')}</ul><p class="defternot">Ödediğin çay senin bardağından düşer, alacaklının bardağına eklenir.</p>` : ''}`;
 }
 function bagla(kok, taze) {
   yuzleriDoldur(kok);
   $$('[data-iste]', kok).forEach(b => b.onclick = () => mesgul(b, async () => { const v = hepsi().find(x => x.id === b.dataset.iste); await cagirP('cay_iste', { p_kim: b.dataset.iste }); ses.cin(1); bildir(`${v.ad} haberi alacak.`); taze(); }));
+  $$('[data-ode]', kok).forEach(b => b.onclick = () => ode(b.dataset.ode, taze, kok));
   $$('[data-odendi]', kok).forEach(b => b.onclick = () => odendi(b.dataset.odendi, kok, taze));
 }
+// Kaç çay olduğunu seçtiren küçük pencere: n değişince not yenilenir
+function kacCay({ baslik, not, dugme, en, ilk = 1 }, tamam) {
+  let n = ilk;
+  const d = pencere(`<h2>${baslik}</h2>${en > 1 ? '<div class="kacsay"><button class="ikinci" id="eksi" aria-label="Azalt">−</button><b class="el" role="status"></b><button class="ikinci" id="arti" aria-label="Artır">+</button></div>' : ''}<p class="aciklama cayhesap"></p><button class="ana" id="sil"></button>`, 'caypen');
+  const y = (k, ses1) => {
+    n = Math.max(1, Math.min(en, k)); $('.cayhesap', d).innerHTML = not(n); $('#sil', d).textContent = dugme(n); if (ses1) ses.dokun(true);
+    if (en > 1) { $('.kacsay b', d).textContent = n; $('#eksi', d).disabled = n < 2; $('#arti', d).disabled = n >= en; }
+  };
+  y(n); if (en > 1) { $('#eksi', d).onclick = () => y(n - 1, 1); $('#arti', d).onclick = () => y(n + 1, 1); }
+  const s = $('#sil', d); s.onclick = () => mesgul(s, () => tamam(n, d));
+}
+function karalaVe(id, kok, sonra) {   // önce çetele karalanır, sonra defter yenilenir
+  const l = kok && $(`li[data-id="${id}"] .cetele`, kok); if (l) { ciz(l.parentNode, 'karala', { sinif: 'silen', sure: 420, tohum: 5 }); ses.karala(420, .5); }
+  setTimeout(sonra, l ? 700 : 0);
+}
+// Borç kendi bardağından ödenir
+function ode(id, taze, kok) {
+  const v = hepsi().find(x => x.id === id && x.benden); if (!v) return; const var_ = P.ben.enerji;
+  if (var_ < 1) return kanca.enerji(true);
+  kacCay({ baslik: v.adet > 1 ? 'Kaç çay ödüyorsun?' : 'Çay borcunu öde', en: Math.min(v.adet, var_), ilk: Math.min(v.adet, Math.max(1, var_ - 1)),   // oynamaya en az 1 çay kalsın
+    not: n => `Alacaklın ${kacis(v.ad)}. Bardağında ${var_} çay var, ödeyince <b>${var_ - n}</b> kalır.`, dugme: n => `${n} çay öde` }, async (n, d) => {
+    kanca.beklet = true;
+    try { await cagirP('cay_ode', { p_kim: id, p_adet: n }); } finally { kanca.beklet = false; }
+    d.close(); karalaVe(id, kok, () => { ses.cin(2); bildir(`${v.ad} ${n} çayını aldı.`); taze(); kanca.sor?.(); });
+  });
+}
+kanca.ode = ode;
 function odendi(id, kok, taze) {
-  const v = hepsi().find(x => x.id === id); if (!v) return; let n = 1;
-  const d = pencere(`<h2>${v.adet > 1 ? `${kacis(v.ad)} kaç çay ısmarladı?` : `${kacis(v.ad)} çayını ısmarladı mı?`}</h2>${v.adet > 1 ? '<div class="kacsay"><button class="ikinci" id="eksi" aria-label="Azalt">−</button><b class="el" role="status">1</b><button class="ikinci" id="arti" aria-label="Artır">+</button></div>' : '<p class="aciklama">Silinen borç geri gelmez.</p>'}
-    <button class="ana" id="sil">Defterden sil</button>`);
-  const y = k => { n = Math.max(1, Math.min(v.adet, k)); $('.kacsay b', d).textContent = n; $('#eksi', d).disabled = n < 2; $('#arti', d).disabled = n >= v.adet; ses.dokun(k > 0); };
-  if (v.adet > 1) { y(1); $('#eksi', d).onclick = () => y(n - 1); $('#arti', d).onclick = () => y(n + 1); }
-  const s = $('#sil', d); s.onclick = () => mesgul(s, async () => {
-    await cagirP('cay_odendi', { p_kim: id, p_adet: n }); d.close();
-    const l = $(`li[data-id="${id}"] .cetele`, kok); if (l) { ciz(l.parentNode, 'karala', { sinif: 'silen', sure: 420, tohum: 5 }); ses.karala(420, .5); }
-    setTimeout(() => { ses.onay(); taze(); }, 700);
+  const v = hepsi().find(x => x.id === id && !x.benden); if (!v) return;
+  kacCay({ baslik: v.adet > 1 ? 'Kaç çay silinsin?' : 'Borç silinsin mi?', en: v.adet, not: () => `${kacis(v.ad)} çayını dışarıda ısmarladıysa ya da vazgeçtiysen sil. Bardağına çay eklenmez.`, dugme: n => (v.adet > 1 ? `${n} çayı sil` : 'Borcu sil') }, async (n, d) => {
+    kanca.beklet = true;
+    try { await cagirP('cay_odendi', { p_kim: id, p_adet: n }); } finally { kanca.beklet = false; }
+    d.close(); karalaVe(id, kok, () => { ses.onay(); taze(); });
   });
 }
 /* ---------- sayfa, pencere, arkadaşlar sayfasındaki kapak ---------- */

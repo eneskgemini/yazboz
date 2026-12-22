@@ -1,15 +1,15 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=20';
-import * as ses from './ses.js?v=20';
-import { ciz } from './kalem.js?v=20';
-import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=20';
-import { LAFLAR, lafSec } from './laf.js?v=20';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=20';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=20';
-import { anaEkran, davet, dostIste } from './acilis.js?v=20';
-import { rozetGoster, konuIz } from './rozet.js?v=20';
-import { editorEkran, editorLink } from './editor.js?v=20';
-import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=20';
-import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=20';
+import { cagir, dinle, birak, simdi } from './ag.js?v=21';
+import * as ses from './ses.js?v=21';
+import { ciz } from './kalem.js?v=21';
+import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=21';
+import { LAFLAR, lafSec } from './laf.js?v=21';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=21';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=21';
+import { anaEkran, davet, dostIste } from './acilis.js?v=21';
+import { rozetGoster, konuIz } from './rozet.js?v=21';
+import { editorEkran, editorLink } from './editor.js?v=21';
+import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=21';
+import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=21';
 
 const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 
@@ -88,7 +88,7 @@ kanca.odada = () => D; kanca.gir = gir; kanca.sor = () => D && sor();
 kanca.sekme = s => { sekme = s; evre = ''; goster(); yenile(); };
 // Profil tazelenince açık sekmeyi güncelle (yazı yazılıyorsa ya da pencere açıksa dokunma)
 kanca.taze = () => {
-  if (D) return; if (sekme === 'ana') return anaEkran(true);
+  if (D || kanca.beklet) return; if (sekme === 'ana') return anaEkran(true);
   if (document.querySelector('dialog[open]') || document.activeElement?.matches('input') || $('#gdugme') || sekme === 'sira' || sekme === 'editor') return menuTaze({ editor: 'profil', veresiye: 'dost' }[sekme] ?? sekme);
   const y = $('.ic')?.scrollTop ?? 0; ({ dost: dostEkran, haber: haberEkran, profil: profilEkran, veresiye: veresiyeEkran })[sekme]?.(); const i = $('.ic'); if (i) i.scrollTop = y;
 };

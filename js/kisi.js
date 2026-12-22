@@ -1,27 +1,29 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=20';
-import { GOOGLE } from './ayar.js?v=20';
-import * as ses from './ses.js?v=20';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=20';
-import { ROZET, kapak } from './rozet.js?v=20';
-import { sesSimge } from './resim.js?v=20';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=21';
+import { GOOGLE } from './ayar.js?v=21';
+import * as ses from './ses.js?v=21';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=21';
+import { ROZET, kapak } from './rozet.js?v=21';
+import { sesSimge } from './resim.js?v=21';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
 const A = () => ({ p_anahtar: kayit.profil });
-export const cagirP = async (f, v = {}) => { const j = await cagir(f, { ...A(), ...v }); if (j?.ben) koy(j); return j; };
+export const cagirP = async (f, v = {}) => { const j = await cagir(f, { ...A(), ...v }); if (j?.ben) koy(j, f === 'cay_ode'); return j; };
 
-function koy(j) {
-  const eski = P; P = j; j.veresiye ??= [];
+function koy(j, benOdedim) {
+  const eski = P; P = j; j.veresiye ??= []; j.ikramlar ??= [];
   if (dinlenen !== j.ben.id) { dinlenen = j.ben.id; kisiDinle(j.ben.id, yenile); }
   if (eski) {
     const yeni = j.davetler.find(d => !eski.davetler.some(e => e.kod === d.kod && e.an === d.an));
     if (yeni && !kanca.odada()) davetGoster(yeni);
     else if (j.istekler.some(i => !i.benden && !eski.istekler.some(e => e.id === i.id)) && !kanca.odada()) { bildir('Yeni arkadaşlık isteğin var.'); ses.cin(); }
-    else if (!kanca.odada()) {   // çay isteyen ya da borcunu silen olduysa haber ver
-      const eskisi = v => eski.veresiye.find(e => e.id === v.id && e.benden), iste = j.veresiye.find(v => v.benden && !v.okundu && eskisi(v)?.istek !== v.istek);
-      const silen = eski.veresiye.find(e => e.benden && e.adet > (j.veresiye.find(v => v.id === e.id && v.benden)?.adet ?? 0));
-      if (iste) { bildir(`${iste.ad} çayını istiyor.`); ses.cin(1); } else if (silen) { bildir(`${silen.ad} çay borcunu defterden sildi.`); ses.onay(); }
+    else {   // çay ısmarlayan, çayını isteyen ya da borcunu silen olduysa haber ver
+      const oda = kanca.odada(), eskisi = v => eski.veresiye.find(e => e.id === v.id && e.benden), iste = j.veresiye.find(v => v.benden && !v.okundu && eskisi(v)?.istek !== v.istek);
+      const ikram = j.ikramlar.find(i => !eski.ikramlar.some(e => e.id === i.id && e.adet >= i.adet)), silen = eski.veresiye.find(e => e.benden && e.adet > (j.veresiye.find(v => v.id === e.id && v.benden)?.adet ?? 0));
+      if (ikram && (!oda || ['lobi', 'bitti'].includes(oda.durum))) { bildir(`${ikram.ad} sana ${ikram.adet} çay ısmarladı.`); ses.dogruSesi(); kanca.sor?.(); }
+      else if (oda) { /* oyunda başka haber gösterme */ }
+      else if (iste) { bildir(`${iste.ad} çayını istiyor.`); ses.cin(1); } else if (silen && !benOdedim) { bildir(`${silen.ad} çay borcunu defterden sildi.`); ses.onay(); }
     }
   }
   kanca.taze?.();
@@ -34,7 +36,7 @@ export async function yenile() {
 setInterval(() => { if (!document.hidden && !kanca.odada()) yenile(); }, 25000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) yenile(); });
 const cayIsteyen = () => P.veresiye.filter(v => v.benden && !v.okundu);
-export const okunmamis = () => P ? P.davetler.length + P.istekler.filter(i => !i.benden).length + cayIsteyen().length : 0;
+export const okunmamis = () => P ? P.davetler.length + P.istekler.filter(i => !i.benden).length + cayIsteyen().length + P.ikramlar.length : 0;
 
 /* ---------- yüzler: çay tabağının içinde fotoğraf ---------- */
 const yuzler = new Map();       // id -> { s, veri }
@@ -57,7 +59,7 @@ export async function yuzleriDoldur(kok = document) {
 }
 
 /* ---------- enerji ---------- */
-export const enerjiDugme = () => P ? `<button class="enerji" aria-label="Enerji ${P.ben.enerji}, en çok 10"><i style="--k:${Math.round(P.ben.enerji * 1.5)}"></i><b>${P.ben.enerji}/10</b></button>` : '<span></span>';
+export const enerjiDugme = () => P ? `<button class="enerji" aria-label="Enerji ${P.ben.enerji}"><i style="--k:${Math.min(15, Math.round(P.ben.enerji * 1.5))}"></i><b>${P.ben.enerji > 10 ? P.ben.enerji : `${P.ben.enerji}/10`}</b></button>` : '<span></span>';
 const sure = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h} sa ${String(m).padStart(2, '0')} dk` : `${m}:${String(s % 60).padStart(2, '0')}`; };
 function dolumYaz() {
   if (!P?.ben.dolum) return; const k = P.ben.dolum - simdi();
@@ -68,7 +70,7 @@ setInterval(dolumYaz, 1000);
 export async function enerjiAc(bitti) {
   if (bitti || kanca.odada()) await yenile();
   if (!P || document.querySelector('.enerjikutu')) return;
-  const b = P.ben, d = pencere(`<div class="enerjikutu"><i class="buyukcay" style="--k:${Math.round(b.enerji * 1.5)}"></i><div><h2>${bitti ? 'Enerjin bitti' : `Enerjin ${b.enerji}/10`}</h2>
+  const b = P.ben, d = pencere(`<div class="enerjikutu"><i class="buyukcay" style="--k:${Math.min(15, Math.round(b.enerji * 1.5))}"></i><div><h2>${bitti ? 'Enerjin bitti' : `Enerjin ${b.enerji > 10 ? b.enerji : `${b.enerji}/10`}`}</h2>
     <p>${b.dolum ? 'Sıradaki enerji <b data-dolum></b> sonra gelecek.' : 'Bardak dolu, oynamaya hazırsın.'}</p></div></div>
     <p class="aciklama">Her oyun 1 enerji harcar. 3 saatte bir 1 enerji gelir, gece yarısı 10’a dolar.</p>
     ${b.enerji < 10 ? `<button class="ana" id="izle"${b.video < 1 ? ' disabled' : ''}>Video izle, 1 enerji kazan</button><p class="kucukyazi">${b.video > 0 ? `Bugün ${b.video} video hakkın var.` : 'Bugünlük video hakkın bitti.'}</p>` : ''}`);
@@ -214,11 +216,11 @@ export async function odayaGir(kod) { kanca.gir(await cagir('odaya_gir', { ...A(
 export function haberEkran() {
   sayfa('haber', 'Bildirimler', () => {
     const gelen = P.istekler.filter(i => !i.benden);
-    if (!gelen.length && !P.davetler.length && !cayIsteyen().length) return '<p class="bosyazi">Şimdilik haber yok. Arkadaşların seni oyuna çağırınca burada görürsün.</p>';
-    return `<ul class="liste">${P.davetler.map(d => `<li>${yuz(d)}<span class="isim">${kacis(d.ad)}<small>Seni oyuna çağırdı</small></span><button class="minik dolu" data-katil="${d.kod}">Katıl</button><button class="minik" data-gec="${d.kod}">Sil</button></li>`).join('')}${cayIsteyen().map(v => `<li>${yuz(v)}<span class="isim">${kacis(v.ad)}<small>Senden ${v.adet > 1 ? `${v.adet} çay` : 'çayını'} istiyor</small></span><button class="minik" data-cay="${v.id}">Tamam</button></li>`).join('')}${gelen.map(istekSatir).join('')}</ul>`;
+    if (!gelen.length && !P.davetler.length && !cayIsteyen().length && !P.ikramlar.length) return '<p class="bosyazi">Şimdilik haber yok. Arkadaşların seni oyuna çağırınca burada görürsün.</p>';
+    return `<ul class="liste">${P.davetler.map(d => `<li>${yuz(d)}<span class="isim">${kacis(d.ad)}<small>Seni oyuna çağırdı</small></span><button class="minik dolu" data-katil="${d.kod}">Katıl</button><button class="minik" data-gec="${d.kod}">Sil</button></li>`).join('')}${P.ikramlar.map(v => `<li>${yuz(v)}<span class="isim">${kacis(v.ad)}<small>Sana ${v.adet} çay ısmarladı, bardağına eklendi</small></span><button class="minik" data-cay="${v.id}">Eyvallah</button></li>`).join('')}${cayIsteyen().map(v => `<li>${yuz(v)}<span class="isim">${kacis(v.ad)}<small>Senden ${v.adet > 1 ? `${v.adet} çay` : 'çayını'} istiyor</small></span><button class="minik dolu" data-ode="${v.id}">Öde</button><button class="minik" data-cay="${v.id}">Sonra</button></li>`).join('')}${gelen.map(istekSatir).join('')}</ul>`;
   });
   if (!P) return;
-  istekBagla(haberEkran); bas('[data-katil]', v => odayaGir(v.katil)); bas('[data-cay]', async v => { await cagirP('cay_goruldu', { p_kim: v.cay }); haberEkran(); }); bas('[data-gec]', async v => { await cagirP('davet_sil', { p_kod: v.gec }); haberEkran(); });
+  istekBagla(haberEkran); bas('[data-katil]', v => odayaGir(v.katil)); $$('[data-ode]').forEach(b => b.onclick = () => kanca.ode?.(b.dataset.ode, haberEkran)); bas('[data-cay]', async v => { await cagirP('cay_goruldu', { p_kim: v.cay }); haberEkran(); }); bas('[data-gec]', async v => { await cagirP('davet_sil', { p_kod: v.gec }); haberEkran(); });
 }
 function davetGoster(d) {
   ses.cin(1); const p = pencere(`<div class="davetkart">${yuz(d)}<div><h2>${kacis(d.ad)} seni çağırıyor</h2><p>Oda ${d.kod} açık, oyun başlamak üzere.</p></div></div><button class="ana" id="kat">Katıl</button><button class="duz koyu" id="sonra">Sonra</button>`, 'xsiz');
