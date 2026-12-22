@@ -1,13 +1,13 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=11';
-import * as ses from './ses.js?v=11';
-import { ciz } from './kalem.js?v=11';
-import { okeyTasi, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=11';
-import { LAFLAR, lafSec } from './laf.js?v=11';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, kanca, sakin } from './ortak.js?v=11';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=11';
-import { anaEkran, davet, dostIste } from './acilis.js?v=11';
-import { rozetGoster, konuIz } from './rozet.js?v=11';
-import { editorEkran, editorLink } from './editor.js?v=11';
+import { cagir, dinle, birak, simdi } from './ag.js?v=12';
+import * as ses from './ses.js?v=12';
+import { ciz } from './kalem.js?v=12';
+import { okeyTasi, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=12';
+import { LAFLAR, lafSec } from './laf.js?v=12';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, kanca, sakin } from './ortak.js?v=12';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=12';
+import { anaEkran, davet, dostIste } from './acilis.js?v=12';
+import { rozetGoster, konuIz } from './rozet.js?v=12';
+import { editorEkran, editorLink } from './editor.js?v=12';
 
 const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 
@@ -394,7 +394,7 @@ function lafGeldi(v) {   // hem anlık haberden hem yoklamadan gelebilir
 }
 function lafGoster({ oyuncu, no }) {
   const m = LAFLAR[no - 1], o = kisi(oyuncu); if (!m || !o) return;
-  ses.konus(no, m); titre(20);
+  ses.konus(no); titre(20);
   $('.balon', document)?.remove(); clearTimeout(balonZ);
   const b = document.createElement('div'); b.className = 'balon'; b.setAttribute('role', 'status');
   b.innerHTML = `<b>${kacis(o.ad)}</b><p>${kacis(m)}</p>`; document.body.append(b);
@@ -482,7 +482,8 @@ function bittiTaze() {
 }
 
 /* ---------- başlangıç ---------- */
-addEventListener('pointerdown', ses.uyan, { capture: true });
+['pointerdown', 'touchend', 'click'].forEach(o => addEventListener(o, () => ses.uyan(), { capture: true, passive: true }));   // iPhone sesi yalnız dokunuş bitince açar
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ses.uyan(); });
 yenile().then(dostIste).then(editorLink);
 if (kayit.masa && (!davet.oda || davet.oda === kayit.masa.kod)) {
   ekran.className = 'yukleniyor';

@@ -6,15 +6,26 @@ export const sesAcik = () => !kapali;
 export function sesDegistir() {
   kapali = !kapali;
   try { localStorage.setItem('yazboz-ses', kapali ? '0' : '1'); } catch {}
-  if (!kapali) { uyan(); cin(); }
+  if (!kapali) uyan().then(cin); else sus();
 }
-export function uyan() {
-  if (kapali) return;
+// Telefon ekran kapanınca ya da başka uygulama araya girince sesi uyutur (iPhone'da 'interrupted').
+// Uyanınca true döner; hiç uyanmıyorsa bir sonraki dokunuşta ses motoru baştan kurulur.
+let bozuk = false;
+export async function uyan() {
+  if (kapali) return false;
   try {
-    c ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (!ana) { ana = c.createGain(); ana.gain.value = .5; ana.connect(c.destination); }
-    if (c.state === 'suspended') c.resume();
+    if (!c || c.state === 'closed' || bozuk) {
+      c?.close().catch(() => {}); bozuk = false;
+      c = new (window.AudioContext || window.webkitAudioContext)();
+      ana = c.createGain(); ana.gain.value = .5; ana.connect(c.destination);
+    }
+    if (c.state === 'running') return true;
+    const bu = c;
+    await Promise.race([bu.resume().catch(() => {}), new Promise(t => setTimeout(t, 400))]);
+    if (bu.state === 'running') return true;
+    if (bu === c && navigator.userActivation?.isActive !== false) bozuk = true;
   } catch {}
+  return false;
 }
 function ton(f, t, sure, guc, tip = 'sine') {
   const o = c.createOscillator(), g = c.createGain();
@@ -30,7 +41,11 @@ function hisirti(t, sure, f, guc) {
   s.buffer = b; p.type = 'bandpass'; p.frequency.value = f; p.Q.value = 1.1; g.gain.value = guc;
   s.connect(p).connect(g).connect(ana); s.start(t);
 }
-const cal = f => (...a) => { if (!kapali && c && c.state === 'running') f(c.currentTime + .01, ...a); };
+const cal = f => (...a) => {
+  if (kapali || !c) return;
+  if (c.state === 'running') return f(c.currentTime + .01, ...a);
+  const t = performance.now(); uyan().then(ok => { if (ok && performance.now() - t < 250) f(c.currentTime + .01, ...a); });
+};
 
 const cam = (t, taban, guc) => { for (const [k, s, g] of [[1, .9, 1], [2.73, .6, .55], [5.2, .35, .3], [8.1, .16, .2]]) ton(taban * k, t, s, guc * g); };
 export const cin = cal((t, i = 0) => cam(t, [1180, 1320, 1240, 1410][i % 4], .16));
@@ -50,25 +65,26 @@ export const tas = cal((t, k = 1) => { hisirti(t, .03, 1500, .95 * k); ton(540, 
 export const vin = cal(t => hisirti(t, .3, 760, .2));
 export const bitis = cal(t => { [0, .14, .3, .52].forEach((x, i) => cam(t + x, [1180, 1320, 1575, 1770][i], .15)); });
 
-// Laflar: kayıtlı sesler. Dosya inmezse telefonun kendi Türkçe sesi okur.
+// Laflar yalnız kayıtlı seslerden çalar; telefonun kendi okuyucusu hiç kullanılmaz.
 const kayitlar = new Map();
-let konusan;
+let konusan, oynatici, sonKonus = 0;
+const coz = b => new Promise((r, j) => c.decodeAudioData(b, r, j)?.catch?.(j));
 async function kayitAl(no) {
   if (!kayitlar.has(no)) kayitlar.set(no, fetch(`ses/${no}.mp3`).then(y => { if (!y.ok) throw 0; return y.arrayBuffer(); }).catch(() => { kayitlar.delete(no); return null; }));
   const b = await kayitlar.get(no);
-  if (b instanceof ArrayBuffer && c) { const a = await c.decodeAudioData(b.slice(0)); kayitlar.set(no, a); return a; }
+  if (b instanceof ArrayBuffer && c) { const a = await coz(b.slice(0)); kayitlar.set(no, a); return a; }
   return b;
 }
 export function lafHazirla(adet) { for (let i = 1; i <= adet; i++) kayitAl(i).catch(() => {}); }
-export async function konus(no, metin) {
+function sus() { try { konusan?.stop(); } catch {} oynatici?.pause(); }
+export async function konus(no) {
   if (kapali) return;
-  uyan();
-  try {
-    const a = await kayitAl(no);
-    if (!(a instanceof AudioBuffer) || c.state !== 'running') throw 0;
-    try { konusan?.stop(); } catch {}
+  const bu = ++sonKonus, [ok, a] = await Promise.all([uyan(), kayitAl(no).catch(() => null)]);
+  if (kapali || bu !== sonKonus) return;
+  sus();
+  if (ok && a?.duration) {
     konusan = c.createBufferSource(); konusan.buffer = a; konusan.connect(c.destination); konusan.start();
-  } catch {
-    try { const k = new SpeechSynthesisUtterance(metin); k.lang = 'tr-TR'; k.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(k); } catch {}
+  } else {   // ses motoru uyanmadıysa aynı kaydı sıradan oynatıcı çalar
+    oynatici ??= new Audio(); oynatici.src = `ses/${no}.mp3`; oynatici.play().catch(() => {});
   }
 }
