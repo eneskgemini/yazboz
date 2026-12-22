@@ -1,8 +1,8 @@
 // Veresiye defteri: arkadaşlar arasında çay borcu
-import * as ses from './ses.js?v=19';
-import { ciz } from './kalem.js?v=19';
-import { ekran, $, $$, kacis, bildir, mesgul, pencere, kanca } from './ortak.js?v=19';
-import { P, yuz, yuzleriDoldur, cagirP, menu, menuBagla, tepe, tepeBagla, hesapSor } from './kisi.js?v=19';
+import * as ses from './ses.js?v=20';
+import { ciz } from './kalem.js?v=20';
+import { ekran, $, $$, kacis, bildir, mesgul, pencere, kanca } from './ortak.js?v=20';
+import { P, yuz, yuzleriDoldur, cagirP, menu, menuBagla, tepe, tepeBagla, hesapSor } from './kisi.js?v=20';
 
 const hepsi = () => P?.veresiye ?? [];
 export const alacak = () => hepsi().filter(v => !v.benden).reduce((a, v) => a + v.adet, 0);

@@ -1,15 +1,15 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=19';
-import * as ses from './ses.js?v=19';
-import { ciz } from './kalem.js?v=19';
-import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=19';
-import { LAFLAR, lafSec } from './laf.js?v=19';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=19';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=19';
-import { anaEkran, davet, dostIste } from './acilis.js?v=19';
-import { rozetGoster, konuIz } from './rozet.js?v=19';
-import { editorEkran, editorLink } from './editor.js?v=19';
-import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=19';
-import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=19';
+import { cagir, dinle, birak, simdi } from './ag.js?v=20';
+import * as ses from './ses.js?v=20';
+import { ciz } from './kalem.js?v=20';
+import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=20';
+import { LAFLAR, lafSec } from './laf.js?v=20';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=20';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=20';
+import { anaEkran, davet, dostIste } from './acilis.js?v=20';
+import { rozetGoster, konuIz } from './rozet.js?v=20';
+import { editorEkran, editorLink } from './editor.js?v=20';
+import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=20';
+import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=20';
 
 const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 
@@ -103,10 +103,12 @@ function goster() {
   }
   ({ lobi: lobiTaze, hazir: siraTaze, soru: soruTaze, bitti: bittiTaze })[ad]?.();
 }
-const ustBar = () => `<header class="ust"><button class="duz" id="kalk">Odadan çık</button><button class="duz" id="ses" aria-pressed="${ses.sesAcik()}">${ses.sesAcik() ? 'Ses açık' : 'Ses kapalı'}</button></header>`;
+// Köşelerde yalnız simge durur: solda çıkış, sağda ana sayfadaki ses düğmesi
+const ustBar = () => `<header class="ust"><button class="yuvarlak" id="kalk" aria-label="Odadan çık">${CIKIS}</button><button class="yuvarlak" id="ses" aria-label="Ses"></button></header>`;
 function ustBarBagla() {
   $('#kalk').onclick = cikisSor;
-  $('#ses').onclick = e => { ses.sesDegistir(); e.target.textContent = ses.sesAcik() ? 'Ses açık' : 'Ses kapalı'; e.target.setAttribute('aria-pressed', ses.sesAcik()); };
+  const s = $('#ses'), y = () => { s.innerHTML = sesSimge(ses.sesAcik()); s.setAttribute('aria-pressed', ses.sesAcik()); };
+  y(); s.onclick = () => { ses.sesDegistir(); y(); };
 }
 
 /* ---------- lobi ---------- */
@@ -144,7 +146,7 @@ function lobi() {
 function hizliLobi() {
   const t0 = Date.now();
   ekran.innerHTML = `${ustBar()}<section class="arama"><h1></h1><p></p></section><section class="oturan"><ul class="tabaklar"></ul></section><section class="botlar" hidden><p>Şu an bekleyen başka oyuncu yok. İstersen bilgisayara karşı oyna, bu oyun sıralamaya yazılmaz.</p><button class="ana" id="bot">Bilgisayarla oyna</button></section>`;
-  ustBarBagla(); $('#kalk').textContent = 'Vazgeç'; $('#kalk').onclick = kalk;
+  ustBarBagla(); $('#kalk').setAttribute('aria-label', 'Vazgeç'); $('#kalk').onclick = kalk;
   $('#bot').onclick = e => { ses.uyan(); mesgul(e.currentTarget, async () => al(await cagir('bilgisayarla', kimlik()))); };
   clearInterval(sayac);
   const y = () => {
@@ -165,25 +167,33 @@ function lobiTaze() {
     if (l.dataset.f !== im) { l.dataset.f = im; l.innerHTML = `${yuz({ id: o.profil, foto: o.foto, bot: o.bot, aci: (o.sira * 67) % 360 })}<span></span>`; }
     var_.delete(o.id);
     l.classList.toggle('uzakta', !o.burada); $(':scope > span:last-child', l).textContent = o.ad; l.classList.toggle('uzunad', o.ad.length > 7);
-    l.dataset.not = o.bot ? 'bilgisayar' : o.bitkin ? 'enerjisi yok' : '';
+    const sil = $('.botsil', l), silinir = o.bot && D.tur === 'oda' && sahipMi();   // eklenen bilgisayar köşesindeki çarpıyla çıkar
+    if (sil && !silinir) sil.remove();
+    else if (silinir && !sil) { l.insertAdjacentHTML('afterbegin', `<button class="botsil" aria-label="${kacis(o.ad)} çıksın">${CARPI}</button>`); $('.botsil', l).onclick = e => { ses.tas(.6); mesgul(e.currentTarget, async () => al(await cagir('bot_cikar', { ...kimlik(), p_kim: o.id }))); }; }
+    l.dataset.not = o.bot ? (D.tur === 'oda' ? '' : 'bilgisayar') : o.bitkin ? 'enerjisi yok' : '';
     if (u.children[i] !== l) u.insertBefore(l, u.children[i] || null);
   });
   var_.forEach(l => l.remove()); yuzleriDoldur(u);
   const n = kisiler.length; u.dataset.n = n; ekran.classList.toggle('kalaba', n > 4); u.style.setProperty('--sutun', n < 5 ? n : n < 7 ? 3 : 4);
   if (D.tur === 'hizli') return;
-  const k = $('.kackisi'); $('b', k).textContent = n > 7 ? 'Masa doldu, 8 kişisiniz' : `Masada ${n} kişi var`;
-  $('span', k).textContent = n > 7 ? '' : n < 2 ? '8 kişiye kadar oynayabilirsiniz' : `8 kişiye kadar oynanır, ${8 - n} kişilik yer daha var`;
+  const k = $('.kackisi'); const bot = kisiler.filter(o => o.bot).length;
+  $('b', k).textContent = bot ? `${n - bot} kişi, ${bot} bilgisayar` : n > 7 ? 'Masa doldu, 8 kişisiniz' : `Masada ${n} kişi var`;
+  $('span', k).textContent = bot && n - bot < 2 ? 'Bilgisayara karşı oyun sıralamaya yazılmaz' : n > 7 ? '' : n < 2 ? '8 kişiye kadar oynayabilirsiniz' : `8 kişiye kadar oynanır, ${8 - n} kişilik yer daha var`;
   konuTaze(); baslaTaze('Oyunu başlat', 'başlatınca ilk soru gelir');
 }
 function baslaTaze(sahipYazi, digerYazi) {
   const b = $('.basla'), s = kisi(D.sahibi), biten = D.oyuncular.filter(o => o.bitkin), benBitkin = ben()?.bitkin;
-  const hal = [benBitkin, sahipMi(), D.oyuncular.length > 1, s?.ad, s?.burada, biten.map(o => o.id)].join();
+  const hal = [benBitkin, sahipMi(), D.oyuncular.length > 1, D.oyuncular.length > 7, s?.ad, s?.burada, biten.map(o => o.id)].join();
   if (b.dataset.hal === hal) return; b.dataset.hal = hal;
   if (benBitkin) {
     b.innerHTML = '<button class="ana">Enerjin bitti, kazan</button>'; $('button', b).onclick = () => enerjiAc(true);
   } else if (sahipMi()) {
     b.innerHTML = biten.length ? `<p>${kacis(say(biten.map(o => o.ad)))} enerji kazanınca başlayabilirsiniz.</p>` : `<button class="ana">${D.oyuncular.length > 1 ? sahipYazi : 'Tek başına dene'}</button>`;
-    const g = $('button', b); if (g) g.onclick = () => { ses.uyan(); mesgul(g, async () => { try { al(await cagir('oyunu_baslat', kimlik())); } catch (h) { if (h.message === 'ENERJI_EKSIK') { sor(); throw new Error('Odada enerjisi biten biri var.'); } throw h; } }); };
+    if (D.durum === 'lobi' && D.tur === 'oda' && D.oyuncular.length < 8) {
+      b.insertAdjacentHTML('beforeend', '<button class="ikinci botekle">Bilgisayar ekle</button>');
+      $('.botekle', b).onclick = e => { ses.uyan(); mesgul(e.currentTarget, async () => al(await cagir('bot_ekle', kimlik()))); };
+    }
+    const g = $('.ana', b); if (g) g.onclick = () => { ses.uyan(); mesgul(g, async () => { try { al(await cagir('oyunu_baslat', kimlik())); } catch (h) { if (h.message === 'ENERJI_EKSIK') { sor(); throw new Error('Odada enerjisi biten biri var.'); } throw h; } }); };
   } else if (s && !s.burada) {
     b.innerHTML = `<p>${kacis(s.ad)} odadan uzaklaştı.</p><button class="ikinci">Odayı devral</button>`;
     $('button', b).onclick = e => mesgul(e.currentTarget, async () => al(await cagir('masayi_devral', kimlik())));
@@ -202,7 +212,7 @@ const CIKIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3H14V6H11
 const tezgah = () => `<footer class="tezgah"><button id="cikis">${CIKIS}<span>Çık</span></button><button id="laf">${lafSimge}<span>Laf at</span></button>${atTus()}<button id="ses" aria-label="Ses"></button></footer>`;
 const alt = () => `<ul class="sirada"></ul>${tezgah()}`;
 function cikisSor() {
-  const tek = D.oyuncular.length < 2, oda = D.durum === 'lobi';
+  const tek = D.oyuncular.filter(o => !o.bot).length < 2, oda = D.durum === 'lobi';
   const yazi = oda ? (tek ? 'Odada başka kimse yok, çıkarsan oda kapanır.' : 'Oda açık kalır, aynı kodla geri gelebilirsin.')
     : `${tek ? 'Bu oyun yarıda kalır.' : D.tur === 'oda' ? 'Bu oyundaki puanların silinir, masadakilere birer çay borçlanırsın.' : 'Bu oyunda yazdığın puanlar silinir, diğerleri devam eder.'} Harcadığın enerji geri gelmez.`;
   const d = pencere(`<i class="buyukcay" style="--k:8" aria-hidden="true"></i><h2>${oda ? 'Odadan' : 'Oyundan'} çıkılsın mı?</h2><p>${yazi}</p><div class="ikili"><button class="ikinci" id="hayir">${oda ? 'Kal' : 'Devam et'}</button><button class="ana" id="evet">Çık</button></div>`, 'deri xsiz cikispen');
