@@ -1,14 +1,14 @@
 // Açılış: kalem YAZBOZ'u çizer, BOZ'un üstünü karalar, ıstakaya O-Y-N-A taşları dizilir
-import { cagir } from './ag.js?v=15';
-import * as ses from './ses.js?v=15';
-import { $, $$, ekran, kayit, mesgul, hata, bildir, pencere, kanca, sakin, titre } from './ortak.js?v=15';
-import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=15';
-import { BASLIK } from './baslik.js?v=15';
-import { hane, kodIstaka } from './resim.js?v=15';
+import { cagir } from './ag.js?v=16';
+import * as ses from './ses.js?v=16';
+import { $, $$, ekran, kayit, mesgul, hata, bildir, pencere, kanca, sakin, titre } from './ortak.js?v=16';
+import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=16';
+import { BASLIK } from './baslik.js?v=16';
+import { hane, kodIstaka } from './resim.js?v=16';
 
 const sor = new URLSearchParams(location.search);
 export const davet = { oda: (sor.get('masa') || '').replace(/[^1-9]/g, '').slice(0, 4), dost: (sor.get('dost') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 6), editor: (sor.get('editor') || '').slice(0, 60) };
-let cizildi = false, durdur = null;
+let cizildi = false, durdur = null, karalama = false;   // karalama: kırmızı kalem şu an çalışıyor
 
 const HARF = BASLIK.harf.length;
 const baslikSvg = () => `<svg class="baslik" viewBox="-6 -4 ${BASLIK.w + 12} ${BASLIK.h + 22}" role="img" aria-label="Yazboz"><g class="mavi">${BASLIK.harf.map((h, i) => `<g>${h.t.map(d => `<path class="tara" data-h="${i}" d="${d}"/>`).join('')}${h.k.map(d => `<path data-h="${i}" d="${d}"/>`).join('')}</g>`).join('')}</g><g class="kirmizi">${BASLIK.kar.map(d => `<path data-k="1" d="${d}"/>`).join('')}</g></svg>`;
@@ -25,20 +25,33 @@ function baslikCiz(bitti) {
   $$('path[data-k]', svg).forEach((y, j) => { plan.push([y, t, 330]); t += 270; });
   const son = t + 120;
   for (const p of plan) { p[3] = p[0].getTotalLength(); p[0].style.strokeDasharray = `${p[3]} ${p[3] + 20}`; p[0].style.strokeDashoffset = p[3] + 1; }
-  let t0 = null, bitmis = false, karaSes = false, z;
-  const tamamla = () => { if (bitmis) return; bitmis = true; cancelAnimationFrame(z); plan.forEach(p => { p[0].style.strokeDasharray = 'none'; }); [mavi, kirmizi].forEach(k => k.classList.add('gitti')); durdur = null; bitti(); };
+  // Tarayıcı dokunulmadan ses açtırmazsa kırmızı kalem BOZ'un başında bekler, ilk dokunuşta sesiyle karalar
+  let t0 = null, evre = 'mavi', soylendi = false, z;
+  const hazirla = () => { if (!soylendi) { soylendi = true; bitti(); } };
+  const tasi = u => { const m = svg.getScreenCTM(), k = kalem.offsetParent.getBoundingClientRect(); kalem.style.translate = `${u.x * m.a + u.y * m.c + m.e - k.left}px ${u.x * m.b + u.y * m.d + m.f - k.top}px`; kalem.style.opacity = 1; };
+  const tamamla = () => { if (evre === 'bitti') return; evre = 'bitti'; cancelAnimationFrame(z); plan.forEach(p => { p[0].style.strokeDasharray = 'none'; }); [mavi, kirmizi].forEach(k => k.classList.add('gitti')); durdur = null; hazirla(); };
+  const kara = () => {
+    if (evre === 'kara' || evre === 'bitti') return; if (!svg.isConnected) { durdur = null; karalama = false; return; }
+    evre = 'kara'; mavi.classList.add('gitti'); kalem = kirmizi; kalem.classList.remove('bekler'); durdur = tamamla;
+    ses.karala(son - karaBas - 60); titre(25); karalama = true; setTimeout(() => { karalama = false; }, son - karaBas); t0 = performance.now() - karaBas; cancelAnimationFrame(z); z = requestAnimationFrame(adim);
+  };
   const adim = s => {
     t0 ??= s; const g = s - t0; let uc = null;
     if (!svg.isConnected) return;
+    if (g >= karaBas && evre === 'mavi') {
+      if (ses.calabilir()) return kara();
+      plan.forEach(p => { if (p[1] < karaBas) p[0].style.strokeDashoffset = 0; });
+      evre = 'bekler'; mavi.classList.add('gitti'); kalem = kirmizi; tasi(plan.find(p => p[1] >= karaBas)[0].getPointAtLength(0)); kalem.classList.add('bekler'); return hazirla();
+    }
     for (const p of plan) {
       const u = Math.max(0, Math.min(1, (g - p[1]) / p[2])); if (u > 0 && !p[4]) { p[0].style.strokeDashoffset = p[3] * (1 - u); if (u === 1) p[4] = true; else uc = p[0].getPointAtLength(p[3] * u); }
     }
-    if (g > karaBas && !karaSes) { karaSes = true; mavi.classList.add('gitti'); kalem = kirmizi; ses.kalem(); titre(25); }
-    if (uc) { const m = svg.getScreenCTM(), k = kalem.offsetParent.getBoundingClientRect(); kalem.style.translate = `${uc.x * m.a + uc.y * m.c + m.e - k.left}px ${uc.x * m.b + uc.y * m.d + m.f - k.top}px`; kalem.style.opacity = 1; }
+    if (uc) tasi(uc);
     if (g >= son) return tamamla();
     z = requestAnimationFrame(adim);
   };
-  z = requestAnimationFrame(adim); durdur = tamamla;
+  ses.uyan().then(ok => { if (ok && evre === 'mavi') { const g = t0 == null ? 0 : performance.now() - t0; if (g < karaBas - 700) ses.karala(karaBas - 460 - g, .1, 70); } });
+  z = requestAnimationFrame(adim); durdur = () => { durdur = null; karalama = true; ses.uyan().then(kara); };
 }
 
 const istaka = () => `<button class="istakam" id="oyna" aria-label="Oyna"><img src="gorsel/istaka.webp" alt="" draggable="false">${'OYNA'.split('').map((h, i) => `<img class="harf" style="--i:${i}" src="gorsel/tas2_${h}.webp" alt="" draggable="false">`).join('')}</button>`;
@@ -62,7 +75,7 @@ export function anaEkran(tekrar) {
   $('.menu').classList.add('gizli');
   baslikCiz(() => {
     cizildi = true; ekran.classList.add('hazirim', 'diziliyor'); $('.menu')?.classList.remove('gizli');
-    [0, 1, 2, 3].forEach(i => setTimeout(() => ses.tik(), 420 + i * 130));
+    [0, 1, 2, 3].forEach(i => setTimeout(() => { if (ses.calabilir()) ses.tas(.6); }, 420 + i * 130));
   });
 }
 addEventListener('pointerdown', () => durdur?.(), { capture: true });
@@ -70,6 +83,7 @@ addEventListener('pointerdown', () => durdur?.(), { capture: true });
 function bagla() {
   const o = $('#oyna');
   if (o) o.onclick = () => { if (!cizildi) return; ses.uyan(); ses.dokun(true); titre(12); mesgul(o, async () => {
+    if (!P && karalama) await new Promise(r => setTimeout(r, 1150));   // giriş penceresi karalamanın önünü kapatmasın
     await hesapSor(); dostIste();
     if (davet.oda) { const k = davet.oda; davet.oda = ''; history.replaceState(null, '', location.pathname); return odayaGir(k); }
     acik = true; $('.altyer').innerHTML = secenek(); $('.secenekler').classList.add('gelir'); bagla(); anaEkran(true);

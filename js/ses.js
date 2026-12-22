@@ -3,6 +3,7 @@ let c, ana, kapali = false;
 try { kapali = localStorage.getItem('yazboz-ses') === '0'; } catch {}
 
 export const sesAcik = () => !kapali;
+export const calabilir = () => kapali || c?.state === 'running';   // kapalıysa beklenecek ses de yok
 export function sesDegistir() {
   kapali = !kapali;
   try { localStorage.setItem('yazboz-ses', kapali ? '0' : '1'); } catch {}
@@ -52,6 +53,17 @@ export const cin = cal((t, i = 0) => cam(t, [1180, 1320, 1240, 1410][i % 4], .16
 export const dogruSesi = cal(t => { cam(t, 1180, .16); cam(t + .13, 1575, .18); });
 export const yanlisSesi = cal(t => { ton(170, t, .22, .3, 'triangle'); ton(120, t + .05, .3, .25, 'triangle'); });
 export const kalem = cal(t => { hisirti(t, .13, 3200, .22); hisirti(t + .12, .2, 2600, .2); });
+// Kâğıtta ileri geri giden kalem: ms boyunca, her gidiş geliş ayrı bir fırça sesi
+export const karala = cal((t, ms = 1000, guc = .5, adim = 82) => {
+  const n = Math.ceil(c.sampleRate * ms / 1000), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let y = 0;
+  for (let i = 0; i < n; i++) { y = y * .35 + (Math.random() * 2 - 1) * .65; d[i] = y; }
+  const s = c.createBufferSource(), p = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; p.type = 'bandpass'; p.Q.value = .8; g.gain.setValueAtTime(0, t);
+  for (let i = 0, k = 0; i < ms - 20; k++) {
+    const u = adim * (.8 + Math.random() * .4), a = t + i / 1000, z = Math.min(ms, i + u) / 1000 + t;
+    p.frequency.setValueAtTime(k % 2 ? 3300 : 2300, a); g.gain.linearRampToValueAtTime(guc * (.75 + Math.random() * .25), a + (z - a) * .45); g.gain.linearRampToValueAtTime(guc * .12, z); i += u;
+  }
+  g.gain.linearRampToValueAtTime(0, t + ms / 1000 + .03); s.connect(p).connect(g).connect(ana); s.start(t);
+});
 export const tik = cal(t => { hisirti(t, .02, 1900, .7); ton(820, t, .04, .1, 'triangle'); });
 // Menü ve düğme dokunuşu: kısa, yumuşak, tiz tarafı olmayan bir "pıt"
 export const dokun = cal((t, yukari) => {

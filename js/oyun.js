@@ -1,13 +1,13 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=15';
-import * as ses from './ses.js?v=15';
-import { ciz } from './kalem.js?v=15';
-import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=15';
-import { LAFLAR, lafSec } from './laf.js?v=15';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=15';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=15';
-import { anaEkran, davet, dostIste } from './acilis.js?v=15';
-import { rozetGoster, konuIz } from './rozet.js?v=15';
-import { editorEkran, editorLink } from './editor.js?v=15';
+import { cagir, dinle, birak, simdi } from './ag.js?v=16';
+import * as ses from './ses.js?v=16';
+import { ciz } from './kalem.js?v=16';
+import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=16';
+import { LAFLAR, lafSec } from './laf.js?v=16';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=16';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=16';
+import { anaEkran, davet, dostIste } from './acilis.js?v=16';
+import { rozetGoster, konuIz } from './rozet.js?v=16';
+import { editorEkran, editorLink } from './editor.js?v=16';
 
 const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 
@@ -107,29 +107,26 @@ function ustBarBagla() {
 }
 
 /* ---------- lobi ---------- */
-const konular = kilitli => `<fieldset class="konular"${kilitli ? ' disabled' : ''}><legend>Sorular nereden gelsin?</legend>${Object.entries(KONU).map(([k, a]) =>
-  `<label><input type="checkbox" value="${k}"><span class="kutu"></span>${a}</label>`).join('')}</fieldset>`;
+// Beş konu taşı ıstakada durur; dokununca ters döner, o konudan soru gelmez
+const konular = kilitli => `<fieldset class="konular"${kilitli ? ' disabled' : ''}><legend>Sorular nereden gelsin?</legend><p class="konunot"></p>
+  <div class="konuraf">${Object.entries(KONU).map(([k, a]) => `<label><input type="checkbox" value="${k}" checked><span class="ktg"><i class="yan"></i><i class="yan sag"></i><i class="karka"></i><span class="kyuz">${konuIz(k)}<s></s></span></span><em>${a}</em></label>`).join('')}<i class="dudak"></i></div></fieldset>`;
 function konularBagla() {
   $$('.konular input').forEach(g => g.onchange = async () => {
     const s = $$('.konular input:checked').map(x => x.value);
-    if (!s.length) { g.checked = true; konuCiz(); return bildir('KONU_YOK'); }
-    ses.kalem(); konuCiz(true);
+    if (!s.length) {
+      g.checked = true; if (!sakin()) g.parentNode.animate([0, -6, 6, -4, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 280 });
+      return bildir('KONU_YOK');
+    }
+    ses.dokun(g.checked); setTimeout(() => ses.tas(.6), 300);
     try { al(await cagir('konu_sec', { ...kimlik(), p_konular: s })); } catch (h) { bildir(h.message); }
-  });
-}
-function konuCiz(canli) {
-  $$('.konular label').forEach((l, i) => {
-    const k = $('.kutu', l), v = $('.cizgi', k), a = $('input', l).checked;
-    if (a && !v) ciz(k, 'tik', { sure: 260, canli: !!canli, tohum: i + 2 }); else if (!a && v) v.remove();
   });
 }
 function konuTaze() {
   const f = $('.konular'); if (!f) return;
-  f.disabled = !sahipMi();
-  let d = false;
-  $$('input', f).forEach(g => { const a = D.konular.includes(g.value); if (g.checked !== a) { g.checked = a; d = true; } });
-  konuCiz(d);
+  f.disabled = !sahipMi(); $('.konunot', f).textContent = sahipMi() ? 'Dokunduğun taş döner, o konu kapanır.' : `Konuları ${kisi(D.sahibi)?.ad ?? 'oda sahibi'} seçiyor.`;
+  $$('input', f).forEach(g => { g.checked = D.konular.includes(g.value); });
 }
+const puanCizelge = () => `<ul class="puanlar" aria-label="Kim kaç puan yazar">${[10, 7, 5, 3, 2, 1].map((p, i) => `<li>${i < 5 ? `${i + 1}. bilen` : 'sonrası'}<b class="el">${p}</b></li>`).join('')}</ul>`;
 const link = () => `${location.origin}${location.pathname}?masa=${D.kod}`;
 const cagirArkadas = () => paylas(`Yazboz'da oda açtım, gel. Kod: ${D.kod}`, link());
 function lobi() {
@@ -137,17 +134,13 @@ function lobi() {
   ekran.innerHTML = `${ustBar()}
   <section class="masa-no"><h2>Oda kodu</h2>${kodIstaka(D.kod)}
     <div class="cagirlar"><button class="kagit-dugme" id="cagir">Linki gönder</button><button class="kagit-dugme" id="dostcagir">Arkadaş çağır</button></div></section>
-  <ul class="tabaklar"></ul>
-  <section class="fis">
-    ${konular(true)}
-    <p class="kural">İlk bilen 10, ikinci 7, üçüncü 5, dördüncü 3, beşinci 2 puan yazar. Sonrakiler 1.</p>
-    <div class="basla"></div>
-  </section>`;
+  <section class="oturan"><p class="kackisi" role="status"><b></b><span></span></p><ul class="tabaklar"></ul></section>
+  <section class="fis">${konular(true)}${puanCizelge()}<div class="basla"></div></section>`;
   ustBarBagla(); konularBagla(); $('#cagir').onclick = cagirArkadas; $('#dostcagir').onclick = () => arkadasCagir(D.kod);
 }
 function hizliLobi() {
   const t0 = Date.now();
-  ekran.innerHTML = `${ustBar()}<section class="arama"><h1></h1><p></p></section><ul class="tabaklar"></ul><section class="botlar" hidden><p>Şu an bekleyen başka oyuncu yok. İstersen bilgisayara karşı oyna, bu oyun sıralamaya yazılmaz.</p><button class="ana" id="bot">Bilgisayarla oyna</button></section>`;
+  ekran.innerHTML = `${ustBar()}<section class="arama"><h1></h1><p></p></section><section class="oturan"><ul class="tabaklar"></ul></section><section class="botlar" hidden><p>Şu an bekleyen başka oyuncu yok. İstersen bilgisayara karşı oyna, bu oyun sıralamaya yazılmaz.</p><button class="ana" id="bot">Bilgisayarla oyna</button></section>`;
   ustBarBagla(); $('#kalk').textContent = 'Vazgeç'; $('#kalk').onclick = kalk;
   $('#bot').onclick = e => { ses.uyan(); mesgul(e.currentTarget, async () => al(await cagir('bilgisayarla', kimlik()))); };
   clearInterval(sayac);
@@ -173,11 +166,10 @@ function lobiTaze() {
     if (u.children[i] !== l) u.insertBefore(l, u.children[i] || null);
   });
   var_.forEach(l => l.remove()); yuzleriDoldur(u);
-  const bos = D.tur === 'hizli' ? Math.max(0, (kisiler.some(o => o.bot) ? 3 : 4) - kisiler.length) : Math.min(8 - kisiler.length, kisiler.length < 4 ? 4 - kisiler.length : (4 - kisiler.length % 4) % 4);
-  const eldeki = $$('.bosyer', u);
-  for (let i = eldeki.length; i > bos; i--) eldeki[i - 1].remove();
-  for (let i = eldeki.length; i < bos; i++) u.insertAdjacentHTML('beforeend', '<li class="bosyer" aria-hidden="true"><i></i></li>');
+  const n = kisiler.length; u.dataset.n = n; ekran.classList.toggle('kalaba', n > 4); u.style.setProperty('--sutun', n < 5 ? n : n < 7 ? 3 : 4);
   if (D.tur === 'hizli') return;
+  const k = $('.kackisi'); $('b', k).textContent = n > 7 ? 'Masa doldu, 8 kişisiniz' : `Masada ${n} kişi var`;
+  $('span', k).textContent = n > 7 ? '' : n < 2 ? '8 kişiye kadar oynayabilirsiniz' : `8 kişiye kadar oynanır, ${8 - n} kişilik yer daha var`;
   konuTaze(); baslaTaze('Oyunu başlat', 'başlatınca ilk soru gelir');
 }
 function baslaTaze(sahipYazi, digerYazi) {
@@ -477,7 +469,7 @@ function bitti() {
     : [kaz.length > 1 ? `${say(kaz.map(x => x.ad))} berabere kazandı` : `Masayı ${kaz[0].ad} aldı`, `Çayları ${say(son.map(x => x.ad))} ısmarlıyor.`];
   ekran.innerHTML = `<header class="kafa2"><div><h1></h1><p></p></div><img class="cayust" src="gorsel/cay-ust.webp" alt="" draggable="false"></header>${yazboz(0)}
   <footer class="tezgah son"><div class="basla"></div><div class="kucuk"><button class="duz" id="konu">Konular</button><button class="duz" id="ekle">Oyuncular</button><button class="duz" id="kalk">Odadan çık</button></div></footer>
-  <dialog class="cekmece" id="konupen"><div class="fiskagit">${konular(true)}<button class="ana" id="tamam">Tamam</button></div></dialog>`;
+  <dialog class="cekmece" id="konupen"><div class="deric">${konular(true)}<button class="ana" id="tamam">Tamam</button></div></dialog>`;
   $('.kafa2 h1').textContent = bas; $('.kafa2 p').textContent = ac;
   const c = $('#konupen'); $('#konu').onclick = () => c.showModal(); $('#tamam').onclick = () => c.close(); c.onclick = e => { if (disari(c, e)) c.close(); };
   $('#kalk').onclick = kalk; konularBagla(); yazbozBitir(); yenile();
