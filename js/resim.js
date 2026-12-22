@@ -1,10 +1,9 @@
 // Masadaki eşyaların görselleri gorsel/ klasöründe; burada yalnız yerleştiriliyor
 export const cayUst = (aci = 0) => `<img class="cayust" src="gorsel/cay-ust.webp" alt="" style="rotate:${aci}deg" draggable="false">`;
 
-export const okeyTasi = (n, i) => {
-  const r = ['#c4202b', '#1a35ab', '#141414', '#d98a00'][i % 4];
-  return `<b class="tas" style="--r:${r}"><i>${n}</i><s></s></b>`;
-};
+// Oda kodu: ıstakaya dizilmiş rakam taşları
+export const hane = (n, i) => `<span class="hane" data-i="${i}" style="--r:${['#bd1d28', '#1a35ab', '#171512', '#b56200'][i]};--x:${[21.8, 40.5, 59.5, 78.3][i]}%"><img src="gorsel/bos_${i}.webp" alt="" draggable="false"><b>${n}</b><s></s></span>`;
+export const kodIstaka = kod => `<div class="istaka" role="img" aria-label="${[...kod].join(' ')}"><img src="gorsel/istaka.webp" alt="" draggable="false">${[...kod].map(hane).join('')}</div>`;
 
 // İki katlı ıstaka: her katta iki taş, önünde tahtanın dudağı
 export const istakaya = (h, sinif = '') => `<div class="siklar ${sinif}">${[0, 2].map(i => `<div class="raf">${h[i]}${h[i + 1]}<i class="dudak"></i></div>`).join('')}</div>`;

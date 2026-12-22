@@ -1,13 +1,13 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=13';
-import * as ses from './ses.js?v=13';
-import { ciz } from './kalem.js?v=13';
-import { okeyTasi, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=13';
-import { LAFLAR, lafSec } from './laf.js?v=13';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, kanca, sakin } from './ortak.js?v=13';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=13';
-import { anaEkran, davet, dostIste } from './acilis.js?v=13';
-import { rozetGoster, konuIz } from './rozet.js?v=13';
-import { editorEkran, editorLink } from './editor.js?v=13';
+import { cagir, dinle, birak, simdi } from './ag.js?v=14';
+import * as ses from './ses.js?v=14';
+import { ciz } from './kalem.js?v=14';
+import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=14';
+import { LAFLAR, lafSec } from './laf.js?v=14';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=14';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=14';
+import { anaEkran, davet, dostIste } from './acilis.js?v=14';
+import { rozetGoster, konuIz } from './rozet.js?v=14';
+import { editorEkran, editorLink } from './editor.js?v=14';
 
 const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 
@@ -95,18 +95,14 @@ function goster() {
   if (e !== evre) {
     evre = e; ekran.className = ad; window.scrollTo(0, 0);
     ({ s_ana: anaEkran, s_sira: siraEkran, s_dost: dostEkran, s_haber: haberEkran, s_profil: profilEkran, s_editor: editorEkran, lobi, hazir, soru, defter, bitti })[ad]();
+    const p = $('.cikispen', document); if (p && (!D || ad === 'bitti' || p.dataset.oda !== String(ad === 'lobi'))) p.close();   // oyun başladı ya da bitti, soru boşa düştü
     if (ad === 'soru') balonYer(); else balonSil();   // laf atıldığı ekranda kalır, yazboza taşınmaz
   }
   ({ lobi: lobiTaze, hazir: siraTaze, soru: soruTaze, bitti: bittiTaze })[ad]?.();
 }
 const ustBar = () => `<header class="ust"><button class="duz" id="kalk">Odadan çık</button><button class="duz" id="ses" aria-pressed="${ses.sesAcik()}">${ses.sesAcik() ? 'Ses açık' : 'Ses kapalı'}</button></header>`;
 function ustBarBagla() {
-  let emin;
-  $('#kalk').onclick = e => {
-    if (emin) return kalk();
-    emin = true; e.target.textContent = 'Çıkmak için tekrar dokun';
-    setTimeout(() => { emin = false; if (e.target.isConnected) e.target.textContent = 'Odadan çık'; }, 2600);
-  };
+  $('#kalk').onclick = cikisSor;
   $('#ses').onclick = e => { ses.sesDegistir(); e.target.textContent = ses.sesAcik() ? 'Ses açık' : 'Ses kapalı'; e.target.setAttribute('aria-pressed', ses.sesAcik()); };
 }
 
@@ -139,7 +135,7 @@ const cagirArkadas = () => paylas(`Yazboz'da oda açtım, gel. Kod: ${D.kod}`, l
 function lobi() {
   if (D.tur === 'hizli') return hizliLobi();
   ekran.innerHTML = `${ustBar()}
-  <section class="masa-no"><h2>Oda kodu</h2><div class="istaka" aria-label="${[...D.kod].join(' ')}">${[...D.kod].map(okeyTasi).join('')}</div>
+  <section class="masa-no"><h2>Oda kodu</h2>${kodIstaka(D.kod)}
     <div class="cagirlar"><button class="kagit-dugme" id="cagir">Linki gönder</button><button class="kagit-dugme" id="dostcagir">Arkadaş çağır</button></div></section>
   <ul class="tabaklar"></ul>
   <section class="fis">
@@ -211,8 +207,11 @@ const CIKIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3H14V6H11
 const tezgah = () => `<footer class="tezgah"><button id="cikis">${CIKIS}<span>Çık</span></button><button id="laf">${lafSimge}<span>Laf at</span></button><button id="ses" aria-label="Ses"></button></footer>`;
 const alt = () => `<ul class="sirada"></ul>${tezgah()}`;
 function cikisSor() {
-  const tek = D.oyuncular.length < 2;
-  const d = pencere(`<h2>Oyundan çıkılsın mı?</h2><p class="aciklama">${tek ? 'Bu oyun yarıda kalır.' : 'Bu oyunda yazdığın puanlar silinir, diğerleri devam eder.'} Harcadığın enerji geri gelmez.</p><button class="ana" id="evet">Oyundan çık</button><button class="ikinci" id="hayir">Devam et</button>`, 'cikispen');
+  const tek = D.oyuncular.length < 2, oda = D.durum === 'lobi';
+  const yazi = oda ? (tek ? 'Odada başka kimse yok, çıkarsan oda kapanır.' : 'Oda açık kalır, aynı kodla geri gelebilirsin.')
+    : `${tek ? 'Bu oyun yarıda kalır.' : 'Bu oyunda yazdığın puanlar silinir, diğerleri devam eder.'} Harcadığın enerji geri gelmez.`;
+  const d = pencere(`<i class="buyukcay" style="--k:8" aria-hidden="true"></i><h2>${oda ? 'Odadan' : 'Oyundan'} çıkılsın mı?</h2><p>${yazi}</p><div class="ikili"><button class="ikinci" id="hayir">${oda ? 'Kal' : 'Devam et'}</button><button class="ana" id="evet">Çık</button></div>`, 'deri xsiz cikispen');
+  d.dataset.oda = oda; ses.dokun();
   $('#evet', d).onclick = () => { d.close(); if (D) kalk(); }; $('#hayir', d).onclick = () => d.close();
 }
 
@@ -478,9 +477,9 @@ function bitti() {
     : [kaz.length > 1 ? `${say(kaz.map(x => x.ad))} berabere kazandı` : `Masayı ${kaz[0].ad} aldı`, `Çayları ${say(son.map(x => x.ad))} ısmarlıyor.`];
   ekran.innerHTML = `<header class="kafa2"><div><h1></h1><p></p></div><img class="cayust" src="gorsel/cay-ust.webp" alt="" draggable="false"></header>${yazboz(0)}
   <footer class="tezgah son"><div class="basla"></div><div class="kucuk"><button class="duz" id="konu">Konular</button><button class="duz" id="ekle">Oyuncular</button><button class="duz" id="kalk">Odadan çık</button></div></footer>
-  <dialog class="cekmece">${konular(true)}<button class="ana" id="tamam">Tamam</button></dialog>`;
+  <dialog class="cekmece" id="konupen"><div class="fiskagit">${konular(true)}<button class="ana" id="tamam">Tamam</button></div></dialog>`;
   $('.kafa2 h1').textContent = bas; $('.kafa2 p').textContent = ac;
-  const c = $('.cekmece'); $('#konu').onclick = () => c.showModal(); $('#tamam').onclick = () => c.close(); c.onclick = e => { if (e.target === c) c.close(); };
+  const c = $('#konupen'); $('#konu').onclick = () => c.showModal(); $('#tamam').onclick = () => c.close(); c.onclick = e => { if (disari(c, e)) c.close(); };
   $('#kalk').onclick = kalk; konularBagla(); yazbozBitir(); yenile();
   const ek = $('#ekle'); ek.hidden = !D.oyuncular.some(o => o.profil && o.id !== D.ben) || !P; ek.onclick = () => oyuncuEkle(D.oyuncular);
   if (p.length > 1 && ust !== dip) document.fonts.ready.then(() => kaz.forEach((k, i) => { const h = $(`.sut[data-id="${k.id}"] .toplam span`); if (h) ciz(h, 'halka', { sinif: 'kirmizi', pay: p.length > 4 ? 5 : 11, tohum: 5 + i, sure: 600, gecikme: 500 }); }));

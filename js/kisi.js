@@ -1,10 +1,10 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=13';
-import { GOOGLE } from './ayar.js?v=13';
-import * as ses from './ses.js?v=13';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=13';
-import { ROZET, kapak } from './rozet.js?v=13';
-import { sesSimge } from './resim.js?v=13';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=14';
+import { GOOGLE } from './ayar.js?v=14';
+import * as ses from './ses.js?v=14';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=14';
+import { ROZET, kapak } from './rozet.js?v=14';
+import { sesSimge } from './resim.js?v=14';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
@@ -213,7 +213,7 @@ export function haberEkran() {
   istekBagla(haberEkran); bas('[data-katil]', v => odayaGir(v.katil)); bas('[data-gec]', async v => { await cagirP('davet_sil', { p_kod: v.gec }); haberEkran(); });
 }
 function davetGoster(d) {
-  ses.cin(1); const p = pencere(`<div class="davetkart">${yuz(d)}<div><h2>${kacis(d.ad)} seni çağırıyor</h2><p>Oda ${d.kod} açık, oyun başlamak üzere.</p></div></div><button class="ana" id="kat">Katıl</button><button class="duz koyu" id="sonra">Sonra</button>`);
+  ses.cin(1); const p = pencere(`<div class="davetkart">${yuz(d)}<div><h2>${kacis(d.ad)} seni çağırıyor</h2><p>Oda ${d.kod} açık, oyun başlamak üzere.</p></div></div><button class="ana" id="kat">Katıl</button><button class="duz koyu" id="sonra">Sonra</button>`, 'xsiz');
   yuzleriDoldur(p); const k = $('#kat', p); k.onclick = () => mesgul(k, async () => { await odayaGir(d.kod); p.close(); }); $('#sonra', p).onclick = () => p.close();
 }
 

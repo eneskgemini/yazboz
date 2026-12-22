@@ -45,16 +45,24 @@ export function bildir(m, sure = 3600, altta = false) {
   uyari.className = altta ? 'acik altta' : 'acik';
   clearTimeout(uyariZ); uyariZ = setTimeout(() => { uyari.className = ''; uyariZ = setTimeout(() => { try { uyari.hidePopover(); } catch {} }, 250); }, sure);
 }
+export const hata = h => { if (h.message === 'ENERJI_YOK') kanca.enerji?.(true); else if (h.message !== 'VAZGEC') bildir(h.message); };
 export const mesgul = async (dugme, is) => {
   if (dugme.disabled) return; dugme.disabled = true;
-  try { await is(); } catch (h) { if (h.message === 'ENERJI_YOK') kanca.enerji?.(true); else if (h.message !== 'VAZGEC') bildir(h.message); } finally { dugme.disabled = false; }
+  try { await is(); } catch (h) { hata(h); } finally { dugme.disabled = false; }
 };
-// Alttan açılan kâğıt
+// Masanın ortasına bırakılan dikişli deri pano. Yazılı içerik panonun kâğıdında durur; 'deri' sınıfı kâğıtsız açar
+export const KAPAT = '<button class="kapat" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/></svg></button>';
+export const disari = (d, e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
 export function pencere(ic, sinif = '') {
-  const d = document.createElement('dialog'); d.className = `cekmece ${sinif}`; d.innerHTML = `<div class="tutamac"></div>${ic}`;
+  const d = document.createElement('dialog'), s = ` ${sinif} `; d.className = `cekmece ${sinif}`;
+  d.innerHTML = `${s.includes(' deri ') ? `<div class="deric">${ic}</div>` : `<div class="fiskagit">${ic}</div>`}${s.includes(' xsiz ') ? '' : KAPAT}`;
   document.body.append(d); d.showModal();
-  d.addEventListener('close', () => d.remove());
-  d.addEventListener('click', e => { if (e.target === d && !d.dataset.sabit) d.close(); });
+  // Klavye açılınca görünen alanın ortasında kalsın
+  const v = window.visualViewport, yer = () => d.style.setProperty('--kay', `${Math.round(v.offsetTop + v.height / 2 - document.documentElement.clientHeight / 2)}px`);
+  if (v) { yer(); v.addEventListener('resize', yer); v.addEventListener('scroll', yer); }
+  d.addEventListener('close', () => { v?.removeEventListener('resize', yer); v?.removeEventListener('scroll', yer); d.remove(); });
+  d.addEventListener('click', e => { if (disari(d, e)) d.close(); });
+  $('.kapat', d)?.addEventListener('click', () => d.close());
   return d;
 }
 export const sayi = n => n.toLocaleString('tr-TR');

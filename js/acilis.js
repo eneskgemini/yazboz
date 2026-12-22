@@ -1,10 +1,10 @@
 // Açılış: kalem YAZBOZ'u çizer, BOZ'un üstünü karalar, ıstakaya O-Y-N-A taşları dizilir
-import { cagir } from './ag.js?v=13';
-import * as ses from './ses.js?v=13';
-import { $, $$, ekran, kayit, bildir, mesgul, pencere, kanca, sakin, titre } from './ortak.js?v=13';
-import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=13';
-import { BASLIK } from './baslik.js?v=13';
-import { okeyTasi } from './resim.js?v=13';
+import { cagir } from './ag.js?v=14';
+import * as ses from './ses.js?v=14';
+import { $, $$, ekran, kayit, mesgul, hata, bildir, pencere, kanca, sakin, titre } from './ortak.js?v=14';
+import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=14';
+import { BASLIK } from './baslik.js?v=14';
+import { hane, kodIstaka } from './resim.js?v=14';
 
 const sor = new URLSearchParams(location.search);
 export const davet = { oda: (sor.get('masa') || '').replace(/[^1-9]/g, '').slice(0, 4), dost: (sor.get('dost') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 6), editor: (sor.get('editor') || '').slice(0, 60) };
@@ -82,12 +82,30 @@ export async function dostIste() {
   if (!davet.dost || !P) return; const k = davet.dost; davet.dost = ''; history.replaceState(null, '', location.pathname);
   try { await cagirP('arkadas_ekle', { p_davet: k }); bildir('Arkadaşlık isteğin gönderildi.'); } catch (h) { bildir(h.message); }
 }
+const SIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5H21V19H8.500L2 12Z" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round"/><path d="M12 9.500L17 14.500M17 9.500L12 14.500" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg>';
 function kodSor() {
-  const d = pencere(`<h2>Oda kodunu yaz</h2><div class="taslar"><div id="yuva" aria-hidden="true"></div><input id="kod" inputmode="numeric" pattern="[1-9]*" maxlength="4" autocomplete="off" aria-label="4 rakamlı oda kodu"></div><button class="ana" id="gir">Odaya gir</button>`);
-  const kod = $('#kod', d), g = $('#gir', d);
-  const yuva = () => { const v = kod.value; $('#yuva', d).innerHTML = [0, 1, 2, 3].map(i => v[i] ? okeyTasi(v[i], i) : `<b class="bos${i === v.length ? ' sira' : ''}"></b>`).join(''); };
-  yuva(); kod.focus();
-  kod.oninput = () => { const o = kod.value.length; kod.value = kod.value.replace(/[^1-9]/g, '').slice(0, 4); yuva(); if (kod.value.length >= o && o) ses.tik(); if (kod.value.length === 4) g.click(); };
-  kod.onkeydown = e => { if (e.key === 'Enter') g.click(); };
-  g.onclick = () => mesgul(g, async () => { if (kod.value.length !== 4) { kod.focus(); throw new Error('KOD_EKSIK'); } await odayaGir(kod.value); d.close(); });
+  const d = pencere(`<h2>Oda kodunu yaz</h2>${kodIstaka('')}<div class="tuslar">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join('')}<button id="ksil" aria-label="Son rakamı sil">${SIL}</button></div>`, 'deri kodpen');
+  const u = $('.istaka', d), taslar = () => $$('.hane:not(.git)', u); let kod = '', bekle = false;
+  const yaz = () => u.setAttribute('aria-label', kod ? [...kod].join(' ') : 'Daha rakam yazılmadı');
+  const kaldir = x => { x.classList.add('git'); setTimeout(() => x.remove(), 200); };
+  function ekle(n) {   // basılan taş tuştan kalkıp ıstakadaki yerine konar
+    if (bekle || kod.length > 3) return;
+    const i = kod.length; kod += n; u.insertAdjacentHTML('beforeend', hane(n, i)); yaz(); titre(10);
+    const x = u.lastElementChild, t = $(`[data-n="${n}"]`, d).getBoundingClientRect(), r = u.getBoundingClientRect(), hx = r.left + r.width * [.218, .405, .595, .783][i], hy = r.top + r.height * .38;
+    if (!sakin()) x.animate([{ transform: `translate(${t.left + t.width / 2 - hx}px, ${t.top + t.height / 2 - hy}px) scale(.8)`, easing: 'cubic-bezier(.3,.1,.3,1)' }, { offset: .72, transform: 'translate(0, -16px) rotate(-3deg) scale(1.05)', easing: 'ease-in' }, { transform: 'none' }], { duration: 270 });
+    setTimeout(() => ses.tas(.7), sakin() ? 0 : 245);
+    if (kod.length === 4) { bekle = true; setTimeout(gir, 420); }
+  }
+  function sil() { if (bekle || !kod) return; kod = kod.slice(0, -1); yaz(); kaldir(taslar().at(-1)); ses.dokun(); }
+  async function gir() {
+    try { await odayaGir(kod); d.close(); }
+    catch (h) {
+      hata(h); titre(90); ses.yanlisSesi(); if (!d.isConnected) return;
+      if (!sakin()) u.animate([0, -10, 9, -7, 5, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 380 });
+      setTimeout(() => { taslar().forEach(kaldir); kod = ''; yaz(); bekle = false; }, 420);
+    }
+  }
+  yaz(); $$('[data-n]', d).forEach(b => b.onclick = () => ekle(b.dataset.n)); $('#ksil', d).onclick = sil;
+  d.onkeydown = e => { if (/^[1-9]$/.test(e.key)) { e.preventDefault(); ekle(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); sil(); } };
+  d.onpaste = e => [...(e.clipboardData?.getData('text') ?? '').replace(/[^1-9]/g, '').slice(0, 4)].forEach((n, i) => setTimeout(() => ekle(n), i * 90));
 }
