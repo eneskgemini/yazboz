@@ -1,10 +1,10 @@
 // Açılış: kalem YAZBOZ'u çizer, BOZ'un üstünü karalar, ıstakaya O-Y-N-A taşları dizilir
-import { cagir } from './ag.js?v=10';
-import * as ses from './ses.js?v=10';
-import { $, $$, ekran, kayit, bildir, mesgul, pencere, kanca, sakin, titre } from './ortak.js?v=10';
-import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=10';
-import { BASLIK } from './baslik.js?v=10';
-import { okeyTasi } from './resim.js?v=10';
+import { cagir } from './ag.js?v=11';
+import * as ses from './ses.js?v=11';
+import { $, $$, ekran, kayit, bildir, mesgul, pencere, kanca, sakin, titre } from './ortak.js?v=11';
+import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=11';
+import { BASLIK } from './baslik.js?v=11';
+import { okeyTasi } from './resim.js?v=11';
 
 const sor = new URLSearchParams(location.search);
 export const davet = { oda: (sor.get('masa') || '').replace(/[^1-9]/g, '').slice(0, 4), dost: (sor.get('dost') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 6), editor: (sor.get('editor') || '').slice(0, 60) };
@@ -41,7 +41,7 @@ function baslikCiz(bitti) {
   z = requestAnimationFrame(adim); durdur = tamamla;
 }
 
-const istaka = () => `<button class="istakam" id="oyna" aria-label="Oyna"><img src="gorsel/istaka.webp" alt="" draggable="false">${'OYNA'.split('').map((h, i) => `<img class="harf" style="--i:${i}" src="gorsel/tas_${h}.webp" alt="" draggable="false">`).join('')}</button>`;
+const istaka = () => `<button class="istakam" id="oyna" aria-label="Oyna"><img src="gorsel/istaka.webp" alt="" draggable="false">${'OYNA'.split('').map((h, i) => `<img class="harf" style="--i:${i}" src="gorsel/tas2_${h}.webp" alt="" draggable="false">`).join('')}</button>`;
 const SEC = [
   ['hemen', 'Hemen oyna', 'Rastgele rakiplerle eşleş', '<path d="M13.500 2L4 13.500H11L9.500 22L20 9.500H12.500Z"/>'],
   ['kur', 'Oda oluştur', 'Arkadaşlarını çağır', '<path d="M10.200 3H13.800V10.200H21V13.800H13.800V21H10.200V13.800H3V10.200H10.200Z"/>'],

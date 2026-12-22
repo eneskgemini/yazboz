@@ -1,13 +1,13 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=10';
-import * as ses from './ses.js?v=10';
-import { ciz } from './kalem.js?v=10';
-import { okeyTasi, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=10';
-import { LAFLAR, lafSec } from './laf.js?v=10';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, kanca, sakin } from './ortak.js?v=10';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=10';
-import { anaEkran, davet, dostIste } from './acilis.js?v=10';
-import { rozetGoster, konuIz } from './rozet.js?v=10';
-import { editorEkran, editorLink } from './editor.js?v=10';
+import { cagir, dinle, birak, simdi } from './ag.js?v=11';
+import * as ses from './ses.js?v=11';
+import { ciz } from './kalem.js?v=11';
+import { okeyTasi, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=11';
+import { LAFLAR, lafSec } from './laf.js?v=11';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, kanca, sakin } from './ortak.js?v=11';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=11';
+import { anaEkran, davet, dostIste } from './acilis.js?v=11';
+import { rozetGoster, konuIz } from './rozet.js?v=11';
+import { editorEkran, editorLink } from './editor.js?v=11';
 
 const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 
