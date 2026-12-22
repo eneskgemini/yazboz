@@ -131,7 +131,7 @@ noscript { display: block; padding: 24px; color: #fff; }
 .dogru span { z-index: 0; }
 @keyframes fosfor { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .yanlis path { stroke: var(--murekkep); stroke-width: 2.8; }
-.altlik { --s: 40px; flex: 1; min-height: calc(var(--s) * 2); margin: 0 calc(var(--yan) * -1); padding: 6px var(--yan) 0; font-size: 16px; line-height: var(--s); background: repeating-linear-gradient(transparent 0 calc(var(--s) - 1.5px), #dfe5f8 calc(var(--s) - 1.5px) var(--s)) 0 4px; }
+.altlik { --s: 40px; flex: 1; min-height: calc(var(--s) * 2); margin: 0 calc(var(--yan) * -1); padding: 6px var(--yan) 0; font-size: 16px; line-height: var(--s); background: repeating-linear-gradient(transparent 0 calc(var(--s) - 1.5px), #dfe5f8 calc(var(--s) - 1.5px) var(--s)) 0 6px / 100% calc(100% - 6px) no-repeat; }
 .altlik .el { font-size: 19px; }
 .altlik ol { display: grid; gap: 0 22px; }
 .altlik ol.iki { grid-template-columns: 1fr 1fr; }

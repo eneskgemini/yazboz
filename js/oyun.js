@@ -227,9 +227,10 @@ function lobiTaze() {
     if (u.children[i] !== l) u.insertBefore(l, u.children[i] || null);
   });
   var_.forEach(l => l.remove());
-  $$('.bosyer', u).forEach(l => l.remove());
   const bos = Math.min(8 - kisiler.length, kisiler.length < 4 ? 4 - kisiler.length : (4 - kisiler.length % 4) % 4);
-  for (let i = 0; i < bos; i++) u.insertAdjacentHTML('beforeend', '<li class="bosyer" aria-hidden="true"><i></i></li>');
+  const eldeki = $$('.bosyer', u);
+  for (let i = eldeki.length; i > bos; i--) eldeki[i - 1].remove();
+  for (let i = eldeki.length; i < bos; i++) u.insertAdjacentHTML('beforeend', '<li class="bosyer" aria-hidden="true"><i></i></li>');
   u.classList.toggle('sik', kisiler.length > 4);
   konuTaze(); baslaTaze('Oyunu başlat', 'başlatınca ilk soru gelir');
 }
