@@ -1,12 +1,12 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=6';
-import * as ses from './ses.js?v=6';
-import { ciz } from './kalem.js?v=6';
-import { okeyTasi, lafSimge, sesSimge } from './resim.js?v=6';
-import { LAFLAR, lafSec } from './laf.js?v=6';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, kanca } from './ortak.js?v=6';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menu, menuBagla, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=6';
-import { anaEkran, davet, dostIste } from './acilis.js?v=6';
-import { rozetGoster, kapak } from './rozet.js?v=6';
+import { cagir, dinle, birak, simdi } from './ag.js?v=7';
+import * as ses from './ses.js?v=7';
+import { ciz } from './kalem.js?v=7';
+import { okeyTasi, lafSimge, sesSimge } from './resim.js?v=7';
+import { LAFLAR, lafSec } from './laf.js?v=7';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, kanca } from './ortak.js?v=7';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menu, menuBagla, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=7';
+import { anaEkran, davet, dostIste } from './acilis.js?v=7';
+import { rozetGoster, kapak } from './rozet.js?v=7';
 
 const SURE = 15000, DEFTER = 4300;
 
@@ -85,7 +85,7 @@ kanca.sekme = s => { sekme = s; evre = ''; goster(); yenile(); };
 // Profil tazelenince açık sekmeyi güncelle (yazı yazılıyorsa ya da pencere açıksa dokunma)
 kanca.taze = () => {
   if (D) return; if (sekme === 'ana') return anaEkran(true);
-  if (document.querySelector('dialog[open]') || document.activeElement?.matches('input') || $('#google') || sekme === 'sira') { const m = $('.menu'); if (m) { m.outerHTML = menu(sekme); menuBagla(); } return; }
+  if (document.querySelector('dialog[open]') || document.activeElement?.matches('input') || $('#gdugme') || sekme === 'sira') { const m = $('.menu'); if (m) { m.outerHTML = menu(sekme); menuBagla(); } return; }
   const y = $('.ic')?.scrollTop ?? 0; ({ dost: dostEkran, haber: haberEkran, profil: profilEkran })[sekme]?.(); const i = $('.ic'); if (i) i.scrollTop = y;
 };
 function goster() {

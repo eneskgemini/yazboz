@@ -1,10 +1,10 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=6';
-import { GOOGLE } from './ayar.js?v=6';
-import * as ses from './ses.js?v=6';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=6';
-import { ROZET, kapak } from './rozet.js?v=6';
-import { sesSimge } from './resim.js?v=6';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=7';
+import { GOOGLE } from './ayar.js?v=7';
+import * as ses from './ses.js?v=7';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=7';
+import { ROZET, kapak } from './rozet.js?v=7';
+import { sesSimge } from './resim.js?v=7';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
@@ -91,7 +91,7 @@ async function videoIzle() {
 
 /* ---------- hesap açma ---------- */
 let gsi;
-const gsiYukle = () => gsi ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => { gsi = null; no(new Error('Google girişi yüklenemedi.')); }; document.head.append(s); });
+const gsiYukle = () => gsi ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client?hl=tr'; s.onload = ok; s.onerror = () => { gsi = null; no(new Error('gsi yüklenmedi')); }; document.head.append(s); });
 const onalti = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 async function googleDugme(yer, tamam) {
   try {
@@ -104,19 +104,19 @@ async function googleDugme(yer, tamam) {
       } catch (h) { bildir(h.message); }
     } });
     google.accounts.id.renderButton(yer, { theme: 'outline', size: 'large', shape: 'rectangular', text: 'continue_with', locale: 'tr', width: Math.min(360, yer.clientWidth) });
-  } catch (h) { yer.innerHTML = `<p class="kucukyazi">${kacis(h.message)}</p>`; }
+  } catch (h) { console.warn(h); yer.innerHTML = '<p class="kucukyazi">Google girişi yüklenemedi. Sayfayı yenileyip tekrar dene.</p>'; }
 }
 export function hesapSor() {
   if (P) return Promise.resolve();
   return new Promise((tamam, vazgec) => {
     let oldu = false;
     const d = pencere(`<h2>Masaya kim oturuyor?</h2>
-      ${GOOGLE ? '<p class="aciklama">Google ile girersen puanın ve arkadaşların telefon değişse de seninle gelir.</p><div id="google"></div><div class="ya">ya da</div>' : ''}
+      ${GOOGLE ? '<p class="aciklama">Google ile girersen puanın ve arkadaşların telefon değişse de seninle gelir.</p><div id="gdugme"></div><div class="ya">ya da</div>' : ''}
       <label class="satir"><span>Adın</span><input id="ad" maxlength="12" autocomplete="nickname" autocapitalize="words" enterkeyhint="done" spellcheck="false" value="${kacis(kayit.ad || '')}"></label>
       <button class="${GOOGLE ? 'ikinci' : 'ana'}" id="misafir">${GOOGLE ? 'Misafir olarak gir' : 'Oyuna gir'}</button><p class="kucukyazi"><a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik ve kullanım</a></p>`);
     const bit = () => { oldu = true; d.close(); tamam(); };
     d.addEventListener('close', () => { if (!oldu) vazgec(new Error('VAZGEC')); });
-    if (GOOGLE) googleDugme($('#google', d), bit);
+    if (GOOGLE) googleDugme($('#gdugme', d), bit);
     const ad = $('#ad', d), m = $('#misafir', d);
     ad.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); m.click(); } };
     m.onclick = () => mesgul(m, async () => {
@@ -218,7 +218,7 @@ export function profilEkran() {
     const b = P.ben, sayRozet = Object.keys(P.rozetler).length;
     return `<div class="kimlik"><button class="fotodugme" id="foto" aria-label="Fotoğrafını değiştir">${b.foto ? yuz({ id: b.id, foto: b.foto }) : '<span class="yuz"><img src="gorsel/tabak.webp" alt="" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8.500 4H15.500L17.200 6.500H20A2 2 0 0 1 22 8.500V18A2 2 0 0 1 20 20H4A2 2 0 0 1 2 18V8.500A2 2 0 0 1 4 6.500H6.800ZM12 8.500A4.500 4.500 0 1 0 12 17.500A4.500 4.500 0 0 0 12 8.500ZM12 10.500A2.500 2.500 0 1 1 12 15.500A2.500 2.500 0 0 1 12 10.500Z"/></svg></span>'}<span>${b.foto ? 'Değiştir' : 'Fotoğraf ekle'}</span></button><input type="file" id="dosya" accept="image/*" hidden>
       <div><button class="adim" id="addegis"><span class="el">${kacis(b.ad)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V16L15.500 4.500L19.500 8.500L8 20ZM16.900 3.100L18.300 1.700A1.500 1.500 0 0 1 20.400 1.700L22.300 3.600A1.500 1.500 0 0 1 22.300 5.700L20.900 7.100Z"/></svg></button><p>${b.bagli ? 'Google hesabına bağlı' : 'Misafir hesap'}</p></div></div>
-    ${!b.bagli && GOOGLE ? '<div class="bagla"><p>Puanın ve arkadaşların kaybolmasın, hesabını bağla.</p><div id="google"></div></div>' : ''}
+    ${!b.bagli && GOOGLE ? '<div class="bagla"><p>Puanın ve arkadaşların kaybolmasın, hesabını bağla.</p><div id="gdugme"></div></div>' : ''}
     <dl class="dort"><div><dt>Puan</dt><dd class="el">${sayi(b.puan)}</dd></div><div><dt>Sıra</dt><dd class="el">${b.sira ? sayi(b.sira) : '–'}</dd></div><div><dt>Oyun</dt><dd class="el">${sayi(b.oyun)}</dd></div><div><dt>Galibiyet</dt><dd class="el">${sayi(b.galibiyet)}</dd></div></dl>
     <div class="sekmeler" role="tablist"><button role="tab" data-t="rozet" aria-selected="${profilTur === 'rozet'}">Rozetler (${sayRozet}/${Object.keys(ROZET).length})</button><button role="tab" data-t="oynanan" aria-selected="${profilTur === 'oynanan'}">Oynananlar</button></div>
     ${profilTur === 'rozet' ? `<ul class="rozetler">${Object.keys(ROZET).map(k => `<li><button data-rozet="${k}">${kapak(k, { adet: P.rozetler[k] ?? 0, soluk: !P.rozetler[k] })}<span>${kacis(ROZET[k][0])}</span></button></li>`).join('')}</ul>`
@@ -227,7 +227,7 @@ export function profilEkran() {
   });
   if (!P) return;
   $$('.sekmeler button').forEach(x => x.onclick = () => { profilTur = x.dataset.t; const y = $('.ic').scrollTop; profilEkran(); $('.ic').scrollTop = y; });
-  const g = $('#google'); if (g) googleDugme(g, () => { bildir('Hesabın bağlandı.'); profilEkran(); });
+  const g = $('#gdugme'); if (g) googleDugme(g, () => { bildir('Hesabın bağlandı.'); profilEkran(); });
   $('#foto').onclick = () => $('#dosya').click(); $('#dosya').onchange = e => fotoSec(e.target.files[0]);
   $('#addegis').onclick = adDegis; $('#hesap').onclick = hesapAyar;
   bas('[data-ekle]', async v => { await cagirP('arkadas_ekle', { p_kim: v.ekle }); bildir('İstek gönderildi.'); profilEkran(); });
