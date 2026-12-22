@@ -4,4 +4,4 @@ Arkadaşlarla telefondan oynanan 10 soruluk bilgi yarışması. Masayı kuran ko
 
 Oyna: https://eneskgemini.github.io/yazboz/
 
-Yazı tipleri: Archivo ve Mynerve (SIL Open Font License).
+Yazı tipleri: Archivo, Mynerve ve Old Standard TT (SIL Open Font License). Seslendirme: elevenlabs.io

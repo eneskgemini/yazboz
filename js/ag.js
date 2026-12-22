@@ -32,13 +32,14 @@ export async function cagir(islev, veri, tekrar = 0) {
 
 // Masada bir şey değişince sunucu haber verir. Haber gelmezse oyun zaten aralıklarla soruyor.
 let istemci, kanal;
-export async function dinle(kod, haber) {
+export async function dinle(kod, haber, laf) {
   birak();
   try {
     const { RealtimeClient } = await import('./realtime.js');
     istemci ??= new RealtimeClient(`${KOK.replace(/^http/, 'ws')}/realtime/v1`, { params: { apikey: ANAHTAR } });
     kanal = istemci.channel(`masa-${kod}`, { config: { broadcast: { self: false } } })
       .on('broadcast', { event: 'degisti' }, m => haber(m.payload?.s ?? 0))
+      .on('broadcast', { event: 'laf' }, m => laf(m.payload))
       .subscribe();
   } catch { /* yoklama yeterli */ }
 }

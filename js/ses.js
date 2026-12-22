@@ -39,3 +39,26 @@ export const yanlisSesi = cal(t => { ton(170, t, .22, .3, 'triangle'); ton(120, 
 export const kalem = cal(t => { hisirti(t, .13, 3200, .22); hisirti(t + .12, .2, 2600, .2); });
 export const tik = cal(t => { hisirti(t, .02, 1900, .7); ton(820, t, .04, .1, 'triangle'); });
 export const bitis = cal(t => { [0, .14, .3, .52].forEach((x, i) => cam(t + x, [1180, 1320, 1575, 1770][i], .15)); });
+
+// Laflar: kayıtlı sesler. Dosya inmezse telefonun kendi Türkçe sesi okur.
+const kayitlar = new Map();
+let konusan;
+async function kayitAl(no) {
+  if (!kayitlar.has(no)) kayitlar.set(no, fetch(`ses/${no}.mp3`).then(y => { if (!y.ok) throw 0; return y.arrayBuffer(); }).catch(() => { kayitlar.delete(no); return null; }));
+  const b = await kayitlar.get(no);
+  if (b instanceof ArrayBuffer && c) { const a = await c.decodeAudioData(b.slice(0)); kayitlar.set(no, a); return a; }
+  return b;
+}
+export function lafHazirla(adet) { for (let i = 1; i <= adet; i++) kayitAl(i).catch(() => {}); }
+export async function konus(no, metin) {
+  if (kapali) return;
+  uyan();
+  try {
+    const a = await kayitAl(no);
+    if (!(a instanceof AudioBuffer) || c.state !== 'running') throw 0;
+    try { konusan?.stop(); } catch {}
+    konusan = c.createBufferSource(); konusan.buffer = a; konusan.connect(c.destination); konusan.start();
+  } catch {
+    try { const k = new SpeechSynthesisUtterance(metin); k.lang = 'tr-TR'; k.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(k); } catch {}
+  }
+}
