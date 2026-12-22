@@ -1,12 +1,12 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=3';
-import * as ses from './ses.js?v=3';
-import { ciz } from './kalem.js?v=3';
-import { okeyTasi, lafSimge, sesSimge } from './resim.js?v=3';
-import { LAFLAR, lafSec } from './laf.js?v=3';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, kanca } from './ortak.js?v=3';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menu, menuBagla, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=3';
-import { anaEkran, davet, dostIste } from './acilis.js?v=3';
-import { rozetGoster, kapak } from './rozet.js?v=3';
+import { cagir, dinle, birak, simdi } from './ag.js?v=4';
+import * as ses from './ses.js?v=4';
+import { ciz } from './kalem.js?v=4';
+import { okeyTasi, lafSimge, sesSimge } from './resim.js?v=4';
+import { LAFLAR, lafSec } from './laf.js?v=4';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, kanca } from './ortak.js?v=4';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menu, menuBagla, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=4';
+import { anaEkran, davet, dostIste } from './acilis.js?v=4';
+import { rozetGoster, kapak } from './rozet.js?v=4';
 
 const SURE = 15000, DEFTER = 4300;
 

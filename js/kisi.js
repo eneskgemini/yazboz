@@ -1,10 +1,10 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=3';
-import { GOOGLE } from './ayar.js?v=3';
-import * as ses from './ses.js?v=3';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=3';
-import { ROZET, kapak } from './rozet.js?v=3';
-import { sesSimge } from './resim.js?v=3';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=4';
+import { GOOGLE } from './ayar.js?v=4';
+import * as ses from './ses.js?v=4';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=4';
+import { ROZET, kapak } from './rozet.js?v=4';
+import { sesSimge } from './resim.js?v=4';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
@@ -114,7 +114,7 @@ export function hesapSor() {
     const d = pencere(`<h2>Masaya kim oturuyor?</h2>
       ${GOOGLE ? '<p class="aciklama">Google ile girersen puanın ve arkadaşların telefon değişse de seninle gelir.</p><div id="google"></div><div class="ya">ya da</div>' : ''}
       <label class="satir"><span>Adın</span><input id="ad" maxlength="12" autocomplete="nickname" autocapitalize="words" enterkeyhint="done" spellcheck="false" value="${kacis(kayit.ad || '')}"></label>
-      <button class="${GOOGLE ? 'ikinci' : 'ana'}" id="misafir">${GOOGLE ? 'Misafir olarak gir' : 'Oyuna gir'}</button>`);
+      <button class="${GOOGLE ? 'ikinci' : 'ana'}" id="misafir">${GOOGLE ? 'Misafir olarak gir' : 'Oyuna gir'}</button><p class="kucukyazi"><a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik ve kullanım</a></p>`);
     const bit = () => { oldu = true; d.close(); tamam(); };
     d.addEventListener('close', () => { if (!oldu) vazgec(new Error('VAZGEC')); });
     if (GOOGLE) googleDugme($('#google', d), bit);
@@ -254,7 +254,7 @@ async function fotoSec(f) {
   } catch (h) { bildir(h.message in { FOTO_OLMAZ: 1, BAGLANTI: 1 } ? h.message : 'FOTO_OLMAZ'); }
 }
 function hesapAyar() {
-  const d = pencere(`<h2>Hesap ayarları</h2>${P.ben.foto ? '<button class="ikinci" id="fsil">Fotoğrafı kaldır</button>' : ''}${P.ben.bagli ? '<button class="ikinci" id="cikis">Bu telefondan çık</button>' : ''}<button class="ikinci tehlike" id="sil">Hesabı sil</button><p class="kucukyazi">Hesabı silersen puanın, rozetlerin, arkadaşların ve fotoğrafın geri gelmemek üzere silinir.</p>`);
+  const d = pencere(`<h2>Hesap ayarları</h2>${P.ben.foto ? '<button class="ikinci" id="fsil">Fotoğrafı kaldır</button>' : ''}${P.ben.bagli ? '<button class="ikinci" id="cikis">Bu telefondan çık</button>' : ''}<button class="ikinci tehlike" id="sil">Hesabı sil</button><p class="kucukyazi">Hesabı silersen puanın, rozetlerin, arkadaşların ve fotoğrafın geri gelmemek üzere silinir.</p><p class="kucukyazi"><a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik ve kullanım</a></p>`);
   const f = $('#fsil', d), c = $('#cikis', d), s = $('#sil', d); let emin;
   if (f) f.onclick = () => mesgul(f, async () => { await cagirP('foto_koy', { p_veri: null }); d.close(); profilEkran(); });
   const unut = () => { delete kayit.profil; delete kayit.ad; sakla(); P = null; dinlenen = null; d.close(); kanca.sekme('ana'); };
