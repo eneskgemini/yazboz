@@ -1,4 +1,4 @@
-import { SUNUCU, ANAHTAR } from './ayar.js?v=9';
+import { SUNUCU, ANAHTAR } from './ayar.js?v=10';
 
 const yerel = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const KOK = yerel ? location.origin : SUNUCU;

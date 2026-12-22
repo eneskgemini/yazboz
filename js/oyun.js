@@ -1,13 +1,13 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=9';
-import * as ses from './ses.js?v=9';
-import { ciz } from './kalem.js?v=9';
-import { okeyTasi, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=9';
-import { LAFLAR, lafSec } from './laf.js?v=9';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, kanca, sakin } from './ortak.js?v=9';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=9';
-import { anaEkran, davet, dostIste } from './acilis.js?v=9';
-import { rozetGoster, konuIz } from './rozet.js?v=9';
-import { editorEkran, editorLink } from './editor.js?v=9';
+import { cagir, dinle, birak, simdi } from './ag.js?v=10';
+import * as ses from './ses.js?v=10';
+import { ciz } from './kalem.js?v=10';
+import { okeyTasi, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=10';
+import { LAFLAR, lafSec } from './laf.js?v=10';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, kanca, sakin } from './ortak.js?v=10';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=10';
+import { anaEkran, davet, dostIste } from './acilis.js?v=10';
+import { rozetGoster, konuIz } from './rozet.js?v=10';
+import { editorEkran, editorLink } from './editor.js?v=10';
 
 const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 
@@ -62,7 +62,7 @@ async function gir(sonuc) {
   kayit.masa = { kod: sonuc.kod, anahtar: sonuc.anahtar }; sakla();
   history.replaceState(null, '', location.pathname); davet.oda = '';
   dinle(sonuc.kod, s => { if (!D || s > D.surum) sor(); }, lafGeldi);
-  ses.lafHazirla(LAFLAR.length); ['cay-yan', 'kalem', 'tabak', 'soru', 'raf-ust', 'raf-alt', 'dudak-ust', 'dudak-alt', 'tas-fildisi', 'tas-yesil', 'tas-kirmizi'].forEach(a => { new Image().src = `gorsel/${a}.webp`; });
+  ses.lafHazirla(LAFLAR.length); ['cay-yan', 'kalem', 'tabak', 'tas2-soru', 'raf-ust', 'raf-alt', 'dudak-ust', 'dudak-alt', 'tas2-fildisi', 'tas2-yesil', 'tas2-kirmizi'].forEach(a => { new Image().src = `gorsel/${a}.webp`; });
   al(sonuc.durum); uyanikKal();
 }
 function cik() {
@@ -322,10 +322,12 @@ function cevir(g, kare, o, kat = 6) {   // dönerken taşın kalınlığı gör�
   a.finished.catch(() => {}).then(() => { $$('.kat2, .yan', g).forEach(x => x.remove()); g.classList.remove('uc'); });
 }
 function sikSigdir() {
-  metinSigdir(); $$('.siklar .sik').forEach(b => { const u = $('u', b), y = $('.yer', b); sigdir(u, y.clientHeight > 74 ? 27 : 23, () => u.scrollWidth > u.clientWidth + 1 || u.offsetWidth > y.clientWidth || u.offsetHeight > y.clientHeight); });
+  metinSigdir(); $$('.siklar .sik').forEach(b => { const u = $('u', b), y = $('.yer', b); sigdir(u, Math.round((y.clientHeight > 74 ? 27 : 23) * (u.textContent.length < 5 ? 1.5 : 1)), () => u.scrollWidth > u.clientWidth + 1 || u.offsetWidth > y.clientWidth || u.offsetHeight > y.clientHeight); });
   // yan yana taşların yazısı birbirinden çok farklı boyda durmasın
   const u = $$('.siklar u'), b = u.map(x => parseFloat(x.style.fontSize)), en = Math.max(17, Math.min(...b) * 1.2);
   u.forEach((x, i) => { if (b[i] > en) x.style.fontSize = `${en}px`; });
+  // kutu yazının gerçek enine otursun; kalem halkası taştan taşmaz
+  u.forEach(x => { x.style.width = ''; const r = document.createRange(); r.selectNodeContents(x.firstChild); const e = Math.max(...[...r.getClientRects()].map(k => k.width)); if (e > 0) x.style.width = `${Math.ceil(e) + 1}px`; });
 }
 function siklariAc(donerek) {
   if (!donerek || sakin()) return;
