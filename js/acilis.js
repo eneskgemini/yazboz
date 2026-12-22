@@ -1,0 +1,93 @@
+// Açılış: kalem YAZBOZ'u çizer, BOZ'un üstünü karalar, ıstakaya O-Y-N-A taşları dizilir
+import { cagir } from './ag.js?v=3';
+import * as ses from './ses.js?v=3';
+import { $, $$, ekran, kayit, bildir, mesgul, pencere, kanca, sakin, titre } from './ortak.js?v=3';
+import { P, cagirP, hesapSor, menu, menuBagla, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=3';
+import { BASLIK } from './baslik.js?v=3';
+import { okeyTasi } from './resim.js?v=3';
+
+const sor = new URLSearchParams(location.search);
+export const davet = { oda: (sor.get('masa') || '').replace(/[^1-9]/g, '').slice(0, 4), dost: (sor.get('dost') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 6) };
+let cizildi = false, durdur = null;
+
+const HARF = BASLIK.harf.length;
+const baslikSvg = () => `<svg class="baslik" viewBox="-6 -4 ${BASLIK.w + 12} ${BASLIK.h + 22}" role="img" aria-label="Yazboz"><g class="mavi">${BASLIK.harf.map((h, i) => `<g>${h.t.map(d => `<path class="tara" data-h="${i}" d="${d}"/>`).join('')}${h.k.map(d => `<path data-h="${i}" d="${d}"/>`).join('')}</g>`).join('')}</g><g class="kirmizi">${BASLIK.kar.map(d => `<path data-k="1" d="${d}"/>`).join('')}</g></svg>`;
+
+function baslikCiz(bitti) {
+  const svg = $('.baslik'), [mavi, kirmizi] = $$('.cizen'), plan = []; let kalem = mavi;
+  let t = 260;
+  for (let i = 0; i < HARF; i++) {         // önce kenarı, sonra içi
+    const yol = $$(`path[data-h="${i}"]`, svg), ken = yol.filter(y => !y.classList.contains('tara')), tar = yol.filter(y => y.classList.contains('tara'));
+    ken.forEach((y, j) => plan.push([y, t + j * 45, 210])); t += 170;
+    tar.forEach((y, j) => plan.push([y, t + j * 70, 230])); t += 130 + tar.length * 40;
+  }
+  t += 420; const karaBas = t;
+  $$('path[data-k]', svg).forEach((y, j) => { plan.push([y, t, 330]); t += 270; });
+  const son = t + 120;
+  for (const p of plan) { p[3] = p[0].getTotalLength(); p[0].style.strokeDasharray = `${p[3]} ${p[3] + 20}`; p[0].style.strokeDashoffset = p[3] + 1; }
+  let t0 = null, bitmis = false, karaSes = false, z;
+  const tamamla = () => { if (bitmis) return; bitmis = true; cancelAnimationFrame(z); plan.forEach(p => { p[0].style.strokeDasharray = 'none'; }); [mavi, kirmizi].forEach(k => k.classList.add('gitti')); durdur = null; bitti(); };
+  const adim = s => {
+    t0 ??= s; const g = s - t0; let uc = null;
+    if (!svg.isConnected) return;
+    for (const p of plan) {
+      const u = Math.max(0, Math.min(1, (g - p[1]) / p[2])); if (u > 0 && !p[4]) { p[0].style.strokeDashoffset = p[3] * (1 - u); if (u === 1) p[4] = true; else uc = p[0].getPointAtLength(p[3] * u); }
+    }
+    if (g > karaBas && !karaSes) { karaSes = true; mavi.classList.add('gitti'); kalem = kirmizi; ses.kalem(); titre(25); }
+    if (uc) { const m = svg.getScreenCTM(), k = kalem.offsetParent.getBoundingClientRect(); kalem.style.translate = `${uc.x * m.a + uc.y * m.c + m.e - k.left}px ${uc.x * m.b + uc.y * m.d + m.f - k.top}px`; kalem.style.opacity = 1; }
+    if (g >= son) return tamamla();
+    z = requestAnimationFrame(adim);
+  };
+  z = requestAnimationFrame(adim); durdur = tamamla;
+}
+
+const istaka = () => `<button class="istakam" id="oyna" aria-label="Oyna"><img src="gorsel/istaka.webp" alt="" draggable="false">${'OYNA'.split('').map((h, i) => `<img class="harf" style="--i:${i}" src="gorsel/tas_${h}.webp" alt="" draggable="false">`).join('')}</button>`;
+const SEC = [
+  ['hemen', 'Hemen oyna', 'Rastgele rakiplerle eşleş', '<path d="M13.500 2L4 13.500H11L9.500 22L20 9.500H12.500Z"/>'],
+  ['kur', 'Oda oluştur', 'Arkadaşlarını çağır', '<path d="M10.200 3H13.800V10.200H21V13.800H13.800V21H10.200V13.800H3V10.200H10.200Z"/>'],
+  ['kod', 'Kodla katıl', 'Arkadaşının odasına gir', '<path d="M8.500 3L7.800 8H3.500V10.500H7.400L7 13.500H3V16H6.600L6 21H8.600L9.300 16H13.600L12.900 21H15.500L16.200 16H20.500V13.500H16.600L17 10.500H21V8H17.400L18.100 3H15.500L14.800 8H10.400L11.100 3ZM10 10.500H14.400L14 13.500H9.600Z"/>'],
+];
+const secenek = () => `<div class="secenekler">${SEC.map(([k, a, b, s]) => `<button data-s="${k}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg></i><span><b>${a}</b><small>${b}</small></span></button>`).join('')}</div>`;
+
+let acik = false;   // seçenekler açık mı
+export function anaEkran(tekrar) {
+  if (tekrar && $('.baslik')) { const e = $('.tepe'); if (e) { e.outerHTML = tepe(); tepeBagla(); } const m = $('.menu'); if (m) { m.outerHTML = menu('ana'); menuBagla(); if (!cizildi) $('.menu').classList.add('gizli'); } return; }
+  ekran.innerHTML = `${tepe()}
+  <section class="sayfa1"><div class="kagit1"><header aria-hidden="true"><b>YAZBOZ</b><p>№<span>00001</span></p></header><div class="cizgiler" aria-hidden="true"><i></i><i></i><i></i></div>
+    ${baslikSvg()}<p class="not el" aria-hidden="true">çaylar kaybedenden</p></div>
+    <img class="cizen" src="gorsel/kalem.webp" alt="" draggable="false"><img class="cizen" src="gorsel/kalem-kirmizi.webp" alt="" draggable="false"></section>
+  <section class="altyer">${davet.oda ? `<p class="cagri">Seni ${davet.oda} numaralı odaya çağırıyorlar.</p>` : ''}${acik ? secenek() : istaka()}</section>${menu('ana')}`;
+  tepeBagla(); menuBagla(); bagla();
+  if (cizildi || sakin()) { cizildi = true; ekran.classList.add('hazirim'); $$('.cizen').forEach(k => k.remove()); return; }
+  $('.menu').classList.add('gizli');
+  baslikCiz(() => {
+    cizildi = true; ekran.classList.add('hazirim', 'diziliyor'); $('.menu')?.classList.remove('gizli');
+    [0, 1, 2, 3].forEach(i => setTimeout(() => ses.tik(), 420 + i * 130));
+  });
+}
+addEventListener('pointerdown', () => durdur?.(), { capture: true });
+
+function bagla() {
+  const o = $('#oyna');
+  if (o) o.onclick = () => { if (!cizildi) return; ses.uyan(); ses.tik(); titre(12); mesgul(o, async () => {
+    await hesapSor(); dostIste();
+    if (davet.oda) { const k = davet.oda; davet.oda = ''; history.replaceState(null, '', location.pathname); return odayaGir(k); }
+    acik = true; $('.altyer').innerHTML = secenek(); $('.secenekler').classList.add('gelir'); bagla(); anaEkran(true);
+  }); };
+  const is = { hemen: async () => kanca.gir(await cagirP('hemen_oyna')), kur: async () => kanca.gir(await cagirP('oda_kur')), kod: async () => kodSor() };
+  $$('[data-s]').forEach(b => b.onclick = () => mesgul(b, async () => { ses.uyan(); ses.tik(); await hesapSor(); await is[b.dataset.s](); }));
+}
+// Arkadaş davet linkiyle gelen
+export async function dostIste() {
+  if (!davet.dost || !P) return; const k = davet.dost; davet.dost = ''; history.replaceState(null, '', location.pathname);
+  try { await cagirP('arkadas_ekle', { p_davet: k }); bildir('Arkadaşlık isteğin gönderildi.'); } catch (h) { bildir(h.message); }
+}
+function kodSor() {
+  const d = pencere(`<h2>Oda kodunu yaz</h2><div class="taslar"><div id="yuva" aria-hidden="true"></div><input id="kod" inputmode="numeric" pattern="[1-9]*" maxlength="4" autocomplete="off" aria-label="4 rakamlı oda kodu"></div><button class="ana" id="gir">Odaya gir</button>`);
+  const kod = $('#kod', d), g = $('#gir', d);
+  const yuva = () => { const v = kod.value; $('#yuva', d).innerHTML = [0, 1, 2, 3].map(i => v[i] ? okeyTasi(v[i], i) : `<b class="bos${i === v.length ? ' sira' : ''}"></b>`).join(''); };
+  yuva(); kod.focus();
+  kod.oninput = () => { const o = kod.value.length; kod.value = kod.value.replace(/[^1-9]/g, '').slice(0, 4); yuva(); if (kod.value.length >= o && o) ses.tik(); if (kod.value.length === 4) g.click(); };
+  kod.onkeydown = e => { if (e.key === 'Enter') g.click(); };
+  g.onclick = () => mesgul(g, async () => { if (kod.value.length !== 4) { kod.focus(); throw new Error('KOD_EKSIK'); } await odayaGir(kod.value); d.close(); });
+}
