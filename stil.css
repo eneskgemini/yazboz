@@ -283,7 +283,8 @@ button.sik:active { translate: 0 4px; }
 .balon { position: fixed; z-index: 7; width: max-content; max-width: min(290px, calc(100vw - 20px)); padding: 10px 15px 12px; background: #fff; color: #17150f; border-radius: 14px; box-shadow: 0 8px 24px rgb(2 24 14 / .6); animation: cik .24s cubic-bezier(.3, 1.5, .5, 1); transform-origin: var(--k, 50%) 0; pointer-events: none; }
 .balon::after { content: ""; position: absolute; left: calc(var(--k, 50%) - 9px); bottom: calc(100% - 1px); border: 9px solid transparent; border-bottom: 13px solid #fff; border-top: 0; }
 .balon b { font: 16px/1.1 Kalem, cursive; color: var(--murekkep); } .balon p { font-size: 19px; font-weight: 700; line-height: 1.18; text-wrap: balance; }
-.duzBalon { bottom: calc(96px + env(safe-area-inset-bottom)); } .duzBalon::after { display: none; }
+.balon.alt { max-width: min(460px, calc(100vw - 20px)); padding: 7px 14px 8px; border-radius: 12px; text-align: center; text-wrap: balance; line-height: 1.16; transform-origin: var(--k, 50%) 100%; } .balon.alt b { font-size: 17px; margin-right: 3px; } .balon.alt p { display: inline; font-size: 17px; }
+.balon.alt::after { display: none; } .balon.benden::after { display: block; bottom: auto; top: calc(100% - 1px); border: 8px solid transparent; border-top: 9px solid #fff; border-bottom: 0; left: calc(var(--k, 50%) - 8px); }
 .balon.git { opacity: 0; transition: opacity .2s; }
 @keyframes cik { from { scale: .5; opacity: 0; } }
 

@@ -1,13 +1,13 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=12';
-import * as ses from './ses.js?v=12';
-import { ciz } from './kalem.js?v=12';
-import { okeyTasi, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=12';
-import { LAFLAR, lafSec } from './laf.js?v=12';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, kanca, sakin } from './ortak.js?v=12';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=12';
-import { anaEkran, davet, dostIste } from './acilis.js?v=12';
-import { rozetGoster, konuIz } from './rozet.js?v=12';
-import { editorEkran, editorLink } from './editor.js?v=12';
+import { cagir, dinle, birak, simdi } from './ag.js?v=13';
+import * as ses from './ses.js?v=13';
+import { ciz } from './kalem.js?v=13';
+import { okeyTasi, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=13';
+import { LAFLAR, lafSec } from './laf.js?v=13';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, kanca, sakin } from './ortak.js?v=13';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=13';
+import { anaEkran, davet, dostIste } from './acilis.js?v=13';
+import { rozetGoster, konuIz } from './rozet.js?v=13';
+import { editorEkran, editorLink } from './editor.js?v=13';
 
 const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 
@@ -95,6 +95,7 @@ function goster() {
   if (e !== evre) {
     evre = e; ekran.className = ad; window.scrollTo(0, 0);
     ({ s_ana: anaEkran, s_sira: siraEkran, s_dost: dostEkran, s_haber: haberEkran, s_profil: profilEkran, s_editor: editorEkran, lobi, hazir, soru, defter, bitti })[ad]();
+    if (ad === 'soru') balonYer(); else balonSil();   // laf atıldığı ekranda kalır, yazboza taşınmaz
   }
   ({ lobi: lobiTaze, hazir: siraTaze, soru: soruTaze, bitti: bittiTaze })[ad]?.();
 }
@@ -395,16 +396,30 @@ function lafGeldi(v) {   // hem anlık haberden hem yoklamadan gelebilir
 function lafGoster({ oyuncu, no }) {
   const m = LAFLAR[no - 1], o = kisi(oyuncu); if (!m || !o) return;
   ses.konus(no); titre(20);
-  $('.balon', document)?.remove(); clearTimeout(balonZ);
-  const b = document.createElement('div'); b.className = 'balon'; b.setAttribute('role', 'status');
-  b.innerHTML = `<b>${kacis(o.ad)}</b><p>${kacis(m)}</p>`; document.body.append(b);
-  const l = evre.startsWith('hazir') ? null : $(`.sirada li[data-id="${oyuncu}"]`) || (evre.startsWith('defter') && $(`.sut[data-id="${oyuncu}"] .kim`)), w = b.offsetWidth;
-  if (l) {
-    const r = l.getBoundingClientRect(), x = r.left + r.width / 2, sol = Math.max(10, Math.min(innerWidth - w - 10, x - w / 2));
-    b.style.left = `${sol}px`; b.style.top = `${r.top + r.height * .66}px`; b.style.setProperty('--k', `${Math.max(16, Math.min(w - 16, x - sol))}px`);
-    l.animate([{ transform: 'none' }, { transform: 'translateY(-7px) rotate(-4deg)' }, { transform: 'none' }], { duration: 340, iterations: 2 });
-  } else { b.classList.add('duzBalon'); b.style.left = `${(innerWidth - w) / 2}px`; }
+  balonSil();
+  const b = document.createElement('div'); b.className = 'balon'; b.setAttribute('role', 'status'); b.dataset.kim = oyuncu;
+  b.innerHTML = `<b>${kacis(o.ad)}</b> <p>${kacis(m)}</p>`; document.body.append(b);
+  const l = balonYer();
+  l?.animate([{ transform: 'none' }, { transform: 'translateY(-7px) rotate(-4deg)' }, { transform: 'none' }], { duration: 340, iterations: 2 });
   balonZ = setTimeout(() => { b.classList.add('git'); setTimeout(() => b.remove(), 220); }, 3400);
+}
+function balonSil() { $('.balon', document)?.remove(); clearTimeout(balonZ); }
+// Soruda atanın bardağının altında; öbür ekranlarda alttaki tuşların hemen üstünde, yazıları kapatmadan durur
+function balonYer() {
+  const b = $('.balon', document); if (!b) return;
+  const l = evre.startsWith('soru') ? $(`.sirada li[data-id="${b.dataset.kim}"]`) : null, t = $('#laf');
+  b.classList.toggle('alt', !l); b.classList.toggle('benden', !l && b.dataset.kim === D.ben && !!t);
+  b.style.width = '';
+  if (!l) {   // iki satıra bölününce balon yazının enine otursun
+    const s = document.createRange(); s.selectNodeContents(b); const q = [...s.getClientRects()].filter(x => x.width);
+    const kuc = b.getBoundingClientRect().width / b.offsetWidth || 1;   // açılırken küçükten büyüyor, ölçüyü ona göre düzelt
+    b.style.width = `${Math.ceil((Math.max(...q.map(x => x.right)) - Math.min(...q.map(x => x.left))) / kuc) + 30}px`;
+  }
+  const w = b.offsetWidth, k = l || t || ekran, r = k.getBoundingClientRect(), x = r.left + r.width / 2, a = ekran.getBoundingClientRect();
+  const sol = Math.max(a.left + 10, Math.min(a.right - w - 10, l ? x - w / 2 : a.left + (a.width - w) / 2));
+  b.style.left = `${sol}px`; b.style.setProperty('--k', `${Math.max(18, Math.min(w - 18, x - sol))}px`);
+  b.style.top = `${l ? r.top + r.height * .66 : ($('.tezgah')?.getBoundingClientRect().top ?? innerHeight - 90) + 15 - b.offsetHeight}px`;
+  return l;
 }
 
 /* ---------- yazboz ---------- */
