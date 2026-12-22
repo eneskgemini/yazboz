@@ -1,7 +1,7 @@
 // Fırlatma: elindeki eşyayı seç, birinin bardağına (yazbozda sütununa) dokun, uçup çarpsın
-import { cagir, simdi } from './ag.js?v=21';
-import * as ses from './ses.js?v=21';
-import { ekran, $, kacis, kayit, sakla, bildir, kanca, sakin, titre } from './ortak.js?v=21';
+import { cagir, simdi } from './ag.js?v=22';
+import * as ses from './ses.js?v=22';
+import { ekran, $, kacis, kayit, sakla, bildir, kanca, sakin, titre } from './ortak.js?v=22';
 
 const ESYA = [null, ['domates', 'Domates'], ['yumurta', 'Yumurta'], ['terlik', 'Terlik'], ['kasik', 'Kaşık'], ['gul', 'Gül']];
 const resim = a => `gorsel/at-${a}.webp`;
@@ -35,14 +35,14 @@ function tepsiAc(b) {
   t.querySelectorAll('button').forEach(x => x.onclick = () => {
     kayit.elde = +x.dataset.e; sakla(); ses.tas(.5); titre(8); tepsiKapat();
     $('img', b).src = resim(ESYA[elde()][0]); if (!sakin()) $('img', b).animate([{ transform: 'translateY(-34px) scale(1.5)' }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.4,0,.6,1.4)' });
-    if (acik() && !kayit.atti) bildir('Şimdi kime atacağına dokun.', 2200, true);
+    if (acik() && !kayit.atti) bildir('Kime? Dokun.', 2200, true);
   });
 }
 // Hiç atmamış olana cevaplar açılınca bir kez yol göster
 export function atIpucu() {
   if (kayit.atti || (kayit.atIpucu ?? 0) > 2 || !$('#at')) return;
   kayit.atIpucu = (kayit.atIpucu ?? 0) + 1; sakla(); const y = yerNo();
-  setTimeout(() => { if (acik() && yerNo() === y && !kayit.atti && $('.sirada')) bildir('Birinin bardağına dokun, elindekini fırlat.', 2600, true); }, 1300);
+  setTimeout(() => { if (acik() && yerNo() === y && !kayit.atti && $('.sirada')) bildir('Birine dokun, fırlat.', 2600, true); }, 1300);
 }
 async function at(kime) {
   const d = O(); if (!d || !acik() || d.oyuncular.length < 2) return;

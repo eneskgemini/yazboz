@@ -1,10 +1,10 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=21';
-import { GOOGLE } from './ayar.js?v=21';
-import * as ses from './ses.js?v=21';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=21';
-import { ROZET, kapak } from './rozet.js?v=21';
-import { sesSimge } from './resim.js?v=21';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=22';
+import { GOOGLE } from './ayar.js?v=22';
+import * as ses from './ses.js?v=22';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=22';
+import { ROZET, kapak } from './rozet.js?v=22';
+import { sesSimge } from './resim.js?v=22';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
@@ -217,7 +217,7 @@ export function haberEkran() {
   sayfa('haber', 'Bildirimler', () => {
     const gelen = P.istekler.filter(i => !i.benden);
     if (!gelen.length && !P.davetler.length && !cayIsteyen().length && !P.ikramlar.length) return '<p class="bosyazi">Şimdilik haber yok. Arkadaşların seni oyuna çağırınca burada görürsün.</p>';
-    return `<ul class="liste">${P.davetler.map(d => `<li>${yuz(d)}<span class="isim">${kacis(d.ad)}<small>Seni oyuna çağırdı</small></span><button class="minik dolu" data-katil="${d.kod}">Katıl</button><button class="minik" data-gec="${d.kod}">Sil</button></li>`).join('')}${P.ikramlar.map(v => `<li>${yuz(v)}<span class="isim">${kacis(v.ad)}<small>Sana ${v.adet} çay ısmarladı, bardağına eklendi</small></span><button class="minik" data-cay="${v.id}">Eyvallah</button></li>`).join('')}${cayIsteyen().map(v => `<li>${yuz(v)}<span class="isim">${kacis(v.ad)}<small>Senden ${v.adet > 1 ? `${v.adet} çay` : 'çayını'} istiyor</small></span><button class="minik dolu" data-ode="${v.id}">Öde</button><button class="minik" data-cay="${v.id}">Sonra</button></li>`).join('')}${gelen.map(istekSatir).join('')}</ul>`;
+    return `<ul class="liste">${P.davetler.map(d => `<li>${yuz(d)}<span class="isim">${kacis(d.ad)}<small>Seni oyuna çağırdı</small></span><button class="minik dolu" data-katil="${d.kod}">Katıl</button><button class="minik" data-gec="${d.kod}">Sil</button></li>`).join('')}${P.ikramlar.map(v => `<li>${yuz(v)}<span class="isim">${kacis(v.ad)}<small>Sana ${v.adet} çay ısmarladı</small></span><button class="minik" data-cay="${v.id}">Eyvallah</button></li>`).join('')}${cayIsteyen().map(v => `<li>${yuz(v)}<span class="isim">${kacis(v.ad)}<small>Senden ${v.adet > 1 ? `${v.adet} çay` : 'çayını'} istiyor</small></span><button class="minik dolu" data-ode="${v.id}">Öde</button><button class="minik" data-cay="${v.id}">Sonra</button></li>`).join('')}${gelen.map(istekSatir).join('')}</ul>`;
   });
   if (!P) return;
   istekBagla(haberEkran); bas('[data-katil]', v => odayaGir(v.katil)); $$('[data-ode]').forEach(b => b.onclick = () => kanca.ode?.(b.dataset.ode, haberEkran)); bas('[data-cay]', async v => { await cagirP('cay_goruldu', { p_kim: v.cay }); haberEkran(); }); bas('[data-gec]', async v => { await cagirP('davet_sil', { p_kod: v.gec }); haberEkran(); });

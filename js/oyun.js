@@ -1,15 +1,15 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=21';
-import * as ses from './ses.js?v=21';
-import { ciz } from './kalem.js?v=21';
-import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=21';
-import { LAFLAR, lafSec } from './laf.js?v=21';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=21';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=21';
-import { anaEkran, davet, dostIste } from './acilis.js?v=21';
-import { rozetGoster, konuIz } from './rozet.js?v=21';
-import { editorEkran, editorLink } from './editor.js?v=21';
-import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=21';
-import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=21';
+import { cagir, dinle, birak, simdi } from './ag.js?v=22';
+import * as ses from './ses.js?v=22';
+import { ciz } from './kalem.js?v=22';
+import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=22';
+import { LAFLAR, lafSec } from './laf.js?v=22';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=22';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=22';
+import { anaEkran, davet, dostIste } from './acilis.js?v=22';
+import { rozetGoster, konuIz } from './rozet.js?v=22';
+import { editorEkran, editorLink } from './editor.js?v=22';
+import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=22';
+import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=22';
 
 const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 
@@ -178,7 +178,7 @@ function lobiTaze() {
   if (D.tur === 'hizli') return;
   const k = $('.kackisi'); const bot = kisiler.filter(o => o.bot).length;
   $('b', k).textContent = bot ? `${n - bot} kişi, ${bot} bilgisayar` : n > 7 ? 'Masa doldu, 8 kişisiniz' : `Masada ${n} kişi var`;
-  $('span', k).textContent = bot && n - bot < 2 ? 'Bilgisayara karşı oyun sıralamaya yazılmaz' : n > 7 ? '' : n < 2 ? '8 kişiye kadar oynayabilirsiniz' : `8 kişiye kadar oynanır, ${8 - n} kişilik yer daha var`;
+  $('span', k).textContent = bot && n - bot < 2 ? 'Sıralamaya yazılmaz' : n > 7 ? '' : n < 2 ? '8 kişiye kadar oynayabilirsiniz' : `8 kişiye kadar oynanır, ${8 - n} kişilik yer daha var`;
   konuTaze(); baslaTaze('Oyunu başlat', 'başlatınca ilk soru gelir');
 }
 function baslaTaze(sahipYazi, digerYazi) {
@@ -214,7 +214,7 @@ const alt = () => `<ul class="sirada"></ul>${tezgah()}`;
 function cikisSor() {
   const tek = D.oyuncular.filter(o => !o.bot).length < 2, oda = D.durum === 'lobi';
   const yazi = oda ? (tek ? 'Odada başka kimse yok, çıkarsan oda kapanır.' : 'Oda açık kalır, aynı kodla geri gelebilirsin.')
-    : `${tek ? 'Bu oyun yarıda kalır.' : D.tur === 'oda' ? 'Bu oyundaki puanların silinir, masadakilere birer çay borçlanırsın.' : 'Bu oyunda yazdığın puanlar silinir, diğerleri devam eder.'} Harcadığın enerji geri gelmez.`;
+    : `${tek ? 'Bu oyun yarıda kalır.' : D.tur === 'oda' ? 'Puanların silinir, herkese bir çay borçlanırsın.' : 'Puanların silinir.'}`;
   const d = pencere(`<i class="buyukcay" style="--k:8" aria-hidden="true"></i><h2>${oda ? 'Odadan' : 'Oyundan'} çıkılsın mı?</h2><p>${yazi}</p><div class="ikili"><button class="ikinci" id="hayir">${oda ? 'Kal' : 'Devam et'}</button><button class="ana" id="evet">Çık</button></div>`, 'deri xsiz cikispen');
   d.dataset.oda = oda; ses.dokun();
   $('#evet', d).onclick = () => { d.close(); if (D) kalk(); }; $('#hayir', d).onclick = () => d.close();
