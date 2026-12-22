@@ -43,9 +43,9 @@ noscript { display: block; padding: 24px; color: #fff; }
 .s_ana { height: 100dvh; overflow: clip; }
 .tepe { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; min-height: 58px; padding: 6px var(--yan) 0; }
 .enerji { display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px 0 6px; color: #1c1a16; background: linear-gradient(#fffefb, #f5f1e6); border-radius: 9px; box-shadow: inset 0 -4px 0 #d6ccb0, 0 3px 7px rgb(2 24 14 / .55); }
-.enerji i, .buyukcay { --k: 15; flex: none; background: url(gorsel/cay-yan.webp) calc(var(--k) / 15 * 100%) 0 / 1600% 100% no-repeat; }
+.enerji i, .buyukcay { --k: 15; flex: none; background: url(gorsel/cay-yan2.webp) calc(var(--k) / 15 * 100%) 0 / 1600% 100% no-repeat; }
 .enerji i { width: 45px; height: 54px; margin: -8px -3px -4px -2px; } .enerji { padding-bottom: 3px; }
-.enerji b { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; } .enerji small { font-size: 14px; font-weight: 600; opacity: .8; font-variant-numeric: tabular-nums; }
+.enerji b { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .yuvarlak { width: 44px; height: 44px; display: grid; place-items: center; color: #fff; } .yuvarlak svg { width: 26px; fill: currentColor; }
 .sayfa1 { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid; }
 .kagit1 { position: relative; margin: 4px 14px 0; padding: 14px 16px 0; min-height: 0; display: flex; flex-direction: column; background: linear-gradient(100deg, #f1f0e8, #eceadf 60%, #e5e3d6); color: #161616; border-radius: 2px; rotate: -1.6deg; box-shadow: inset 0 0 0 1px #cfcdc0, 0 3px 0 #aeac9d, 0 5px 0 #e6e4d8, 0 6px 0 #aeac9d, 9px 20px 24px rgb(2 24 14 / .6), 3px 9px 6px rgb(2 24 14 / .4); }
@@ -194,13 +194,13 @@ noscript { display: block; padding: 24px; color: #fff; }
 
 /* soru */
 .soru, .hazir, .defter, .bitti { height: 100dvh; overflow: hidden; }
-.kafa { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; height: clamp(108px, 18.5vh, 142px); padding: 0 calc(var(--yan) - 8px) 0 var(--yan); color: #fff; }
+.kafa { position: relative; z-index: 4; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; height: clamp(108px, 18.5vh, 142px); padding: 0 calc(var(--yan) - 8px) 0 var(--yan); color: #fff; }
 .saat { justify-self: end; min-width: 1.3em; text-align: center; font-size: clamp(56px, 10vh, 74px); font-weight: 900; font-stretch: 92%; line-height: 1; letter-spacing: -.03em; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 3px 8px rgb(2 24 14 / .55); }
 .saat.az { color: #e3131f; -webkit-text-stroke: 7px #fff; paint-order: stroke fill; scale: 1.1; }
 .kacinci h2 { white-space: nowrap; font-size: clamp(22px, 6.5vw, 30px); font-stretch: 104%; text-shadow: 0 2px 5px rgb(2 24 14 / .5); }
 .kacinci p { font-size: 16px; line-height: 1.2; margin-top: 4px; font-weight: 600; text-wrap: balance; }
-.cay { position: relative; width: min(clamp(102px, 17.6vh, 130px), 30vw); aspect-ratio: 330 / 400; align-self: end; margin-bottom: -6px; }
-.cay i { position: absolute; inset: 0; background: url(gorsel/cay-yan.webp) 100% 0 / 1600% 100% no-repeat; }
+.cay { position: relative; width: min(clamp(102px, 17.6vh, 130px), 30vw); aspect-ratio: 330 / 400; align-self: end; margin-bottom: -13px; }
+.cay i { position: absolute; inset: 0; background: url(gorsel/cay-yan2.webp) 100% 0 / 1600% 100% no-repeat; }
 .cay .on { z-index: 1; }
 /* soru taşı: masada yatan büyük okey taşı (gorsel/tas2-soru.webp dokuz parça gerilir) */
 .kart { position: relative; z-index: 1; flex: none; display: grid; align-content: center; min-height: clamp(88px, 16vh, 132px); margin: 0 12px 12px; padding: 10px 18px 22px; color: #1b1712; }

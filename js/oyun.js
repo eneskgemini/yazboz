@@ -1,13 +1,13 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=17';
-import * as ses from './ses.js?v=17';
-import { ciz } from './kalem.js?v=17';
-import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=17';
-import { LAFLAR, lafSec } from './laf.js?v=17';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=17';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=17';
-import { anaEkran, davet, dostIste } from './acilis.js?v=17';
-import { rozetGoster, konuIz } from './rozet.js?v=17';
-import { editorEkran, editorLink } from './editor.js?v=17';
+import { cagir, dinle, birak, simdi } from './ag.js?v=18';
+import * as ses from './ses.js?v=18';
+import { ciz } from './kalem.js?v=18';
+import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=18';
+import { LAFLAR, lafSec } from './laf.js?v=18';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=18';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=18';
+import { anaEkran, davet, dostIste } from './acilis.js?v=18';
+import { rozetGoster, konuIz } from './rozet.js?v=18';
+import { editorEkran, editorLink } from './editor.js?v=18';
 
 const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 
@@ -62,7 +62,7 @@ async function gir(sonuc) {
   kayit.masa = { kod: sonuc.kod, anahtar: sonuc.anahtar }; sakla();
   history.replaceState(null, '', location.pathname); davet.oda = '';
   dinle(sonuc.kod, s => { if (!D || s > D.surum) sor(); }, lafGeldi);
-  ses.lafHazirla(LAFLAR.length); ['cay-yan', 'kalem', 'tabak', 'tas2-soru', 'raf-ust', 'raf-alt', 'dudak-ust', 'dudak-alt', 'tas2-fildisi', 'tas2-yesil', 'tas2-kirmizi'].forEach(a => { new Image().src = `gorsel/${a}.webp`; });
+  ses.lafHazirla(LAFLAR.length); ['cay-yan2', 'kalem', 'tabak', 'tas2-soru', 'raf-ust', 'raf-alt', 'dudak-ust', 'dudak-alt', 'tas2-fildisi', 'tas2-yesil', 'tas2-kirmizi'].forEach(a => { new Image().src = `gorsel/${a}.webp`; });
   al(sonuc.durum); uyanikKal();
 }
 function cik() {

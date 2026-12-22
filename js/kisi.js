@@ -1,10 +1,10 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=17';
-import { GOOGLE } from './ayar.js?v=17';
-import * as ses from './ses.js?v=17';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=17';
-import { ROZET, kapak } from './rozet.js?v=17';
-import { sesSimge } from './resim.js?v=17';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=18';
+import { GOOGLE } from './ayar.js?v=18';
+import * as ses from './ses.js?v=18';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=18';
+import { ROZET, kapak } from './rozet.js?v=18';
+import { sesSimge } from './resim.js?v=18';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
@@ -51,7 +51,7 @@ export async function yuzleriDoldur(kok = document) {
 }
 
 /* ---------- enerji ---------- */
-export const enerjiDugme = () => P ? `<button class="enerji" aria-label="Enerji ${P.ben.enerji}, en çok 10"><i style="--k:${Math.round(P.ben.enerji * 1.5)}"></i><b>${P.ben.enerji}/10</b>${P.ben.dolum ? '<small data-dolum></small>' : ''}</button>` : '<span></span>';
+export const enerjiDugme = () => P ? `<button class="enerji" aria-label="Enerji ${P.ben.enerji}, en çok 10"><i style="--k:${Math.round(P.ben.enerji * 1.5)}"></i><b>${P.ben.enerji}/10</b></button>` : '<span></span>';
 const sure = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h} sa ${String(m).padStart(2, '0')} dk` : `${m}:${String(s % 60).padStart(2, '0')}`; };
 function dolumYaz() {
   if (!P?.ben.dolum) return; const k = P.ben.dolum - simdi();
