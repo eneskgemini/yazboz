@@ -1,14 +1,15 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=7';
-import * as ses from './ses.js?v=7';
-import { ciz } from './kalem.js?v=7';
-import { okeyTasi, lafSimge, sesSimge } from './resim.js?v=7';
-import { LAFLAR, lafSec } from './laf.js?v=7';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, kanca } from './ortak.js?v=7';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menu, menuBagla, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=7';
-import { anaEkran, davet, dostIste } from './acilis.js?v=7';
-import { rozetGoster, kapak } from './rozet.js?v=7';
+import { cagir, dinle, birak, simdi } from './ag.js?v=8';
+import * as ses from './ses.js?v=8';
+import { ciz } from './kalem.js?v=8';
+import { okeyTasi, lafSimge, sesSimge } from './resim.js?v=8';
+import { LAFLAR, lafSec } from './laf.js?v=8';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, kanca } from './ortak.js?v=8';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menu, menuBagla, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=8';
+import { anaEkran, davet, dostIste } from './acilis.js?v=8';
+import { rozetGoster, kapak, konuIz } from './rozet.js?v=8';
+import { editorEkran, editorLink } from './editor.js?v=8';
 
-const SURE = 15000, DEFTER = 4300;
+const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 
 /* ---------- durum ---------- */
 let D = null, evre = '', saatler = [], yoklama, gorulmeAni = null, gonderilen = null;
@@ -26,6 +27,7 @@ function al(d) {
   const eski = D; D = d;
   if (eski && d.durum === 'lobi' && d.oyuncular.length > eski.oyuncular.length) ses.cin(d.oyuncular.length);
   if (gonderilen && (gonderilen.no !== d.soru_no || gonderilen.el !== d.el)) gonderilen = null;
+  if (eski && eski.el === d.el && (d.durum === 'soru' || d.durum === 'cevap')) { const g = eski.oyuncular.filter(o => !d.oyuncular.some(x => x.id === o.id)); if (g.length) bildir(`${say(g.map(o => o.ad))} oyundan çıktı.`, 2400, true); }
   goster(); planla(); lafGeldi(d.laf); d.rozet?.forEach(r => { const k = r.kod + r.an; if (!verilen.has(k)) { verilen.add(k); setTimeout(() => rozetGoster(r.kod, r.adet, () => ses.cin(3)), d.durum === 'cevap' ? 900 : 300); } });
 }
 const verilen = new Set();
@@ -85,14 +87,14 @@ kanca.sekme = s => { sekme = s; evre = ''; goster(); yenile(); };
 // Profil tazelenince açık sekmeyi güncelle (yazı yazılıyorsa ya da pencere açıksa dokunma)
 kanca.taze = () => {
   if (D) return; if (sekme === 'ana') return anaEkran(true);
-  if (document.querySelector('dialog[open]') || document.activeElement?.matches('input') || $('#gdugme') || sekme === 'sira') { const m = $('.menu'); if (m) { m.outerHTML = menu(sekme); menuBagla(); } return; }
+  if (document.querySelector('dialog[open]') || document.activeElement?.matches('input') || $('#gdugme') || sekme === 'sira' || sekme === 'editor') { const m = $('.menu'); if (m) { m.outerHTML = menu(sekme); menuBagla(); } return; }
   const y = $('.ic')?.scrollTop ?? 0; ({ dost: dostEkran, haber: haberEkran, profil: profilEkran })[sekme]?.(); const i = $('.ic'); if (i) i.scrollTop = y;
 };
 function goster() {
   const e = hangiEvre(), ad = e.split('-')[0];
   if (e !== evre) {
     evre = e; ekran.className = ad; window.scrollTo(0, 0);
-    ({ s_ana: anaEkran, s_sira: siraEkran, s_dost: dostEkran, s_haber: haberEkran, s_profil: profilEkran, lobi, hazir, soru, defter, bitti })[ad]();
+    ({ s_ana: anaEkran, s_sira: siraEkran, s_dost: dostEkran, s_haber: haberEkran, s_profil: profilEkran, s_editor: editorEkran, lobi, hazir, soru, defter, bitti })[ad]();
   }
   ({ lobi: lobiTaze, hazir: siraTaze, soru: soruTaze, bitti: bittiTaze })[ad]?.();
 }
@@ -204,8 +206,14 @@ const kafa = () => `<header class="kafa">
   <b class="saat" id="sn" role="timer" aria-label="Kalan süre">15</b>
   <div class="cay" aria-hidden="true"><i></i><i></i></div>
 </header>`;
-const alt = () => `<ul class="sirada"></ul>
-<footer class="tezgah"><button id="laf">${lafSimge}<span>Laf at</span></button><button id="ses" aria-label="Ses"></button></footer>`;
+const CIKIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3H14V6H11.500V5.500H6.500V18.500H11.500V18H14V21H4ZM15.500 7L21 12L15.500 17V13.700H9.500V10.300H15.500Z"/></svg>';
+const tezgah = () => `<footer class="tezgah"><button id="cikis">${CIKIS}<span>Çık</span></button><button id="laf">${lafSimge}<span>Laf at</span></button><button id="ses" aria-label="Ses"></button></footer>`;
+const alt = () => `<ul class="sirada"></ul>${tezgah()}`;
+function cikisSor() {
+  const tek = D.oyuncular.length < 2;
+  const d = pencere(`<h2>Oyundan çıkılsın mı?</h2><p class="aciklama">${tek ? 'Bu oyun yarıda kalır.' : 'Bu oyunda yazdığın puanlar silinir, diğerleri devam eder.'} Harcadığın enerji geri gelmez.</p><button class="ana" id="evet">Oyundan çık</button><button class="ikinci" id="hayir">Devam et</button>`, 'cikispen');
+  $('#evet', d).onclick = () => { d.close(); if (D) kalk(); }; $('#hayir', d).onclick = () => d.close();
+}
 
 function caySeviye(k, aninda) {   // 15 dolu, 0 boş; iki katman birbirine geçer
   const [a, b] = $$('.cay i'), on = a.classList.contains('on') ? a : b, arka = on === a ? b : a, x = `${(Math.min(15, k) / 15) * 100}% 0`;
@@ -216,6 +224,7 @@ function caySeviye(k, aninda) {   // 15 dolu, 0 boş; iki katman birbirine geçe
 function altBagla() {
   const s = $('#ses'), y = () => { s.innerHTML = sesSimge(ses.sesAcik()); s.setAttribute('aria-pressed', ses.sesAcik()); };
   y(); s.onclick = () => { ses.sesDegistir(); y(); };
+  $('#cikis').onclick = cikisSor;
   const l = $('#laf'); l.onclick = lafAt;
   const kalan = lafBitis - Date.now(); if (kalan > 0) lafBeklet(l, kalan);
 }
@@ -239,15 +248,43 @@ function siraTaze() {
     }
   });
 }
+const soruKart = () => `<section class="kart"><h1 class="metin${D.soru.metin.length > 56 ? ' uzun' : ''}">${kacis(tirnak(D.soru.metin))}</h1></section>`;
+// Soru gelmeden önce konu taşı ortaya atılır, döner, adı altına dizilir; sonra taş büyüyüp soru kartı olur
 function hazir() {
   clearInterval(sayac);
-  const ilk = D.soru_no === 1;
-  ekran.innerHTML = `${kafa()}<section class="kart bekle"><p>${ilk ? 'Kalemler hazır mı?' : KONU[D.soru.konu]}</p><b id="geri"></b></section>
-  <div class="siklar kapali" aria-hidden="true">${'<div></div>'.repeat(4)}</div>${alt()}`;
+  const ad = KONU[D.soru.konu], no = `${D.el}-${D.soru_no}`, gecen = Math.max(0, BASLIK - (D.basla - simdi())), durgun = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ekran.innerHTML = `${kafa()}${soruKart()}<div class="siklar kapali" aria-hidden="true">${'<div></div>'.repeat(4)}</div><ul class="sirada"></ul>
+  <div class="konuekran" role="status" aria-label="${D.soru_no}. soru, ${ad}"><p class="kacsoru">${D.soru_no === D.toplam ? 'Son soru' : `${D.soru_no}. soru`}</p>
+    <div class="tasyer"><i class="kgolge"></i><div class="ktas">${Array.from({ length: 9 }, (_, i) => `<i class="kat" style="--z:${(i - 4) * 2.5}px"></i>`).join('')}<div class="yuzu">${konuIz(D.soru.konu)}<s></s></div><div class="sirt"></div></div></div>
+    <h1 class="konuad" aria-hidden="true">${ad.split(' ').map(k => `<span>${[...k].map(h => `<b>${h}</b>`).join('')}</span>`).join(' ')}</h1></div>${tezgah()}`;
   caySeviye(15, true); altBagla(); siraTaze();
-  if (!ilk) return;
-  const y = () => { const k = Math.ceil((D.basla - simdi()) / 1000), g = $('#geri'); if (!g) return clearInterval(sayac); if (k > 0 && k < 4 && g.textContent !== String(k)) { g.textContent = k; ses.tik(); g.animate([{ transform: 'scale(1.3) rotate(-4deg)' }, { transform: 'rotate(-4deg)' }], { duration: 220, easing: 'ease-out' }); } };
-  y(); sayac = setInterval(y, 80);
+  const b = $('.konuad'); sigdir(b, 74, () => b.scrollWidth > b.parentNode.clientWidth - 36);
+  if (durgun) return;
+  const oyna = (x, kare, o) => { const a = x.animate(kare, { fill: 'both', ...o }); a.currentTime = gecen; return a; };
+  const an = (t, f) => { if (t > gecen) setTimeout(() => { if (evre === `hazir-${no}`) f(); }, t - gecen); };
+  const tas = $('.ktas');
+  oyna(tas, [
+    { transform: 'translate3d(-46vw, 74vh, 0) rotateZ(-150deg) rotateX(35deg) rotateY(180deg)', easing: 'cubic-bezier(.2,.75,.4,1)' },
+    { offset: .3, transform: 'translate3d(0, 0, 0) rotateZ(-8deg) rotateX(0deg) rotateY(180deg)', easing: 'ease-out' },
+    { offset: .37, transform: 'translate3d(0, 0, 14px) rotateZ(-6deg) rotateX(0deg) rotateY(180deg)', easing: 'ease-in' },
+    { offset: .43, transform: 'translate3d(0, 0, 0) rotateZ(-6deg) rotateX(0deg) rotateY(180deg)', easing: 'cubic-bezier(.3,0,.3,1)' },
+    { offset: .68, transform: 'translate3d(0, -26px, 150px) rotateZ(4deg) rotateX(-14deg) rotateY(290deg)', easing: 'cubic-bezier(.5,0,.8,.6)' },
+    { offset: .88, transform: 'translate3d(0, 0, 0) rotateZ(-3deg) rotateX(0deg) rotateY(360deg)', easing: 'ease-out' },
+    { offset: .94, transform: 'translate3d(0, 0, 9px) rotateZ(-3deg) rotateX(0deg) rotateY(360deg)', easing: 'ease-in' },
+    { transform: 'translate3d(0, 0, 0) rotateZ(-3deg) rotateX(0deg) rotateY(360deg)' }], { duration: 1150 });
+  oyna($('.kgolge'), [{ opacity: 0, transform: 'translate(-30vw, 50vh) scale(1.5)' }, { offset: .3, opacity: 1, transform: 'none' }, { offset: .43, opacity: 1, transform: 'none' }, { offset: .68, opacity: .45, transform: 'translate(12px, 34px) scale(1.12)' }, { offset: .88, opacity: 1, transform: 'none' }, { opacity: 1, transform: 'none' }], { duration: 1150 });
+  oyna($('.yuzu'), [{ backgroundPosition: '300% 0, 0 0' }, { backgroundPosition: '-200% 0, 0 0' }], { duration: 700, delay: 1180, easing: 'ease-in-out' });
+  oyna($('.kacsoru'), [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 900, easing: 'ease-out' });
+  $$('.konuad b').forEach((h, i) => oyna(h, [{ opacity: 0, transform: 'translateY(-46px) rotate(-14deg) scale(1.25)' }, { offset: .62, opacity: 1, transform: 'translateY(4px) rotate(2deg) scale(1)' }, { opacity: 1, transform: 'none' }], { duration: 330, delay: 960 + i * 42, easing: 'cubic-bezier(.3,.6,.4,1)' }));
+  an(345, () => ses.tas()); an(500, () => ses.vin()); an(1010, () => { ses.tas(); titre(14); });
+  an(980 + ad.length * 42 + 150, () => { ciz(b, 'duz', { sinif: 'konualti', sure: 360, tohum: D.soru_no + 4 }); ses.kalem(); });
+  an(BASLIK - 480, () => {   // taş soru kartına dönüşür
+    const a = ekran.getBoundingClientRect(), t = $('.tasyer').getBoundingClientRect(), k = $('.hazir > .kart', document).getBoundingClientRect(), x = document.createElement('div');
+    const kutu = r => ({ left: `${r.left - a.left}px`, top: `${r.top - a.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    x.className = 'donusen'; x.innerHTML = konuIz(D.soru.konu); ekran.append(x); $('.tasyer').style.visibility = 'hidden'; ekran.classList.add('geliyor'); ses.vin();
+    x.animate([{ ...kutu(t), borderRadius: '15px', transform: 'rotate(-3deg)', backgroundColor: '#f9f4e4' }, { ...kutu(k), borderRadius: '3px', transform: 'none', backgroundColor: '#eeede4' }], { duration: 430, easing: 'cubic-bezier(.4,0,.15,1)', fill: 'both' });
+    x.firstChild.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(1.5)' }], { duration: 230, fill: 'both' });
+  });
 }
 function sars(k) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -259,10 +296,9 @@ function soru() {
   const gecikti = simdi() - D.basla;
   gorulmeAni = performance.now() - (gecikti > 700 ? gecikti : 0);
   ekran.innerHTML = `${kafa()}
-  <section class="kart"><h1 class="metin">${kacis(tirnak(D.soru.metin))}</h1></section>
+  ${soruKart()}
   <div class="siklar">${D.soru.siklar.map((s, i) => `<button data-i="${i}"><i>${'ABCD'[i]}</i><span><u>${kacis(tirnak(s))}</u></span><em></em></button>`).join('')}</div>${alt()}`;
   $$('.siklar button').forEach(b => b.onclick = () => cevapla(+b.dataset.i));
-  $('.metin').classList.toggle('uzun', D.soru.metin.length > 56);
   altBagla();
   const sn = $('#sn');
   let son = null;
@@ -332,7 +368,7 @@ function lafGoster({ oyuncu, no }) {
   $('.balon', document)?.remove(); clearTimeout(balonZ);
   const b = document.createElement('div'); b.className = 'balon'; b.setAttribute('role', 'status');
   b.innerHTML = `<b>${kacis(o.ad)}</b><p>${kacis(m)}</p>`; document.body.append(b);
-  const l = $(`.sirada li[data-id="${oyuncu}"]`), w = b.offsetWidth;
+  const l = evre.startsWith('hazir') ? null : $(`.sirada li[data-id="${oyuncu}"]`) || (evre.startsWith('defter') && $(`.sut[data-id="${oyuncu}"] .kim`)), w = b.offsetWidth;
   if (l) {
     const r = l.getBoundingClientRect(), x = r.left + r.width / 2, sol = Math.max(10, Math.min(innerWidth - w - 10, x - w / 2));
     b.style.left = `${sol}px`; b.style.top = `${r.top + r.height * .66}px`; b.style.setProperty('--k', `${Math.max(16, Math.min(w - 16, x - sol))}px`);
@@ -372,8 +408,8 @@ function defter() {
   clearInterval(sayac);
   const no = D.soru_no;
   ekran.innerHTML = `<header class="kafa2"><div><h1></h1><p>${no < D.toplam ? `${D.toplam - no} soru kaldı` : 'Son soruydu'}</p></div><img class="cayust" src="gorsel/cay-ust.webp" alt="" draggable="false"></header>
-  ${yazboz(no)}<img class="yazan" src="gorsel/kalem.webp" alt="" draggable="false">`;
-  $('.kafa2 h1').textContent = onde(); yazbozBitir(); ses.kalem();
+  ${yazboz(no)}${tezgah()}<img class="yazan" src="gorsel/kalem.webp" alt="" draggable="false">`;
+  altBagla(); $('.kafa2 h1').textContent = onde(); yazbozBitir(); ses.kalem();
   // Kalem sütun sütun gezip puanları yazar
   const kalem = $('.yazan'), ana = ekran.getBoundingClientRect(), yer = $$('.yb li.yeni').map(l => { const r = l.getBoundingClientRect(); return [r.left - ana.left + r.width / 2, r.top - ana.top + r.height * .62]; });
   if (yer.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -417,7 +453,7 @@ function bittiTaze() {
 
 /* ---------- başlangıç ---------- */
 addEventListener('pointerdown', ses.uyan, { capture: true });
-yenile().then(dostIste);
+yenile().then(dostIste).then(editorLink);
 if (kayit.masa && (!davet.oda || davet.oda === kayit.masa.kod)) {
   ekran.className = 'yukleniyor';
   cagir('masa_durum', kimlik(), 1).then(d => gir({ ...kayit.masa, durum: d }))

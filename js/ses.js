@@ -38,6 +38,8 @@ export const dogruSesi = cal(t => { cam(t, 1180, .16); cam(t + .13, 1575, .18); 
 export const yanlisSesi = cal(t => { ton(170, t, .22, .3, 'triangle'); ton(120, t + .05, .3, .25, 'triangle'); });
 export const kalem = cal(t => { hisirti(t, .13, 3200, .22); hisirti(t + .12, .2, 2600, .2); });
 export const tik = cal(t => { hisirti(t, .02, 1900, .7); ton(820, t, .04, .1, 'triangle'); });
+export const tas = cal(t => { hisirti(t, .03, 1500, .95); ton(540, t, .06, .17, 'triangle'); ton(250, t, .09, .15, 'triangle'); });
+export const vin = cal(t => hisirti(t, .3, 760, .2));
 export const bitis = cal(t => { [0, .14, .3, .52].forEach((x, i) => cam(t + x, [1180, 1320, 1575, 1770][i], .15)); });
 
 // Laflar: kayıtlı sesler. Dosya inmezse telefonun kendi Türkçe sesi okur.

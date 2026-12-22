@@ -1,4 +1,4 @@
-import { kacis } from './ortak.js?v=7';
+import { kacis } from './ortak.js?v=8';
 // Rozetler gazoz kapağı: renkli kapak görseli + üstüne basılı işaret
 export const ROZET = {
   jet:          ['Sıcak Sıcak', 'Bir soruyu ilk 3 saniyede bil.', 'kirmizi', '<path d="M12 2.500C13 6 17.500 8 17.500 13.500A5.500 5.500 0 0 1 6.500 13.500C6.500 11 7.800 9.600 8.600 8.200C9.200 9.700 10 10.300 10.700 10.400C10.300 7.500 10.800 4.700 12 2.500Z"/>'],
@@ -18,6 +18,9 @@ export const ROZET = {
   usta_sinema:  ['Jön', 'Sinema’dan 25 doğru yap.', 'siyah', '<path d="M2.500 9.500L20.200 4.200L21.200 7.400L10 10.800H21.500V20.500H2.500Z"/>'],
   usta_spor:    ['Tribün Lideri', 'Spor’dan 25 doğru yap.', 'yesil', '<path fill-rule="evenodd" d="M12 2.500A9.500 9.500 0 1 1 12 21.500A9.500 9.500 0 0 1 12 2.500ZM12 7.500L7.800 10.500L9.400 15.500H14.600L16.200 10.500ZM11.300 4.300L8 5.300L6.200 8.200L7 9.500L11.300 6.400ZM12.700 4.300V6.400L17 9.500L17.800 8.200L16 5.300ZM4.300 11.500L4.600 15L6.800 17.600L8.200 17L6.700 12ZM19.700 11.500L17.300 12L15.800 17L17.200 17.600L19.400 15ZM9.500 17L9.200 18.900L12 19.700L14.800 18.900L14.500 17Z"/>'],
 };
+// Konuların işareti ve taş üstündeki rengi
+export const KONU_IZ = { genel: ['#b96f00', 'usta_genel'], tarih: ['#c4202b', 'usta_tarih'], cografya: ['#0d6b3e', 'usta_cografya'], sinema: ['#1b1b1b', 'usta_sinema'], spor: ['#1a35ab', 'usta_spor'] };
+export const konuIz = k => `<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:${KONU_IZ[k][0]}">${ROZET[KONU_IZ[k][1]][3]}</svg>`;
 export const kapak = (kod, { adet = 1, soluk = false } = {}) => {
   const [ad, , renk, cizim] = ROZET[kod];
   return `<span class="kapak ${renk}${soluk ? ' soluk' : ''}" role="img" aria-label="${kacis(ad)}"><img src="gorsel/kapak_${renk}.webp" alt="" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true">${cizim}</svg>${adet > 1 ? `<b>${adet > 99 ? '99+' : adet}</b>` : ''}</span>`;

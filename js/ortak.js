@@ -30,13 +30,19 @@ const METIN = {
   ENERJI_DOLU: 'Enerjin zaten dolu.',
   VIDEO_BITTI: 'Bugünlük video hakkın bitti. Yarın 10 hakkın daha olacak.',
   GIRIS_YOK: 'Google girişi tamamlanamadı. Bir kez daha dene.',
+  EDITOR_KOD: 'Bu editör linki geçersiz ya da süresi dolmuş.',
+  EDITOR_DEGIL: 'Editöre giriş iznin yok.',
+  SORU_EKSIK: 'Soru kaydedilemedi. Boş ya da çok uzun bir yer var.',
+  SIK_AYNI: 'İki şık aynı olamaz.',
+  SORU_VAR: 'Bu soru zaten var.',
+  KONU_AZ: 'Bir konuda en az 10 soru kalmalı. Önce yenisini ekle.',
   VIDEO_EKSIK: 'Video sonuna kadar izlenmeden enerji gelmiyor.',
 };
 let uyariZ;
-export function bildir(m, sure = 3600) {
+export function bildir(m, sure = 3600, altta = false) {
   uyari.textContent = METIN[m] || m;
   try { uyari.popover = 'manual'; if (uyari.matches(':popover-open')) uyari.hidePopover(); uyari.showPopover(); } catch {}   // açık pencerenin de üstünde dursun
-  uyari.className = 'acik';
+  uyari.className = altta ? 'acik altta' : 'acik';
   clearTimeout(uyariZ); uyariZ = setTimeout(() => { uyari.className = ''; uyariZ = setTimeout(() => { try { uyari.hidePopover(); } catch {} }, 250); }, sure);
 }
 export const mesgul = async (dugme, is) => {

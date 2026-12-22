@@ -1,10 +1,10 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=7';
-import { GOOGLE } from './ayar.js?v=7';
-import * as ses from './ses.js?v=7';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=7';
-import { ROZET, kapak } from './rozet.js?v=7';
-import { sesSimge } from './resim.js?v=7';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=8';
+import { GOOGLE } from './ayar.js?v=8';
+import * as ses from './ses.js?v=8';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=8';
+import { ROZET, kapak } from './rozet.js?v=8';
+import { sesSimge } from './resim.js?v=8';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
@@ -220,6 +220,7 @@ export function profilEkran() {
       <div><button class="adim" id="addegis"><span class="el">${kacis(b.ad)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V16L15.500 4.500L19.500 8.500L8 20ZM16.900 3.100L18.300 1.700A1.500 1.500 0 0 1 20.400 1.700L22.300 3.600A1.500 1.500 0 0 1 22.300 5.700L20.900 7.100Z"/></svg></button><p>${b.bagli ? 'Google hesabına bağlı' : 'Misafir hesap'}</p></div></div>
     ${!b.bagli && GOOGLE ? '<div class="bagla"><p>Puanın ve arkadaşların kaybolmasın, hesabını bağla.</p><div id="gdugme"></div></div>' : ''}
     <dl class="dort"><div><dt>Puan</dt><dd class="el">${sayi(b.puan)}</dd></div><div><dt>Sıra</dt><dd class="el">${b.sira ? sayi(b.sira) : '–'}</dd></div><div><dt>Oyun</dt><dd class="el">${sayi(b.oyun)}</dd></div><div><dt>Galibiyet</dt><dd class="el">${sayi(b.galibiyet)}</dd></div></dl>
+    ${b.yonetici ? '<button class="ikinci editore" id="editor">Soru editörü</button>' : ''}
     <div class="sekmeler" role="tablist"><button role="tab" data-t="rozet" aria-selected="${profilTur === 'rozet'}">Rozetler (${sayRozet}/${Object.keys(ROZET).length})</button><button role="tab" data-t="oynanan" aria-selected="${profilTur === 'oynanan'}">Oynananlar</button></div>
     ${profilTur === 'rozet' ? `<ul class="rozetler">${Object.keys(ROZET).map(k => `<li><button data-rozet="${k}">${kapak(k, { adet: P.rozetler[k] ?? 0, soluk: !P.rozetler[k] })}<span>${kacis(ROZET[k][0])}</span></button></li>`).join('')}</ul>`
       : P.oynananlar.length ? `<ul class="liste">${P.oynananlar.map(k => `<li>${yuz(k)}<span class="isim">${kacis(k.ad)}<small>${k.kez} oyun</small></span>${k.arkadas ? '<small class="tamam">Arkadaşın</small>' : P.istekler.some(i => i.id === k.id) ? '<small class="tamam">İstek var</small>' : `<button class="minik dolu" data-ekle="${k.id}">Arkadaş ekle</button>`}</li>`).join('')}</ul>` : '<p class="bosyazi">Birlikte oynadığın kişiler burada görünecek.</p>'}
@@ -229,7 +230,7 @@ export function profilEkran() {
   $$('.sekmeler button').forEach(x => x.onclick = () => { profilTur = x.dataset.t; const y = $('.ic').scrollTop; profilEkran(); $('.ic').scrollTop = y; });
   const g = $('#gdugme'); if (g) googleDugme(g, () => { bildir('Hesabın bağlandı.'); profilEkran(); });
   $('#foto').onclick = () => $('#dosya').click(); $('#dosya').onchange = e => fotoSec(e.target.files[0]);
-  $('#addegis').onclick = adDegis; $('#hesap').onclick = hesapAyar;
+  $('#addegis').onclick = adDegis; $('#hesap').onclick = hesapAyar; const ed = $('#editor'); if (ed) ed.onclick = () => kanca.sekme('editor');
   bas('[data-ekle]', async v => { await cagirP('arkadas_ekle', { p_kim: v.ekle }); bildir('İstek gönderildi.'); profilEkran(); });
   $$('[data-rozet]').forEach(b => b.onclick = () => rozetAc(b.dataset.rozet));
 }
