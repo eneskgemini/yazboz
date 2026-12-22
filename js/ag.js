@@ -1,4 +1,4 @@
-import { SUNUCU, ANAHTAR } from './ayar.js?v=4';
+import { SUNUCU, ANAHTAR } from './ayar.js?v=5';
 
 const yerel = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const KOK = yerel ? location.origin : SUNUCU;
@@ -9,13 +9,13 @@ export const simdi = () => Date.now() + fark;
 
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 
-export async function cagir(islev, veri, tekrar = 0, jeton = null) {
+export async function cagir(islev, veri, tekrar = 0) {
   const t0 = performance.now(), d0 = Date.now();
   const kes = new AbortController(), z = setTimeout(() => kes.abort(), 8000);
   try {
     const y = await fetch(`${KOK}/rest/v1/rpc/${islev}`, {
       method: 'POST', signal: kes.signal,
-      headers: { 'Content-Type': 'application/json', apikey: ANAHTAR, ...(jeton && { Authorization: `Bearer ${jeton}` }) },
+      headers: { 'Content-Type': 'application/json', apikey: ANAHTAR },
       body: JSON.stringify(veri),
     });
     const j = y.status === 204 ? null : await y.json();
@@ -25,7 +25,7 @@ export async function cagir(islev, veri, tekrar = 0, jeton = null) {
     return j;
   } catch (h) {
     if (h.kural) throw h;
-    if (tekrar > 0) { await bekle(500); return cagir(islev, veri, tekrar - 1, jeton); }
+    if (tekrar > 0) { await bekle(500); return cagir(islev, veri, tekrar - 1); }
     throw new Error('BAGLANTI');
   } finally { clearTimeout(z); }
 }
@@ -43,11 +43,13 @@ export async function kisiDinle(id, haber) {
     kisiKanal = istemci.channel(`kisi-${id}`).on('broadcast', { event: 'haber' }, haber).subscribe();
   } catch { /* yoklama yeterli */ }
 }
-// Google'dan gelen kimliği Supabase oturumuna çevirir
-export async function girisYap(saglayici, id_token, nonce) {
-  const y = await fetch(`${KOK}/auth/v1/token?grant_type=id_token`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANAHTAR }, body: JSON.stringify({ provider: saglayici, id_token, nonce }) });
-  const j = await y.json(); if (!y.ok) throw new Error('Giriş yapılamadı. Biraz sonra tekrar dene.');
-  return { jeton: j.access_token, ad: j.user?.user_metadata?.full_name || j.user?.user_metadata?.name || '' };
+// Google'dan gelen kimliği sunucuda doğrulatıp oyunun profiline bağlar
+export async function girisYap(saglayici, id_token, nonce, anahtar) {
+  let y, j;
+  try { y = await fetch(`${KOK}/functions/v1/giris`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANAHTAR }, body: JSON.stringify({ saglayici, id_token, nonce, anahtar }) }); j = await y.json(); }
+  catch { throw new Error('BAGLANTI'); }
+  if (!y.ok) throw new Error(j?.message || 'GIRIS_YOK');
+  return j;
 }
 export async function dinle(kod, haber, laf) {
   birak();

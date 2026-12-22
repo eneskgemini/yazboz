@@ -29,6 +29,7 @@ const METIN = {
   FOTO_OLMAZ: 'Bu fotoğraf yüklenemedi. Başka bir fotoğraf dene.',
   ENERJI_DOLU: 'Enerjin zaten dolu.',
   VIDEO_BITTI: 'Bugünlük video hakkın bitti. Yarın 10 hakkın daha olacak.',
+  GIRIS_YOK: 'Google girişi tamamlanamadı. Bir kez daha dene.',
   VIDEO_EKSIK: 'Video sonuna kadar izlenmeden enerji gelmiyor.',
 };
 let uyariZ;

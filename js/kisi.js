@@ -1,10 +1,10 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=4';
-import { GOOGLE } from './ayar.js?v=4';
-import * as ses from './ses.js?v=4';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=4';
-import { ROZET, kapak } from './rozet.js?v=4';
-import { sesSimge } from './resim.js?v=4';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=5';
+import { GOOGLE } from './ayar.js?v=5';
+import * as ses from './ses.js?v=5';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=5';
+import { ROZET, kapak } from './rozet.js?v=5';
+import { sesSimge } from './resim.js?v=5';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
@@ -99,9 +99,8 @@ async function googleDugme(yer, tamam) {
     const ham = onalti(crypto.getRandomValues(new Uint8Array(16))), ozet = onalti(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ham)));
     google.accounts.id.initialize({ client_id: GOOGLE, nonce: ozet, ux_mode: 'popup', callback: async y => {
       try {
-        const g = await girisYap('google', y.credential, ham);
-        const r = await cagir('hesap_bagla', { p_anahtar: kayit.profil ?? null, p_ad: g.ad }, 0, g.jeton);
-        kayit.profil = r.anahtar; sakla(); dinlenen = null; koy(r.profil); tamam();
+        const r = await girisYap('google', y.credential, ham, kayit.profil ?? null);
+        kayit.profil = r.anahtar; kayit.ad = r.profil.ben.ad; sakla(); dinlenen = null; koy(r.profil); tamam();
       } catch (h) { bildir(h.message); }
     } });
     google.accounts.id.renderButton(yer, { theme: 'outline', size: 'large', shape: 'rectangular', text: 'continue_with', locale: 'tr', width: Math.min(360, yer.clientWidth) });
