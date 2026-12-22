@@ -74,6 +74,9 @@ export const dokun = cal((t, yukari) => {
   o.connect(p).connect(g).connect(ana); o.start(t); o.stop(t + .15);
 });
 export const tas = cal((t, k = 1) => { hisirti(t, .03, 1500, .95 * k); ton(540, t, .06, .17 * k, 'triangle'); ton(250, t, .09, .15 * k, 'triangle'); });
+// Onay: iki tahta çubuk notası, ikincisi daha tiz
+const cubuk = (f, t, g) => { ton(f, t, .42, g); ton(f * 3.93, t, .07, g * .22); ton(f / 2, t, .2, g * .3); };
+export const onay = cal(t => { cubuk(587, t, .26); cubuk(880, t + .12, .3); });
 export const vin = cal(t => hisirti(t, .3, 760, .2));
 export const bitis = cal(t => { [0, .14, .3, .52].forEach((x, i) => cam(t + x, [1180, 1320, 1575, 1770][i], .15)); });
 
