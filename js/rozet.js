@@ -1,4 +1,4 @@
-import { kacis } from './ortak.js?v=8';
+import { kacis } from './ortak.js?v=9';
 // Rozetler gazoz kapağı: renkli kapak görseli + üstüne basılı işaret
 export const ROZET = {
   jet:          ['Sıcak Sıcak', 'Bir soruyu ilk 3 saniyede bil.', 'kirmizi', '<path d="M12 2.500C13 6 17.500 8 17.500 13.500A5.500 5.500 0 0 1 6.500 13.500C6.500 11 7.800 9.600 8.600 8.200C9.200 9.700 10 10.300 10.700 10.400C10.300 7.500 10.800 4.700 12 2.500Z"/>'],
@@ -21,20 +21,20 @@ export const ROZET = {
 // Konuların işareti ve taş üstündeki rengi
 export const KONU_IZ = { genel: ['#b96f00', 'usta_genel'], tarih: ['#c4202b', 'usta_tarih'], cografya: ['#0d6b3e', 'usta_cografya'], sinema: ['#1b1b1b', 'usta_sinema'], spor: ['#1a35ab', 'usta_spor'] };
 export const konuIz = k => `<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:${KONU_IZ[k][0]}">${ROZET[KONU_IZ[k][1]][3]}</svg>`;
-export const kapak = (kod, { adet = 1, soluk = false } = {}) => {
+export const kapak = (kod, { soluk = false } = {}) => {
   const [ad, , renk, cizim] = ROZET[kod];
-  return `<span class="kapak ${renk}${soluk ? ' soluk' : ''}" role="img" aria-label="${kacis(ad)}"><img src="gorsel/kapak_${renk}.webp" alt="" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true">${cizim}</svg>${adet > 1 ? `<b>${adet > 99 ? '99+' : adet}</b>` : ''}</span>`;
+  return `<span class="kapak ${renk}${soluk ? ' soluk' : ''}" role="img" aria-label="${kacis(ad)}"><img src="gorsel/kapak_${renk}.webp" alt="" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true">${cizim}</svg></span>`;
 };
 // Oyun içinde kazanılınca tepeden düşen kapak
 const sira = []; let acik = false;
-export function rozetGoster(kod, adet, ses) {
+export function rozetGoster(kod, ses) {
   if (!ROZET[kod]) return;
-  sira.push([kod, adet, ses]); if (!acik) siradaki();
+  sira.push([kod, ses]); if (!acik) siradaki();
 }
 function siradaki() {
   const x = sira.shift(); if (!x) { acik = false; return; }
-  acik = true; const [kod, adet, ses] = x, d = document.createElement('div'); d.className = 'rozetdus'; d.setAttribute('role', 'status');
-  d.innerHTML = `${kapak(kod)}<div><b>${kacis(ROZET[kod][0])}</b><p>${adet > 1 ? `Bu rozeti ${adet}. kez kazandın` : kacis(ROZET[kod][1].replace(/^(.)/, 'Yeni rozet! $1'))}</p></div>`;
+  acik = true; const [kod, ses] = x, d = document.createElement('div'); d.className = 'rozetdus'; d.setAttribute('role', 'status');
+  d.innerHTML = `${kapak(kod)}<div><b>${kacis(ROZET[kod][0])}</b><p>${kacis(ROZET[kod][1].replace(/^(.)/, 'Yeni rozet! $1'))}</p></div>`;
   document.body.append(d); ses?.();
-  setTimeout(() => { d.classList.add('git'); setTimeout(() => { d.remove(); siradaki(); }, 260); }, adet > 1 ? 2000 : 3000);
+  setTimeout(() => { d.classList.add('git'); setTimeout(() => { d.remove(); siradaki(); }, 260); }, 3000);
 }

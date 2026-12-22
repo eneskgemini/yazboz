@@ -1,10 +1,10 @@
 // Açılış: kalem YAZBOZ'u çizer, BOZ'un üstünü karalar, ıstakaya O-Y-N-A taşları dizilir
-import { cagir } from './ag.js?v=8';
-import * as ses from './ses.js?v=8';
-import { $, $$, ekran, kayit, bildir, mesgul, pencere, kanca, sakin, titre } from './ortak.js?v=8';
-import { P, cagirP, hesapSor, menu, menuBagla, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=8';
-import { BASLIK } from './baslik.js?v=8';
-import { okeyTasi } from './resim.js?v=8';
+import { cagir } from './ag.js?v=9';
+import * as ses from './ses.js?v=9';
+import { $, $$, ekran, kayit, bildir, mesgul, pencere, kanca, sakin, titre } from './ortak.js?v=9';
+import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=9';
+import { BASLIK } from './baslik.js?v=9';
+import { okeyTasi } from './resim.js?v=9';
 
 const sor = new URLSearchParams(location.search);
 export const davet = { oda: (sor.get('masa') || '').replace(/[^1-9]/g, '').slice(0, 4), dost: (sor.get('dost') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 6), editor: (sor.get('editor') || '').slice(0, 60) };
@@ -51,7 +51,7 @@ const secenek = () => `<div class="secenekler">${SEC.map(([k, a, b, s]) => `<but
 
 let acik = false;   // seçenekler açık mı
 export function anaEkran(tekrar) {
-  if (tekrar && $('.baslik')) { const e = $('.tepe'); if (e) { e.outerHTML = tepe(); tepeBagla(); } const m = $('.menu'); if (m) { m.outerHTML = menu('ana'); menuBagla(); if (!cizildi) $('.menu').classList.add('gizli'); } return; }
+  if (tekrar && $('.baslik')) { const e = $('.tepe'); if (e) { e.outerHTML = tepe(); tepeBagla(); } menuTaze('ana'); return; }
   ekran.innerHTML = `${tepe()}
   <section class="sayfa1"><div class="kagit1"><header aria-hidden="true"><b>YAZBOZ</b><p>№<span>00001</span></p></header><div class="cizgiler" aria-hidden="true"><i></i><i></i><i></i></div>
     ${baslikSvg()}<p class="not el" aria-hidden="true">çaylar kaybedenden</p></div>
@@ -69,13 +69,13 @@ addEventListener('pointerdown', () => durdur?.(), { capture: true });
 
 function bagla() {
   const o = $('#oyna');
-  if (o) o.onclick = () => { if (!cizildi) return; ses.uyan(); ses.tik(); titre(12); mesgul(o, async () => {
+  if (o) o.onclick = () => { if (!cizildi) return; ses.uyan(); ses.dokun(true); titre(12); mesgul(o, async () => {
     await hesapSor(); dostIste();
     if (davet.oda) { const k = davet.oda; davet.oda = ''; history.replaceState(null, '', location.pathname); return odayaGir(k); }
     acik = true; $('.altyer').innerHTML = secenek(); $('.secenekler').classList.add('gelir'); bagla(); anaEkran(true);
   }); };
   const is = { hemen: async () => kanca.gir(await cagirP('hemen_oyna')), kur: async () => kanca.gir(await cagirP('oda_kur')), kod: async () => kodSor() };
-  $$('[data-s]').forEach(b => b.onclick = () => mesgul(b, async () => { ses.uyan(); ses.tik(); await hesapSor(); await is[b.dataset.s](); }));
+  $$('[data-s]').forEach(b => b.onclick = () => mesgul(b, async () => { ses.uyan(); ses.dokun(true); await hesapSor(); await is[b.dataset.s](); }));
 }
 // Arkadaş davet linkiyle gelen
 export async function dostIste() {

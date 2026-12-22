@@ -1,15 +1,14 @@
 // Soru editörü: soruları listeler, arar, ekler, düzenler. Yetkiyi sunucu verir, burada yalnız ekran var.
-import { cagir } from './ag.js?v=8';
-import * as ses from './ses.js?v=8';
-import { KONU, ekran, $, $$, tirnak, kacis, kayit, bildir, mesgul, pencere, kanca, sayi } from './ortak.js?v=8';
-import { P, menu, menuBagla, tepe, tepeBagla, hesapSor, cagirP } from './kisi.js?v=8';
-import { davet } from './acilis.js?v=8';
+import { cagir } from './ag.js?v=9';
+import * as ses from './ses.js?v=9';
+import { KONU, ekran, $, $$, tirnak, kacis, kayit, bildir, mesgul, pencere, kanca, sayi } from './ortak.js?v=9';
+import { P, menu, menuBagla, tepe, tepeBagla, hesapSor, cagirP } from './kisi.js?v=9';
+import { istakaya, TIK, CARPI } from './resim.js?v=9';
+import { davet } from './acilis.js?v=9';
 
 const EN_SORU = 110, EN_SIK = 32;
 let ara = '', konu = '', yazilan = null, sonKonu = 'genel', istek = 0;
 const sor = (f, v) => cagir(f, { p_anahtar: kayit.profil, ...v });
-const TIK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500L9.500 18L20 6.500" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const CARPI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 
 // Editör linkiyle gelen: hesabı yoksa önce onu açar
 export async function editorLink() {
@@ -37,7 +36,7 @@ function liste() {
   let z; $('#ara').oninput = e => { ara = e.target.value; clearTimeout(z); z = setTimeout(getir, 280); };
   $('#ara').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
   $('#konusec').onchange = e => { konu = e.target.value; getir(); };
-  $('#yeni').onclick = () => { ses.uyan(); ses.tik(); ac({ konu: KONU[konu] ? konu : sonKonu, metin: '', dogru: '', yanlislar: ['', '', ''] }); };
+  $('#yeni').onclick = () => { ses.uyan(); ses.dokun(); ac({ konu: KONU[konu] ? konu : sonKonu, metin: '', dogru: '', yanlislar: ['', '', ''] }); };
   getir();
 }
 function konuYaz(s = {}) {
@@ -52,7 +51,7 @@ async function getir(atla = 0) {
   konuYaz(l.sayilar); $('#adet').textContent = sayi(l.toplam);
   const satir = l.sorular.map(q => `<li><button data-id="${q.id}"><b>${kacis(tirnak(q.metin))}</b><span class="cevap">${TIK}<span class="el">${kacis(tirnak(q.dogru))}</span></span><span class="yanlislar">${q.yanlislar.map(y => `<i>${kacis(tirnak(y))}</i>`).join('')}</span>${konu && konu !== 'kaldirilan' ? '' : `<small>${KONU[q.konu]}</small>`}</button></li>`).join('');
   if (!atla) { u.innerHTML = satir || `<li class="bosyazi">${ara ? 'Aradığın soru yok.' : 'Burada soru yok.'}</li>`; u.parentNode.scrollTop = 0; } else { $('.daha', u)?.remove(); u.insertAdjacentHTML('beforeend', satir); }
-  l.sorular.forEach(q => { $(`[data-id="${q.id}"]`, u).onclick = () => { ses.uyan(); ses.tik(); ac(q); }; });
+  l.sorular.forEach(q => { $(`[data-id="${q.id}"]`, u).onclick = () => { ses.uyan(); ses.dokun(); ac(q); }; });
   const say = $$('button[data-id]', u).length;
   if (say < l.toplam) { u.insertAdjacentHTML('beforeend', '<li class="daha"></li>'); new IntersectionObserver((g, o) => { if (g[0].isIntersecting) { o.disconnect(); getir(say); } }, { root: u.parentNode, rootMargin: '300px' }).observe($('.daha', u)); }
 }
@@ -66,15 +65,15 @@ function form() {
   <h1 class="yazbas">${yeni ? 'Yeni soru' : q.aktif ? 'Soruyu düzenle' : 'Kaldırılmış soru'}</h1>
   <div class="konusira" role="radiogroup" aria-label="Konu">${Object.entries(KONU).map(([k, a]) => `<button role="radio" data-k="${k}" aria-checked="${k === q.konu}">${a}</button>`).join('')}</div>
   <section class="kart"><textarea class="metin" id="metin" rows="1" maxlength="${EN_SORU}" placeholder="Soruyu buraya yaz" aria-label="Soru" enterkeyhint="next">${kacis(tirnak(q.metin))}</textarea><small id="kalan"></small></section>
-  <div class="siklar">${[q.dogru, ...q.yanlislar].map((s, i) => `<label class="${i ? '' : 'dogru'}"><i>${i ? CARPI : TIK}</i><input data-i="${i}" maxlength="${EN_SIK}" autocomplete="off" enterkeyhint="${i < 3 ? 'next' : 'done'}" placeholder="${i ? `${i}. yanlış şık` : 'Doğru cevap'}" aria-label="${i ? `${i}. yanlış şık` : 'Doğru cevap'}" value="${kacis(tirnak(s))}"></label>`).join('')}</div>
+  ${istakaya([q.dogru, ...q.yanlislar].map((s, i) => `<label class="sik${i ? '' : ' dogru'}"><span class="govde"><span class="onyuz"><textarea rows="1" data-i="${i}" maxlength="${EN_SIK}" autocomplete="off" enterkeyhint="${i < 3 ? 'next' : 'done'}" placeholder="${i ? `${i}. yanlış şık` : 'Doğru cevap'}" aria-label="${i ? `${i}. yanlış şık` : 'Doğru cevap'}">${kacis(tirnak(s))}</textarea><s>${i ? CARPI : TIK}</s></span></span></label>`))}
   <p class="yaznot">Şıkların sırası oyunda her seferinde karışır.</p>
   <footer class="tezgah">${yeni ? '' : `<button id="durum">${q.aktif ? 'Oyundan kaldır' : 'Oyuna geri al'}</button>`}<button class="ana" id="kaydet">${yeni ? 'Soruyu ekle' : 'Kaydet'}</button></footer>`;
-  const m = $('#metin'), sik = $$('.siklar input');
-  const topla = () => { q.metin = m.value; q.dogru = sik[0].value; q.yanlislar = [1, 2, 3].map(i => sik[i].value); bozuk = JSON.stringify(q) !== ilk && !!(q.metin + q.dogru + q.yanlislar.join('')).trim(); m.style.height = 'auto'; m.style.height = `${m.scrollHeight}px`; const k = EN_SORU - m.value.length; $('#kalan').textContent = k <= 30 ? `${k} harf kaldı` : ''; };
+  const m = $('#metin'), sik = $$('.siklar textarea'), boy = x => { x.style.height = 'auto'; x.style.height = `${x.scrollHeight}px`; };
+  const topla = () => { [m, ...sik].forEach(x => { if (/\n/.test(x.value)) x.value = x.value.replace(/\s*\n\s*/g, ' '); }); q.metin = m.value; q.dogru = sik[0].value; q.yanlislar = [1, 2, 3].map(i => sik[i].value); bozuk = JSON.stringify(q) !== ilk && !!(q.metin + q.dogru + q.yanlislar.join('')).trim(); boy(m); sik.forEach(boy); const k = EN_SORU - m.value.length; $('#kalan').textContent = k <= 30 ? `${k} harf kaldı` : ''; };
   m.oninput = topla; sik.forEach(s => s.oninput = topla); topla(); bozuk = false;
   m.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); sik[0].focus(); } };
   sik.forEach((s, i) => s.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); i < 3 ? sik[i + 1].focus() : s.blur(); } });
-  $$('.konusira button').forEach(b => b.onclick = () => { q.konu = b.dataset.k; ses.tik(); $$('.konusira button').forEach(x => x.setAttribute('aria-checked', x === b)); bozuk = true; });
+  $$('.konusira button').forEach(b => b.onclick = () => { q.konu = b.dataset.k; ses.dokun(); $$('.konusira button').forEach(x => x.setAttribute('aria-checked', x === b)); bozuk = true; });
   let emin; $('#don').onclick = e => { if (!bozuk || emin) return listeyeDon(); emin = true; e.target.textContent = 'Kaydetmeden çık? Tekrar dokun'; setTimeout(() => { emin = false; if (e.target.isConnected) e.target.textContent = 'Listeye dön'; }, 2800); };
   $('#kaydet').onclick = e => mesgul(e.currentTarget, async () => {
     const bos = !m.value.trim() ? m : sik.find(s => !s.value.trim()); if (bos) { bos.focus(); throw new Error(bos === m ? 'Önce soruyu yaz.' : 'Dört şıkkı da yaz.'); }

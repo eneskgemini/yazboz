@@ -1,10 +1,10 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=8';
-import { GOOGLE } from './ayar.js?v=8';
-import * as ses from './ses.js?v=8';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=8';
-import { ROZET, kapak } from './rozet.js?v=8';
-import { sesSimge } from './resim.js?v=8';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=9';
+import { GOOGLE } from './ayar.js?v=9';
+import * as ses from './ses.js?v=9';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=9';
+import { ROZET, kapak } from './rozet.js?v=9';
+import { sesSimge } from './resim.js?v=9';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
@@ -135,7 +135,13 @@ const SIMGE = {
 };
 const MENU = [['sira', 'Sıralama'], ['dost', 'Arkadaşlar'], ['ana', 'Oyna'], ['haber', 'Bildirimler'], ['profil', 'Profil']];
 export const menu = aktif => `<nav class="menu">${MENU.map(([k, a]) => `<button data-sekme="${k}"${k === aktif ? ' aria-current="page"' : ''}>${k === 'ana' ? '<span class="menutas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.200C7 3.300 8 2.800 8.700 3.300L19.500 11.100C20.100 11.500 20.100 12.500 19.500 12.900L8.700 20.700C8 21.200 7 20.700 7 19.800Z"/></svg></span>' : `<svg viewBox="0 0 24 24" aria-hidden="true">${SIMGE[k]}</svg>`}<span>${a}</span>${k === 'haber' && okunmamis() ? `<b>${okunmamis()}</b>` : ''}</button>`).join('')}</nav>`;
-export const menuBagla = () => $$('.menu button').forEach(b => b.onclick = () => { ses.uyan(); ses.tik(); kanca.sekme(b.dataset.sekme); });
+export const menuBagla = () => { const m = $('.menu'); if (m) m.dataset.y = menu($('[aria-current]', m)?.dataset.sekme); $$('.menu button').forEach(b => b.onclick = () => {
+  const s = b.dataset.sekme; ses.uyan(); ses.dokun(s === 'ana'); kanca.sekme(s);
+  if (s !== 'ana' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $('.menutas')?.animate([{ transform: 'scale(.62, .94)', filter: 'saturate(.5)' }, { offset: .45, transform: 'scale(1.16, .92)', filter: 'none' }, { offset: .72, transform: 'scale(.96, 1.04)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+}); };
+// Sayılar değişmediyse menüye dokunma, yoksa süren animasyon yarıda kalır
+export function menuTaze(aktif) { const m = $('.menu'), y = menu(aktif); if (!m || m.dataset.y === y) return; const gizli = m.classList.contains('gizli'); m.outerHTML = y; menuBagla(); $('.menu').classList.toggle('gizli', gizli); }
 export const tepe = () => `<header class="tepe">${enerjiDugme()}<button class="yuvarlak" id="ses" aria-label="Ses" aria-pressed="${ses.sesAcik()}">${sesSimge(ses.sesAcik())}</button></header>`;
 export function tepeBagla() {
   dolumYaz();
@@ -222,7 +228,7 @@ export function profilEkran() {
     <dl class="dort"><div><dt>Puan</dt><dd class="el">${sayi(b.puan)}</dd></div><div><dt>Sıra</dt><dd class="el">${b.sira ? sayi(b.sira) : '–'}</dd></div><div><dt>Oyun</dt><dd class="el">${sayi(b.oyun)}</dd></div><div><dt>Galibiyet</dt><dd class="el">${sayi(b.galibiyet)}</dd></div></dl>
     ${b.yonetici ? '<button class="ikinci editore" id="editor">Soru editörü</button>' : ''}
     <div class="sekmeler" role="tablist"><button role="tab" data-t="rozet" aria-selected="${profilTur === 'rozet'}">Rozetler (${sayRozet}/${Object.keys(ROZET).length})</button><button role="tab" data-t="oynanan" aria-selected="${profilTur === 'oynanan'}">Oynananlar</button></div>
-    ${profilTur === 'rozet' ? `<ul class="rozetler">${Object.keys(ROZET).map(k => `<li><button data-rozet="${k}">${kapak(k, { adet: P.rozetler[k] ?? 0, soluk: !P.rozetler[k] })}<span>${kacis(ROZET[k][0])}</span></button></li>`).join('')}</ul>`
+    ${profilTur === 'rozet' ? `<ul class="rozetler">${Object.keys(ROZET).map(k => `<li><button data-rozet="${k}">${kapak(k, { soluk: !P.rozetler[k] })}<span>${kacis(ROZET[k][0])}</span></button></li>`).join('')}</ul>`
       : P.oynananlar.length ? `<ul class="liste">${P.oynananlar.map(k => `<li>${yuz(k)}<span class="isim">${kacis(k.ad)}<small>${k.kez} oyun</small></span>${k.arkadas ? '<small class="tamam">Arkadaşın</small>' : P.istekler.some(i => i.id === k.id) ? '<small class="tamam">İstek var</small>' : `<button class="minik dolu" data-ekle="${k.id}">Arkadaş ekle</button>`}</li>`).join('')}</ul>` : '<p class="bosyazi">Birlikte oynadığın kişiler burada görünecek.</p>'}
     <button class="duz koyu" id="hesap">Hesap ayarları</button>`;
   });
@@ -236,7 +242,7 @@ export function profilEkran() {
 }
 function rozetAc(k) {
   const n = P.rozetler[k] ?? 0, konu = k.startsWith('usta_') ? k.slice(5) : null, y = konu ? Math.min(25, P.konular[konu] ?? 0) : 0;
-  pencere(`<div class="rozetac">${kapak(k, { soluk: !n })}<h2>${kacis(ROZET[k][0])}</h2><p>${kacis(ROZET[k][1])}</p><p class="kucukyazi">${n ? (n > 1 ? `${n} kez kazandın.` : 'Kazandın.') : konu ? `${KONU[konu]}: ${y}/25` : 'Daha kazanmadın.'}</p></div>`); ses.uyan(); ses.cin(2);
+  pencere(`<div class="rozetac">${kapak(k, { soluk: !n })}<h2>${kacis(ROZET[k][0])}</h2><p>${kacis(ROZET[k][1])}</p><p class="kucukyazi">${n ? 'Kazandın.' : konu ? `${KONU[konu]}: ${y}/25` : 'Daha kazanmadın.'}</p></div>`); ses.uyan(); ses.cin(2);
 }
 function adDegis() {
   const d = pencere(`<h2>Adını değiştir</h2><label class="satir"><span>Adın</span><input id="yad" maxlength="12" value="${kacis(P.ben.ad)}" autocomplete="nickname" spellcheck="false"></label><button class="ana" id="kaydet">Kaydet</button>`);

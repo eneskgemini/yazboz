@@ -38,7 +38,15 @@ export const dogruSesi = cal(t => { cam(t, 1180, .16); cam(t + .13, 1575, .18); 
 export const yanlisSesi = cal(t => { ton(170, t, .22, .3, 'triangle'); ton(120, t + .05, .3, .25, 'triangle'); });
 export const kalem = cal(t => { hisirti(t, .13, 3200, .22); hisirti(t + .12, .2, 2600, .2); });
 export const tik = cal(t => { hisirti(t, .02, 1900, .7); ton(820, t, .04, .1, 'triangle'); });
-export const tas = cal(t => { hisirti(t, .03, 1500, .95); ton(540, t, .06, .17, 'triangle'); ton(250, t, .09, .15, 'triangle'); });
+// Menü ve düğme dokunuşu: kısa, yumuşak, tiz tarafı olmayan bir "pıt"
+export const dokun = cal((t, yukari) => {
+  const o = c.createOscillator(), g = c.createGain(), p = c.createBiquadFilter();
+  p.type = 'lowpass'; p.frequency.value = 1100; o.type = 'sine';
+  o.frequency.setValueAtTime(yukari ? 330 : 470, t); o.frequency.exponentialRampToValueAtTime(yukari ? 560 : 290, t + .06);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + .13);
+  o.connect(p).connect(g).connect(ana); o.start(t); o.stop(t + .15);
+});
+export const tas = cal((t, k = 1) => { hisirti(t, .03, 1500, .95 * k); ton(540, t, .06, .17 * k, 'triangle'); ton(250, t, .09, .15 * k, 'triangle'); });
 export const vin = cal(t => hisirti(t, .3, 760, .2));
 export const bitis = cal(t => { [0, .14, .3, .52].forEach((x, i) => cam(t + x, [1180, 1320, 1575, 1770][i], .15)); });
 
