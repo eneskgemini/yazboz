@@ -1,11 +1,11 @@
 // Günün 5 sorusu: duvar takvimi, sonuç ve arkadaşların tablosu
-import { cagir, simdi } from './ag.js?v=25';
-import * as ses from './ses.js?v=25';
-import { ciz } from './kalem.js?v=25';
-import { $, $$, ekran, kacis, kayit, sakla, mesgul, bildir, kanca, sakin, titre, sayi } from './ortak.js?v=25';
-import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, yenile, yuz, yuzleriDoldur } from './kisi.js?v=25';
-import { gonderResim, gunResmi, resimHazirla } from './paylasim.js?v=25';
-import { itmeHal, itmeAc } from './itme.js?v=25';
+import { cagir, simdi } from './ag.js?v=26';
+import * as ses from './ses.js?v=26';
+import { ciz } from './kalem.js?v=26';
+import { $, $$, ekran, kacis, kayit, sakla, mesgul, bildir, kanca, sakin, titre, sayi } from './ortak.js?v=26';
+import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, yenile, yuz, yuzleriDoldur } from './kisi.js?v=26';
+import { gonderResim, gunResmi, resimHazirla } from './paylasim.js?v=26';
+import { itmeHal, itmeAc } from './itme.js?v=26';
 
 export const BUGUN = 'Europe/Istanbul';
 export function gunParca(t = simdi()) {
@@ -16,11 +16,12 @@ export function gunParca(t = simdi()) {
 export const saniye = ms => (ms < 60000 ? `${Math.round(ms / 1000)} sn` : `${Math.floor(ms / 60000)} dk ${Math.round(ms / 1000) % 60} sn`);
 const yaprak = g => `<div class="tust"><span>${g.yil}</span><b>${g.ay}</b><span>${g.no}. gün</span></div><p class="tgun${g.ad === 'Pazar' ? ' pazar' : ''}">${g.gun}</p><p class="tad">${g.ad}</p>`;
 
-let T = null, tarih = '', yeniBitti = false;
+let T = null, tarih = '', kimin = '', yeniBitti = false;
 export const gunBitti = () => { yeniBitti = true; };
 export async function gunEkran() {
-  const g = gunParca(), oynandi = T && tarih === g.tarih ? T.bitti : P?.gunluk?.bitti;
-  if (tarih !== g.tarih) { T = null; tarih = g.tarih; }
+  const g = gunParca();
+  if (tarih !== g.tarih || kimin !== P?.ben.id) { T = null; tarih = g.tarih; kimin = P?.ben.id; }   // gün ya da hesap değişti
+  const oynandi = T ? T.bitti : P?.gunluk?.bitti;
   ekran.innerHTML = `${tepe()}<section class="takvim"><div class="karton"><h1>Günün 5 sorusu</h1><div class="blok"><div class="tyaprak">${yaprak(g)}<ol class="tkutu">${'<li></li>'.repeat(5)}</ol></div><i class="teneke"></i></div></div><p class="gunnot">Herkese aynı 5 soru, günde bir kez</p></section>
   <section class="yaprak gunluk"><div class="ic"></div></section><div class="altus"></div>${menu('ana')}`;
   menuBagla(); tepeBagla(); alt(oynandi);
