@@ -1,9 +1,9 @@
 // Çay ocağı: markayla içecek, bardak, tabak ve fırlatmalık. Alınmamış olan önce denenir, sonra alınır
-import { cagir } from './ag.js?v=32';
-import * as ses from './ses.js?v=32';
-import { $, $$, ekran, kacis, kayit, sakla, mesgul, bildir, pencere, sayi, kanca, sakin, titre } from './ortak.js?v=32';
-import { P, cagirP, menu, menuBagla, tepe, tepeBagla, yuz, yuzleriDoldur, gorCoz, TABAK, ICECEK } from './kisi.js?v=32';
-import { ESYA, resim, atDene } from './at.js?v=32';
+import { cagir } from './ag.js?v=33';
+import * as ses from './ses.js?v=33';
+import { $, $$, ekran, kacis, kayit, sakla, mesgul, bildir, pencere, sayi, kanca, sakin, titre } from './ortak.js?v=33';
+import { P, cagirP, menu, menuBagla, tepe, tepeBagla, yuz, yuzleriDoldur, gorCoz, TABAK, ICECEK } from './kisi.js?v=33';
+import { ESYA, resim, atDene } from './at.js?v=33';
 
 // sepet: denenen ama daha alınmamış bardak parçaları (t tabak, i içecek, b boy), üst üste biner. atilan: denenen fırlatmalık.
 // yerel: sunucuya yazılması beklenen görünüm
