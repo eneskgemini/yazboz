@@ -1,11 +1,11 @@
 // Günün 5 sorusu: duvar takvimi, sonuç ve arkadaşların tablosu
-import { cagir, simdi } from './ag.js?v=24';
-import * as ses from './ses.js?v=24';
-import { ciz } from './kalem.js?v=24';
-import { $, $$, ekran, kacis, kayit, sakla, mesgul, bildir, kanca, sakin, titre, sayi } from './ortak.js?v=24';
-import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, yenile, yuz, yuzleriDoldur } from './kisi.js?v=24';
-import { gonderResim, gunResmi, resimHazirla } from './paylasim.js?v=24';
-import { itmeHal, itmeAc } from './itme.js?v=24';
+import { cagir, simdi } from './ag.js?v=25';
+import * as ses from './ses.js?v=25';
+import { ciz } from './kalem.js?v=25';
+import { $, $$, ekran, kacis, kayit, sakla, mesgul, bildir, kanca, sakin, titre, sayi } from './ortak.js?v=25';
+import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, yenile, yuz, yuzleriDoldur } from './kisi.js?v=25';
+import { gonderResim, gunResmi, resimHazirla } from './paylasim.js?v=25';
+import { itmeHal, itmeAc } from './itme.js?v=25';
 
 export const BUGUN = 'Europe/Istanbul';
 export function gunParca(t = simdi()) {
@@ -39,7 +39,7 @@ export async function gunTaze(ilk) {
   const y = $('.takvim'); if (!y) return;
   if (t.gun !== tarih) { if (!ilk) gunEkran(); return; }
   const once = T; T = t; if (P.gunluk) Object.assign(P.gunluk, { bitti: t.bitti, dogru: t.dogru, seri: t.seri });
-  if (t.bitti && !$('.tkutu .cizgi')) sonucYaz(yeniBitti); yeniBitti = false;
+  if (t.bitti) { if (!$('.tkutu.dolu')) sonucYaz(yeniBitti); yeniBitti = false; }
   if (ilk || JSON.stringify(once) !== JSON.stringify(t)) { alt(t.bitti); liste(); }
 }
 function sonucYaz(canli) {

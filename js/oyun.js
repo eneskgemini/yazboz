@@ -1,18 +1,18 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=24';
-import * as ses from './ses.js?v=24';
-import { ciz } from './kalem.js?v=24';
-import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=24';
-import { LAFLAR, lafSec } from './laf.js?v=24';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=24';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=24';
-import { anaEkran, davet, dostIste } from './acilis.js?v=24';
-import { rozetGoster, konuIz } from './rozet.js?v=24';
-import { editorEkran, editorLink } from './editor.js?v=24';
-import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=24';
-import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=24';
-import { itmeTazele } from './itme.js?v=24';
-import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=24';
-import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=24';
+import { cagir, dinle, birak, simdi } from './ag.js?v=25';
+import * as ses from './ses.js?v=25';
+import { ciz } from './kalem.js?v=25';
+import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=25';
+import { LAFLAR, lafSec } from './laf.js?v=25';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=25';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=25';
+import { anaEkran, davet, dostIste } from './acilis.js?v=25';
+import { rozetGoster, konuIz } from './rozet.js?v=25';
+import { editorEkran, editorLink } from './editor.js?v=25';
+import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=25';
+import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=25';
+import { itmeTazele } from './itme.js?v=25';
+import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=25';
+import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=25';
 
 const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 

@@ -1,11 +1,11 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=24';
-import { GOOGLE } from './ayar.js?v=24';
-import * as ses from './ses.js?v=24';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=24';
-import { ROZET, kapak } from './rozet.js?v=24';
-import { sesSimge } from './resim.js?v=24';
-import { itmeAc } from './itme.js?v=24';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=25';
+import { GOOGLE } from './ayar.js?v=25';
+import * as ses from './ses.js?v=25';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=25';
+import { ROZET, kapak } from './rozet.js?v=25';
+import { sesSimge } from './resim.js?v=25';
+import { itmeAc } from './itme.js?v=25';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
