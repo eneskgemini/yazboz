@@ -1,7 +1,7 @@
 // Fırlatma: elindeki eşyayı seç, birinin bardağına (yazbozda sütununa) dokun, uçup çarpsın
-import { cagir, simdi } from './ag.js?v=26';
-import * as ses from './ses.js?v=26';
-import { ekran, $, kacis, kayit, sakla, bildir, kanca, sakin, titre } from './ortak.js?v=26';
+import { cagir, simdi } from './ag.js?v=27';
+import * as ses from './ses.js?v=27';
+import { ekran, $, kacis, kayit, sakla, bildir, kanca, sakin, titre } from './ortak.js?v=27';
 
 const ESYA = [null, ['domates', 'Domates'], ['yumurta', 'Yumurta'], ['terlik', 'Terlik'], ['kasik', 'Kaşık'], ['gul', 'Gül']];
 const resim = a => `gorsel/at-${a}.webp`;
@@ -65,7 +65,7 @@ export function botAt() {
   const v = ilk?.oyuncu === d.ben ? z < .35 && { kime: d.ben, ne: 5 } : !bildi(d.ben) && ilk ? z < .5 && { kime: d.ben, ne: 1 + Math.floor(Math.random() * 4) } : null;
   if (v) setTimeout(() => { if (O() && acik() && yerNo() === y) ucur({ kim: b.id, ...v }); }, 1500 + Math.random() * 900);
 }
-export function atisSil() { document.querySelectorAll('.ucan, .ucangolge, .camda').forEach(x => x.remove()); }
+export function atisSil() { document.querySelectorAll('.atilan, .ucangolge, .camda').forEach(x => x.remove()); }
 
 /* ---------- uçuş ---------- */
 const kutu = id => $(`.sirada li[data-id="${id}"]`) || $(`.sut[data-id="${id}"]`);
@@ -81,7 +81,7 @@ function ucur({ kim, kime, ne }) {
   if (sakin()) return carp(ne, kim, kime, bana);
   const [ax, ay] = k ? orta(k) : [innerWidth / 2, innerHeight], a = ekran.getBoundingClientRect(), s = bana ? [a.left + a.width / 2 + (Math.random() - .5) * a.width * .22, innerHeight * (.36 + Math.random() * .12)] : orta(h);
   const uz = Math.hypot(s[0] - ax, s[1] - ay), sure = Math.min(820, 460 + uz * .5), tepe = Math.max(90, Math.min(230, 110 + uz * .28)), son = bana ? 2.7 : .72, yon = s[0] < ax ? -1 : 1, N = 18;
-  const e = document.createElement('img'), g = document.createElement('i'); e.className = 'ucan'; e.src = resim(ad); e.alt = ''; g.className = 'ucangolge'; document.body.append(g, e); ses.vin();
+  const e = document.createElement('img'), g = document.createElement('i'); e.className = 'atilan'; e.src = resim(ad); e.alt = ''; g.className = 'ucangolge'; document.body.append(g, e); ses.vin();
   const nokta = i => { const t = i / N; return [ax + (s[0] - ax) * t, ay + (s[1] - ay) * t, 4 * tepe * t * (1 - t) * (bana ? .55 : 1), t]; };
   g.animate(Array.from({ length: N + 1 }, (_, i) => { const [x, y, z, t] = nokta(i); return { transform: `translate(${x + z * .12}px, ${y + 14 + z * .1}px) scale(${1 - z / tepe * .4})`, opacity: bana ? .5 * (1 - t) : .55 - z / tepe * .3 }; }), { duration: sure, fill: 'both' });
   e.animate(Array.from({ length: N + 1 }, (_, i) => {
@@ -119,7 +119,7 @@ function izBirak(k, ne) {
 function yapraklar([x, y], n, b = 1) {
   if (sakin()) return;
   for (let j = 0; j < n; j++) {
-    const p = document.createElement('img'), dx = rast(-46, 46) * b, dy = rast(50, 120) * b, a = rast(-160, 160); p.className = 'ucan yaprak1'; p.src = resim('yaprak'); p.alt = ''; document.body.append(p);
+    const p = document.createElement('img'), dx = rast(-46, 46) * b, dy = rast(50, 120) * b, a = rast(-160, 160); p.className = 'atilan yaprak1'; p.src = resim('yaprak'); p.alt = ''; document.body.append(p);
     p.animate([{ transform: `translate(${x}px, ${y}px) rotate(${a}deg) scale(${.5 * b})`, opacity: 1 }, { offset: .35, transform: `translate(${x + dx}px, ${y - 30 * b}px) rotate(${a + 120}deg) scale(${.9 * b})`, opacity: 1 }, { offset: .7, transform: `translate(${x + dx * .6}px, ${y + dy * .5}px) rotate(${a + 60}deg) scale(${.85 * b})`, opacity: 1 }, { transform: `translate(${x + dx * 1.3}px, ${y + dy}px) rotate(${a + 200}deg) scale(${.7 * b})`, opacity: 0 }], { duration: rast(900, 1500), delay: j * 45, fill: 'both' }).finished.then(() => p.remove()).catch(() => {});
   }
 }
