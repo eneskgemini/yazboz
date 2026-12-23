@@ -1,22 +1,22 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=38';
-import * as ses from './ses.js?v=38';
-import { ciz } from './kalem.js?v=38';
-import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=38';
-import { LAFLAR, lafSec } from './laf.js?v=38';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=38';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=38';
-import { anaEkran, davet, dostIste } from './acilis.js?v=38';
-import { rozetGoster, konuIz } from './rozet.js?v=38';
-import { editorEkran, editorLink } from './editor.js?v=38';
-import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=38';
-import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=38';
-import { ocakEkran, ocakTaze, dukkanYukle } from './ocak.js?v=38';
-import { itmeTazele } from './itme.js?v=38';
-import { ozel, ozelAlan, ozelBagla, ozelTaze, soruIz } from './ozel.js?v=38';
-import { silinen, yeniSilinen, seritler, ikiKat, bozTus, bozBagla, bozTaze, karalaYeni } from './boz.js?v=38';
-import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=38';
-import { sabitEkran, sabitTaze, sabitAc, sabitDavet, sabitKatil, haftaPen, haftaYazi } from './sabit.js?v=38';
-import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=38';
+import { cagir, dinle, birak, simdi } from './ag.js?v=39';
+import * as ses from './ses.js?v=39';
+import { ciz } from './kalem.js?v=39';
+import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=39';
+import { LAFLAR, lafSec } from './laf.js?v=39';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=39';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=39';
+import { anaEkran, davet, dostIste } from './acilis.js?v=39';
+import { rozetGoster, konuIz } from './rozet.js?v=39';
+import { editorEkran, editorLink } from './editor.js?v=39';
+import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=39';
+import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=39';
+import { ocakEkran, ocakTaze, dukkanYukle } from './ocak.js?v=39';
+import { itmeTazele } from './itme.js?v=39';
+import { ozel, ozelAlan, ozelBagla, ozelTaze, soruIz } from './ozel.js?v=39';
+import { silinen, yeniSilinen, seritler, ikiKat, bozTus, bozBagla, bozTaze, karalaYeni } from './boz.js?v=39';
+import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=39';
+import { sabitEkran, sabitTaze, sabitAc, sabitDavet, sabitKatil, haftaPen, haftaYazi } from './sabit.js?v=39';
+import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=39';
 
 const BASLIK = 3400, defterSure = () => (D.bozulan ? (yeniSilinen().length ? 6700 : 5100) : 4300);   // yazbozun ekranda kalması; BASLIK: sunucunun soru öncesi beklemesi (ms)
 
@@ -143,7 +143,7 @@ function konuTaze() {
   f.disabled = !sahipMi(); $('.konunot', f).textContent = sahipMi() ? 'Dokunduğun taş döner, o konu kapanır.' : `Konuları ${kisi(D.sahibi)?.ad ?? 'oda sahibi'} seçiyor.`;
   $$('input', f).forEach(g => { g.checked = D.konular.includes(g.value); });
 }
-const puanCizelge = () => `<ul class="puanlar" aria-label="Kim kaç puan yazar">${[10, 7, 5, 3, 2, 1].map((p, i) => `<li>${i < 5 ? `${i + 1}. bilen` : 'sonrası'}<b class="el">${p}</b></li>`).join('')}</ul>`;
+const puanCizelge = () => `<ul class="puanlar" aria-label="Kim kaç puan yazar">${[10, 7, 5].map((p, i) => `<li>${i < 2 ? `${i + 1}. bilen` : 'Sonrakiler'}<b class="el">${p}</b></li>`).join('')}</ul>`;
 const link = () => `${location.origin}${location.pathname}?masa=${D.kod}`;
 const cagirArkadas = () => paylas(`Yazboz'da oda açtım, gel. Kod: ${D.kod}`, link());
 function lobi() {

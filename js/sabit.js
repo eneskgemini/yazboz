@@ -1,10 +1,10 @@
 // Sabit masa: arkadaş grubunun haftalık yazbozu, adı pirinç levhada yazar
-import { cagir, simdi } from './ag.js?v=38';
-import * as ses from './ses.js?v=38';
-import { ciz } from './kalem.js?v=38';
-import { ekran, $, $$, kacis, kayit, bildir, mesgul, pencere, kanca, sakin, titre } from './ortak.js?v=38';
-import { P, cagirP, yuz, yuzleriDoldur, menu, menuBagla, menuTaze, tepe, tepeBagla, hesapSor, paylas } from './kisi.js?v=38';
-import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=38';
+import { cagir, simdi } from './ag.js?v=39';
+import * as ses from './ses.js?v=39';
+import { ciz } from './kalem.js?v=39';
+import { ekran, $, $$, kacis, kayit, bildir, mesgul, pencere, kanca, sakin, titre } from './ortak.js?v=39';
+import { P, cagirP, yuz, yuzleriDoldur, menu, menuBagla, menuTaze, tepe, tepeBagla, hesapSor, paylas } from './kisi.js?v=39';
+import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=39';
 
 const GUN = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'], AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 let secili = null, gecende = false, kuruyor = false, davetli = null, imzam = '';   // gecende: geçen haftanın kâğıdı açık. davetli: linkle gelinen masa

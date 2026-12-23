@@ -1,12 +1,12 @@
 // Açılış: kalem YAZBOZ'u çizer, BOZ'un üstünü karalar, ıstakaya O-Y-N-A taşları dizilir
-import { cagir } from './ag.js?v=38';
-import * as ses from './ses.js?v=38';
-import { $, $$, ekran, kayit, mesgul, hata, bildir, pencere, kanca, sakin, titre } from './ortak.js?v=38';
-import { bonusSor } from './bonus.js?v=38';
-import { P, cagirP, gunDugme, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=38';
-import { sabitDugme } from './sabit.js?v=38';
-import { BASLIK } from './baslik.js?v=38';
-import { hane, kodIstaka } from './resim.js?v=38';
+import { cagir } from './ag.js?v=39';
+import * as ses from './ses.js?v=39';
+import { $, $$, ekran, kayit, mesgul, hata, bildir, pencere, kanca, sakin, titre } from './ortak.js?v=39';
+import { bonusSor } from './bonus.js?v=39';
+import { P, cagirP, gunDugme, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=39';
+import { sabitDugme } from './sabit.js?v=39';
+import { BASLIK } from './baslik.js?v=39';
+import { hane, kodIstaka } from './resim.js?v=39';
 
 const sor = new URLSearchParams(location.search);
 export const davet = { oda: (sor.get('masa') || '').replace(/[^1-9]/g, '').slice(0, 4), dost: (sor.get('dost') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 6), editor: (sor.get('editor') || '').slice(0, 60), sabit: (sor.get('sabit') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 6), ac: sor.get('ac') || '' };
