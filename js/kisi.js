@@ -1,11 +1,11 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=29';
-import { GOOGLE } from './ayar.js?v=29';
-import * as ses from './ses.js?v=29';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=29';
-import { ROZET, kapak } from './rozet.js?v=29';
-import { sesSimge } from './resim.js?v=29';
-import { itmeAc } from './itme.js?v=29';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=30';
+import { GOOGLE } from './ayar.js?v=30';
+import * as ses from './ses.js?v=30';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=30';
+import { ROZET, kapak } from './rozet.js?v=30';
+import { sesSimge } from './resim.js?v=30';
+import { itmeAc } from './itme.js?v=30';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
@@ -41,9 +41,14 @@ export const okunmamis = () => P ? P.davetler.length + P.istekler.filter(i => !i
 
 /* ---------- yüzler: çay tabağının içinde fotoğraf ---------- */
 const yuzler = new Map();       // id -> { s, veri }
-export function yuz({ id, foto, bot, aci = 0 }) {
-  if (foto) return `<span class="yuz" data-yuz="${id}" data-s="${foto}"><img src="gorsel/tabak.webp" alt="" draggable="false"><i></i></span>`;
-  return `<span class="yuz cayli${bot ? ' bot' : ''}"><img src="gorsel/cay-ust.webp" alt="" style="rotate:${aci}deg" draggable="false"></span>`;
+// gor: tabak.içecek.boy.görünen (f: fotoğraf varsa fotoğraf, b: hep bardak). Bilgisayarlar içeceğini kendi seçer
+export const TABAK = { klasik: 'Klasik', kareli: 'Kareli', cini: 'Çini', sarilaci: 'Sarı lacivert', sarikirmizi: 'Sarı kırmızı', siyahbeyaz: 'Siyah beyaz', bordomavi: 'Bordo mavi', yaldiz: 'Yaldızlı', kahve: 'Kahvehane' };
+export const ICECEK = { cay: 'Çay', oralet: 'Oralet', kivi: 'Kivi oralet', ihlamur: 'Ihlamur', kusburnu: 'Kuşburnu', salep: 'Salep' };
+export const gorCoz = (gor, bot, aci = 0) => { const [t, i, b, m] = (gor || (bot ? `klasik.${['cay', 'oralet', 'cay', 'ihlamur', 'cay', 'kusburnu', 'kivi'][Math.floor(aci / 7) % 7]}.k.b` : 'klasik.cay.k.f')).split('.'); return { t: t in TABAK ? t : 'klasik', i: i in ICECEK ? i : 'cay', b: b === 'b' ? 'b' : 'k', m: m === 'b' ? 'b' : 'f' }; };
+export function yuz({ id, foto, bot, gor, aci = 0 }) {
+  const g = gorCoz(gor, bot, aci), f = foto && g.m === 'f', tabak = `<img class="tb" src="gorsel/t-${g.t}.webp" alt="" draggable="false">`;
+  if (f) return `<span class="yuz" data-yuz="${id}" data-s="${foto}">${tabak}<i></i></span>`;
+  return `<span class="yuz cayli${bot ? ' bot' : ''}${g.b === 'b' ? ' buyuk' : ''}">${tabak}<img class="br" src="gorsel/b-${g.i}-${g.b}.webp" alt="" style="rotate:${aci}deg" draggable="false"></span>`;
 }
 export async function yuzleriDoldur(kok = document) {
   const bos = [...kok.querySelectorAll('.yuz[data-yuz]:not(.dolu)')], iste = new Set();
@@ -154,7 +159,7 @@ export const menuBagla = () => { const m = $('.menu'); if (m) m.dataset.y = menu
 // Sayılar değişmediyse menüye dokunma, yoksa süren animasyon yarıda kalır
 export function menuTaze(aktif) { const m = $('.menu'), y = menu(aktif); if (!m || m.dataset.y === y) return; const gizli = m.classList.contains('gizli'); m.outerHTML = y; menuBagla(); $('.menu').classList.toggle('gizli', gizli); }
 // Çayın yanında marka bakiyesi (sunucudaki adı coin). Bakiye artmışsa eski sayıdan yenisine doğru sayar
-const markaSayi = n => (n < 1e6 ? sayi(n) : `${(Math.floor(n / 1e5) / 10).toLocaleString('tr-TR')} Mn`);
+export const markaSayi = n => (n < 1e6 ? sayi(n) : `${(Math.floor(n / 1e5) / 10).toLocaleString('tr-TR')} Mn`);
 const markaDugme = () => `<button class="marka" aria-label="${sayi(P.ben.coin)} marka"><img src="gorsel/marka.webp" alt="" draggable="false"><b>${markaSayi(P.ben.coin)}</b></button>`;
 function markaTaze() {
   const k = $('.tepe .marka'); if (!P || !k) return; const b = $('b', k), son = P.ben.coin, bas = kayit.coin?.id === P.ben.id ? kayit.coin.n : son;
@@ -173,7 +178,7 @@ export const tepe = () => `<header class="tepe">${enerjiDugme()}${P ? markaDugme
 export const gunDugme = () => { const g = P?.gunluk, n = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric' }).format(new Date(simdi())); return `<button class="gundugme${g?.bitti ? '' : ' bekler'}" aria-label="Günün 5 sorusu${g?.bitti ? `, ${g.dogru} doğru` : ''}"><i>${n}</i><span>${g?.bitti ? `Bugün<b>${g.dogru}/5</b>` : 'Günün<b>5 sorusu</b>'}</span></button>`; };
 export function tepeBagla() {
   dolumYaz();
-  markaTaze(); const e = $('.enerji'), g = $('.gundugme'); const mk = $('.tepe .marka'); if (e) e.onclick = () => enerjiAc(); if (mk) mk.onclick = () => { ses.uyan(); ses.tas(.7); setTimeout(() => ses.tas(.5), 90); mk.classList.remove('hop'); void mk.offsetWidth; mk.classList.add('hop'); }; if (g) g.onclick = () => { ses.uyan(); ses.dokun(true); kanca.sekme('gun'); };
+  markaTaze(); const e = $('.enerji'), g = $('.gundugme'); const mk = $('.tepe .marka'); if (e) e.onclick = () => enerjiAc(); if (mk) mk.onclick = () => { ses.uyan(); ses.tas(.7); setTimeout(() => ses.tas(.5), 90); kanca.ocak(); }; if (g) g.onclick = () => { ses.uyan(); ses.dokun(true); kanca.sekme('gun'); };
   const s = $('#ses'); s.onclick = () => { ses.sesDegistir(); s.innerHTML = sesSimge(ses.sesAcik()); s.setAttribute('aria-pressed', ses.sesAcik()); };
 }
 // Sayfa: yazboz kâğıdı üstünde başlık + içerik. Girilmemişse önce hesap sorar.
@@ -253,8 +258,9 @@ let profilTur = 'rozet';
 export function profilEkran() {
   sayfa('profil', 'Profil', () => {
     const b = P.ben, sayRozet = Object.keys(P.rozetler).length;
-    return `<div class="kimlik"><button class="fotodugme" id="foto" aria-label="Fotoğrafını değiştir">${b.foto ? yuz({ id: b.id, foto: b.foto }) : '<span class="yuz"><img src="gorsel/tabak.webp" alt="" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8.500 4H15.500L17.200 6.500H20A2 2 0 0 1 22 8.500V18A2 2 0 0 1 20 20H4A2 2 0 0 1 2 18V8.500A2 2 0 0 1 4 6.500H6.800ZM12 8.500A4.500 4.500 0 1 0 12 17.500A4.500 4.500 0 0 0 12 8.500ZM12 10.500A2.500 2.500 0 1 1 12 15.500A2.500 2.500 0 0 1 12 10.500Z"/></svg></span>'}<span>${b.foto ? 'Değiştir' : 'Fotoğraf ekle'}</span></button><input type="file" id="dosya" accept="image/*" hidden>
+    return `<div class="kimlik"><button class="fotodugme" id="foto" aria-label="Fotoğrafını değiştir">${b.foto ? yuz({ id: b.id, foto: b.foto, gor: `${gorCoz(b.gor).t}.cay.k.f` }) : `<span class="yuz"><img class="tb" src="gorsel/t-${gorCoz(b.gor).t}.webp" alt="" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8.500 4H15.500L17.200 6.500H20A2 2 0 0 1 22 8.500V18A2 2 0 0 1 20 20H4A2 2 0 0 1 2 18V8.500A2 2 0 0 1 4 6.500H6.800ZM12 8.500A4.500 4.500 0 1 0 12 17.500A4.500 4.500 0 0 0 12 8.500ZM12 10.500A2.500 2.500 0 1 1 12 15.500A2.500 2.500 0 0 1 12 10.500Z"/></svg></span>`}<span>${b.foto ? 'Değiştir' : 'Fotoğraf ekle'}</span></button><input type="file" id="dosya" accept="image/*" hidden>
       <div><button class="adim" id="addegis"><span class="el">${kacis(b.ad)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V16L15.500 4.500L19.500 8.500L8 20ZM16.900 3.100L18.300 1.700A1.500 1.500 0 0 1 20.400 1.700L22.300 3.600A1.500 1.500 0 0 1 22.300 5.700L20.900 7.100Z"/></svg></button><p>${b.bagli ? 'Google hesabına bağlı' : 'Misafir hesap'}</p></div></div>
+    <button class="bardakac" id="bardakac">${yuz({ id: b.id, foto: b.foto, gor: b.gor })}<span><b>Bardağını değiştir</b><small>${b.foto && gorCoz(b.gor).m === 'f' ? 'Fotoğrafın' : ICECEK[gorCoz(b.gor).i]}, ${gorCoz(b.gor).t === 'kahve' ? 'kahvehane tabağı' : `${TABAK[gorCoz(b.gor).t].toLocaleLowerCase('tr')} tabak`}</small></span></button>
     ${!b.bagli && GOOGLE ? '<div class="bagla"><p>Puanın ve arkadaşların kaybolmasın, hesabını bağla.</p><div id="gdugme"></div></div>' : ''}
     <dl class="dort"><div><dt>Puan</dt><dd class="el">${sayi(b.puan)}</dd></div><div><dt>Sıra</dt><dd class="el">${b.sira ? sayi(b.sira) : '–'}</dd></div><div><dt>Oyun</dt><dd class="el">${sayi(b.oyun)}</dd></div><div><dt>Galibiyet</dt><dd class="el">${sayi(b.galibiyet)}</dd></div></dl>
     ${b.yonetici ? '<button class="ikinci editore" id="editor">Soru editörü</button>' : ''}
@@ -267,7 +273,7 @@ export function profilEkran() {
   $$('.sekmeler button').forEach(x => x.onclick = () => { profilTur = x.dataset.t; const y = $('.ic').scrollTop; profilEkran(); $('.ic').scrollTop = y; });
   const g = $('#gdugme'); if (g) googleDugme(g, () => { bildir('Hesabın bağlandı.'); profilEkran(); });
   $('#foto').onclick = () => $('#dosya').click(); $('#dosya').onchange = e => fotoSec(e.target.files[0]);
-  $('#addegis').onclick = adDegis; $('#hesap').onclick = hesapAyar; const ed = $('#editor'); if (ed) ed.onclick = () => kanca.sekme('editor');
+  $('#addegis').onclick = adDegis; $('#bardakac').onclick = () => { ses.dokun(true); kanca.ocak('bardak'); }; $('#hesap').onclick = hesapAyar; const ed = $('#editor'); if (ed) ed.onclick = () => kanca.sekme('editor');
   bas('[data-ekle]', async v => { await cagirP('arkadas_ekle', { p_kim: v.ekle }); bildir('İstek gönderildi.'); profilEkran(); });
   $$('[data-rozet]').forEach(b => b.onclick = () => rozetAc(b.dataset.rozet));
 }
@@ -303,7 +309,7 @@ export function arkadasCagir(kod) {
 }
 export function oyuncuEkle(oyuncular) {
   const l = oyuncular.filter(o => o.profil && o.profil !== P?.ben.id);
-  const d = pencere(`<h2>Bu oyundakiler</h2><ul class="liste">${l.map(k => { const a = P.arkadaslar.some(x => x.id === k.profil), i = P.istekler.some(x => x.id === k.profil); return `<li>${yuz({ id: k.profil, foto: k.foto })}<span class="isim">${kacis(k.ad)}</span>${a ? '<small class="tamam">Arkadaşın</small>' : i ? '<small class="tamam">İstek var</small>' : `<button class="minik dolu" data-e="${k.profil}">Arkadaş ekle</button>`}</li>`; }).join('')}</ul>`);
+  const d = pencere(`<h2>Bu oyundakiler</h2><ul class="liste">${l.map(k => { const a = P.arkadaslar.some(x => x.id === k.profil), i = P.istekler.some(x => x.id === k.profil); return `<li>${yuz({ id: k.profil, foto: k.foto, gor: k.gor })}<span class="isim">${kacis(k.ad)}</span>${a ? '<small class="tamam">Arkadaşın</small>' : i ? '<small class="tamam">İstek var</small>' : `<button class="minik dolu" data-e="${k.profil}">Arkadaş ekle</button>`}</li>`; }).join('')}</ul>`);
   yuzleriDoldur(d);
   d.querySelectorAll('[data-e]').forEach(b => b.onclick = async () => { b.disabled = true; try { await cagirP('arkadas_ekle', { p_kim: b.dataset.e }); b.textContent = 'İstek gitti'; } catch (h) { b.disabled = false; bildir(h.message); } });
 }

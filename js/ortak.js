@@ -42,6 +42,8 @@ const METIN = {
   ITME_OLMADI: 'Bildirimler açılamadı. Birazdan tekrar dene.',
   AD_DOLU: 'Bu ad alınmış, başka bir ad yaz.',
   RESIM_YOK: 'Resim hazırlanamadı. Bir kez daha dene.',
+  MARKA_YETMEZ: 'Markan yetmiyor.',
+  ESYA_YOK: 'Bu artık satılmıyor.',
   VIDEO_EKSIK: 'Video sonuna kadar izlenmeden enerji gelmiyor.',
 };
 let uyariZ;

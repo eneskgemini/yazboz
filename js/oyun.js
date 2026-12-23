@@ -1,18 +1,19 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=29';
-import * as ses from './ses.js?v=29';
-import { ciz } from './kalem.js?v=29';
-import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=29';
-import { LAFLAR, lafSec } from './laf.js?v=29';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=29';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=29';
-import { anaEkran, davet, dostIste } from './acilis.js?v=29';
-import { rozetGoster, konuIz } from './rozet.js?v=29';
-import { editorEkran, editorLink } from './editor.js?v=29';
-import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=29';
-import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=29';
-import { itmeTazele } from './itme.js?v=29';
-import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=29';
-import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=29';
+import { cagir, dinle, birak, simdi } from './ag.js?v=30';
+import * as ses from './ses.js?v=30';
+import { ciz } from './kalem.js?v=30';
+import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=30';
+import { LAFLAR, lafSec } from './laf.js?v=30';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=30';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=30';
+import { anaEkran, davet, dostIste } from './acilis.js?v=30';
+import { rozetGoster, konuIz } from './rozet.js?v=30';
+import { editorEkran, editorLink } from './editor.js?v=30';
+import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=30';
+import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=30';
+import { ocakEkran, ocakTaze, dukkanYukle } from './ocak.js?v=30';
+import { itmeTazele } from './itme.js?v=30';
+import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=30';
+import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=30';
 
 const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 
@@ -68,7 +69,7 @@ async function gir(sonuc) {
   kayit.masa = { kod: sonuc.kod, anahtar: sonuc.anahtar }; sakla();
   history.replaceState(null, '', location.pathname); davet.oda = '';
   dinle(sonuc.kod, s => { if (!D || s > D.surum) sor(); }, lafGeldi, atGeldi);
-  ses.lafHazirla(LAFLAR.length); atYukle(); ['cay-yan2', 'kalem', 'tabak', 'tas2-soru', 'raf-ust', 'raf-alt', 'dudak-ust', 'dudak-alt', 'tas2-fildisi', 'tas2-yesil', 'tas2-kirmizi'].forEach(a => { new Image().src = `gorsel/${a}.webp`; });
+  ses.lafHazirla(LAFLAR.length); atYukle(); dukkanYukle().catch(() => {}); ['cay-yan2', 'kalem', 'tabak', 'tas2-soru', 'raf-ust', 'raf-alt', 'dudak-ust', 'dudak-alt', 'tas2-fildisi', 'tas2-yesil', 'tas2-kirmizi'].forEach(a => { new Image().src = `gorsel/${a}.webp`; });
   al(sonuc.durum); uyanikKal();
 }
 function cik() {
@@ -95,7 +96,7 @@ kanca.odada = () => D; kanca.gir = gir; kanca.sor = () => D && sor();
 kanca.sekme = s => { sekme = s; evre = ''; goster(); yenile(); };
 // Profil tazelenince açık sekmeyi güncelle (yazı yazılıyorsa ya da pencere açıksa dokunma)
 kanca.taze = () => {
-  if (D || kanca.beklet) return; if (sekme === 'ana') return anaEkran(true); if (sekme === 'gun') { menuTaze('ana'); return gunTaze(); }
+  if (D || kanca.beklet) return; if (sekme === 'ana') return anaEkran(true); if (sekme === 'gun') { menuTaze('ana'); return gunTaze(); } if (sekme === 'ocak') { menuTaze('profil'); return ocakTaze(); }
   if (document.querySelector('dialog[open]') || document.activeElement?.matches('input') || $('#gdugme') || sekme === 'sira' || sekme === 'editor') return menuTaze({ editor: 'profil', veresiye: 'dost' }[sekme] ?? sekme);
   const y = $('.ic')?.scrollTop ?? 0; ({ dost: dostEkran, haber: haberEkran, profil: profilEkran, veresiye: veresiyeEkran })[sekme]?.(); const i = $('.ic'); if (i) i.scrollTop = y;
 };
@@ -103,7 +104,7 @@ function goster() {
   const e = hangiEvre(), ad = e.split('-')[0];
   if (e !== evre) {
     evre = e; ekran.className = ad; window.scrollTo(0, 0);
-    ({ s_ana: anaEkran, s_sira: siraEkran, s_dost: dostEkran, s_haber: haberEkran, s_profil: profilEkran, s_editor: editorEkran, s_veresiye: veresiyeEkran, s_gun: gunEkran, lobi, hazir, soru, defter, bitti })[ad]();
+    ({ s_ana: anaEkran, s_sira: siraEkran, s_dost: dostEkran, s_haber: haberEkran, s_profil: profilEkran, s_editor: editorEkran, s_veresiye: veresiyeEkran, s_gun: gunEkran, s_ocak: ocakEkran, lobi, hazir, soru, defter, bitti })[ad]();
     const p = $('.cikispen', document); if (p && (!D || ad === 'bitti' || p.dataset.oda !== String(ad === 'lobi'))) p.close();   // oyun başladı ya da bitti, soru boşa düştü
     if (ad === 'soru') balonYer(); else balonSil();   // laf atıldığı ekranda kalır, yazboza taşınmaz
     if (ad !== 'soru' && ad !== 'defter' && ad !== 'bitti') atisSil();
@@ -169,9 +170,9 @@ function lobiTaze() {
   const u = $('.tabaklar'), var_ = new Map($$('li[data-id]', u).map(l => [l.dataset.id, l]));
   const kisiler = D.oyuncular;
   kisiler.forEach((o, i) => {
-    let l = var_.get(o.id); const im = `${o.foto}`;
+    let l = var_.get(o.id); const im = `${o.foto}${o.gor}`;
     if (!l) { l = document.createElement('li'); l.dataset.id = o.id; l.className = 'yeni'; }
-    if (l.dataset.f !== im) { l.dataset.f = im; l.innerHTML = `${yuz({ id: o.profil, foto: o.foto, bot: o.bot, aci: (o.sira * 67) % 360 })}<span></span>`; }
+    if (l.dataset.f !== im) { l.dataset.f = im; l.innerHTML = `${yuz({ id: o.profil, foto: o.foto, bot: o.bot, gor: o.gor, aci: (o.sira * 67) % 360 })}<span></span>`; }
     var_.delete(o.id);
     l.classList.toggle('uzakta', !o.burada); $(':scope > span:last-child', l).textContent = o.ad; l.classList.toggle('uzunad', o.ad.length > 7);
     const sil = $('.botsil', l), silinir = o.bot && D.tur === 'oda' && sahipMi();   // eklenen bilgisayar köşesindeki çarpıyla çıkar
@@ -251,10 +252,10 @@ function altBagla() {
 function siraTaze() {
   if (gunluk()) return besTaze();
   const u = $('.sirada'); if (!u) return;
-  const kim = D.oyuncular.map(o => o.id + o.ad).join();
+  const kim = D.oyuncular.map(o => o.id + o.ad + o.gor).join();
   if (u.dataset.kim !== kim) {
     u.dataset.kim = kim; u.style.setProperty('--n', D.oyuncular.length); u.classList.toggle('kalabalik', D.oyuncular.length > 5);
-    u.innerHTML = D.oyuncular.map(o => `<li data-id="${o.id}">${yuz({ id: o.profil, foto: o.foto, bot: o.bot, aci: (o.sira * 67) % 360 })}<span class="isim">${kacis(o.ad)}</span><em></em></li>`).join(''); yuzleriDoldur(u);
+    u.innerHTML = D.oyuncular.map(o => `<li data-id="${o.id}">${yuz({ id: o.profil, foto: o.foto, bot: o.bot, gor: o.gor, aci: (o.sira * 67) % 360 })}<span class="isim">${kacis(o.ad)}</span><em></em></li>`).join(''); yuzleriDoldur(u);
     $$('.isim', u).forEach(x => sigdir(x, D.oyuncular.length > 5 ? 15 : 17, () => x.scrollWidth > x.parentNode.clientWidth - 6));
   }
   const acik = D.durum === 'cevap' && evre.startsWith('soru');

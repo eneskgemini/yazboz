@@ -85,6 +85,11 @@ export const carp = cal((t, ne) => {
     const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(210, b); o.frequency.exponentialRampToValueAtTime(62, b + .16); g.gain.setValueAtTime(.5, b); g.gain.exponentialRampToValueAtTime(.0001, b + .22); o.connect(g).connect(ana); o.start(b); o.stop(b + .24);
   } else if (ne === 3) { hisirti(t, .035, 1300, 1.5); hisirti(t + .012, .07, 700, .9); ton(150, t, .12, .45, 'triangle'); }   // şak
   else if (ne === 4) { [[2350, .5, .13], [3720, .34, .08], [5480, .2, .05]].forEach(([f, s, g]) => ton(f * (.97 + Math.random() * .06), t, s, g)); hisirti(t, .012, 4200, .5); }
+  else if (ne === 6) { hisirti(t, .03, 1500, 1.3); ton(540, t, .06, .26, 'triangle'); ton(1240, t, .03, .12, 'triangle'); }   // okey taşı tıkı
+  else if (ne === 7) { hisirti(t, .045, 1900, 1.5); hisirti(t + .02, .08, 620, 1.2); hisirti(t + .13, .04, 2300, .55); ton(120, t, .1, .35, 'triangle'); }   // hamsi şaplağı
+  else if (ne === 8) { hisirti(t, .02, 2600, 2); ton(260, t, .05, .4, 'triangle'); for (let i = 0; i < 9; i++) hisirti(t + .03 + i * .035, .09, 2100 - i * 170 + Math.random() * 300, .75 - i * .06); }   // balon patlar, su saçılır
+  else if (ne === 9) { [[392, 1.1, .34], [523, .9, .2], [1046, .7, .16], [1712, .45, .1], [2630, .25, .07]].forEach(([f, s, g]) => ton(f, t, s, g)); hisirti(t, .02, 1700, 1.1); }   // tava
+  else if (ne === 10) { hisirti(t, .11, 480, 1.5); hisirti(t + .06, .22, 300, 1.1); hisirti(t + .16, .2, 760, .35); ton(95, t, .16, .5, 'sine'); }   // krema
   else [784, 988, 1175].forEach((f, i) => ton(f, t + i * .085, .5, .13));
 });
 export const yirt = cal(t => { for (let i = 0; i < 13; i++) hisirti(t + i * .024 + Math.random() * .01, .05, 1900 + i * 190, .16 + i * .016); hisirti(t + .3, .16, 2300, .12); });
