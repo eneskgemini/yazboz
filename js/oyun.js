@@ -1,19 +1,19 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=33';
-import * as ses from './ses.js?v=33';
-import { ciz } from './kalem.js?v=33';
-import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=33';
-import { LAFLAR, lafSec } from './laf.js?v=33';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=33';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=33';
-import { anaEkran, davet, dostIste } from './acilis.js?v=33';
-import { rozetGoster, konuIz } from './rozet.js?v=33';
-import { editorEkran, editorLink } from './editor.js?v=33';
-import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=33';
-import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=33';
-import { ocakEkran, ocakTaze, dukkanYukle } from './ocak.js?v=33';
-import { itmeTazele } from './itme.js?v=33';
-import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=33';
-import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=33';
+import { cagir, dinle, birak, simdi } from './ag.js?v=34';
+import * as ses from './ses.js?v=34';
+import { ciz } from './kalem.js?v=34';
+import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=34';
+import { LAFLAR, lafSec } from './laf.js?v=34';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=34';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=34';
+import { anaEkran, davet, dostIste } from './acilis.js?v=34';
+import { rozetGoster, konuIz } from './rozet.js?v=34';
+import { editorEkran, editorLink } from './editor.js?v=34';
+import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=34';
+import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=34';
+import { ocakEkran, ocakTaze, dukkanYukle } from './ocak.js?v=34';
+import { itmeTazele } from './itme.js?v=34';
+import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=34';
+import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=34';
 
 const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 
@@ -498,7 +498,7 @@ function bitti() {
     : ust === dip ? ['Berabere bitti', 'Bu sefer herkes kendi çayını öder.']
     : [kaz.length > 1 ? `${say(kaz.map(x => x.ad))} berabere kazandı` : `Masayı ${kaz[0].ad} aldı`, `Çayları ${son.length < 2 && son[0].id === D.ben ? 'sen ısmarlıyorsun' : `${say(son.map(x => x.ad))} ısmarlıyor`}.`];
   const kazanc = p.find(o => o.id === D.ben)?.t ?? 0;
-  ekran.innerHTML = `<header class="kafa2"><div><h1></h1><p></p>${kazanc ? `<span class="marka artar" role="img" aria-label="${kazanc} marka kazandın"><img src="gorsel/marka.webp" alt="" draggable="false"><b>+${kazanc}</b></span>` : ''}</div><button class="paylas" id="paylas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 3.500L22 11L13.500 18.500V14.200C8.500 14.200 5 15.600 2.300 19.500C3 13.600 6.700 8.800 13.500 7.900Z"/></svg><span>Gruba gönder</span></button></header>${yazboz(0)}
+  ekran.innerHTML = `<header class="kafa2"><div><h1></h1><p></p>${kazanc ? `<span class="marka artar" role="img" aria-label="${kazanc} marka kazandın"><img src="gorsel/marka.webp" alt="" draggable="false"><b>+${kazanc}</b></span>` : ''}</div><button class="paylas" id="paylas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 3.500L22 11L13.500 18.500V14.200C8.500 14.200 5 15.600 2.300 19.500C3 13.600 6.700 8.800 13.500 7.900Z"/></svg><span>Paylaş</span></button></header>${yazboz(0)}
   <footer class="tezgah son"><div class="yanyana"><div class="basla"></div>${atTus()}</div><div class="kucuk"><button class="duz" id="konu">Konular</button><button class="duz" id="ekle">Oyuncular</button><button class="duz" id="veresi">Defter</button><button class="duz" id="kalk">Odadan çık</button></div></footer>
   <dialog class="cekmece" id="konupen"><div class="deric">${konular(true)}<button class="ana" id="tamam">Tamam</button></div></dialog>`;
   $('.kafa2 h1').textContent = bas; $('.kafa2 p').textContent = ac;

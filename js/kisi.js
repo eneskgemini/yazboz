@@ -1,18 +1,18 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=33';
-import { GOOGLE } from './ayar.js?v=33';
-import * as ses from './ses.js?v=33';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=33';
-import { ROZET, kapak } from './rozet.js?v=33';
-import { sesSimge } from './resim.js?v=33';
-import { itmeAc } from './itme.js?v=33';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=34';
+import { GOOGLE } from './ayar.js?v=34';
+import * as ses from './ses.js?v=34';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=34';
+import { ROZET, kapak } from './rozet.js?v=34';
+import { sesSimge } from './resim.js?v=34';
+import { itmeAc } from './itme.js?v=34';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
 const A = () => ({ p_anahtar: kayit.profil });
 export const cagirP = async (f, v = {}) => { const j = await cagir(f, { ...A(), ...v }); if (j?.ben) koy(j, f === 'cay_ode'); return j; };
 
-function koy(j, benOdedim) {
+export function koy(j, benOdedim) {
   const eski = P; P = j; j.veresiye ??= []; j.ikramlar ??= [];
   if (dinlenen !== j.ben.id) { dinlenen = j.ben.id; kisiDinle(j.ben.id, yenile); }
   if (eski) {
@@ -160,11 +160,11 @@ export const menuBagla = () => { const m = $('.menu'); if (m) m.dataset.y = menu
 export function menuTaze(aktif) { const m = $('.menu'), y = menu(aktif); if (!m || m.dataset.y === y) return; const gizli = m.classList.contains('gizli'); m.outerHTML = y; menuBagla(); $('.menu').classList.toggle('gizli', gizli); }
 // Çayın yanında marka bakiyesi (sunucudaki adı coin). Bakiye artmışsa eski sayıdan yenisine doğru sayar
 export const markaSayi = n => (n < 1e6 ? sayi(n) : `${(Math.floor(n / 1e5) / 10).toLocaleString('tr-TR')} Mn`);
-const markaDugme = () => `<button class="marka" aria-label="${sayi(P.ben.coin)} marka"><img src="gorsel/marka.webp" alt="" draggable="false"><b>${markaSayi(P.ben.coin)}</b></button>`;
+const markaDugme = () => `<button class="marka${P.bonus && !P.bonus.alindi ? ' bekler' : ''}" aria-label="${sayi(P.ben.coin)} marka"><img src="gorsel/marka.webp" alt="" draggable="false"><b>${markaSayi(P.ben.coin)}</b></button>`;
 function markaTaze() {
   const k = $('.tepe .marka'); if (!P || !k) return; const b = $('b', k), son = P.ben.coin, bas = kayit.coin?.id === P.ben.id ? kayit.coin.n : son;
   const bitir = () => { if (kayit.coin?.id !== P.ben.id || kayit.coin.n !== son) { kayit.coin = { id: P.ben.id, n: son }; sakla(); } };
-  k.setAttribute('aria-label', `${sayi(son)} marka`); if (k.dataset.son === String(son)) return; k.dataset.son = son;
+  k.setAttribute('aria-label', `${sayi(son)} marka`); k.classList.toggle('bekler', !!P.bonus && !P.bonus.alindi); if (k.dataset.son === String(son)) return; k.dataset.son = son;
   if (son <= bas || sakin()) { b.textContent = markaSayi(son); return bitir(); }
   k.classList.add('artar'); b.textContent = markaSayi(bas); const t0 = performance.now() + 350, sure = Math.min(1100, 300 + (son - bas) * 12);
   const adim = t => {
@@ -178,7 +178,7 @@ export const tepe = () => `<header class="tepe">${enerjiDugme()}${P ? `${markaDu
 export const gunDugme = () => { const g = P?.gunluk, n = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric' }).format(new Date(simdi())); return `<button class="gundugme${g?.bitti ? '' : ' bekler'}" aria-label="Günün 5 sorusu${g?.bitti ? `, ${g.dogru} doğru` : ''}"><i>${n}</i><span>${g?.bitti ? `Bugün<b>${g.dogru}/5</b>` : 'Günün<b>5 sorusu</b>'}</span></button>`; };
 export function tepeBagla() {
   dolumYaz();
-  markaTaze(); const e = $('.enerji'), g = $('.gundugme'); const mk = $('.tepe .marka'); if (e) e.onclick = () => enerjiAc(); const oc = $('.ocakac'); if (oc) oc.onclick = () => { ses.ocak(); kanca.ocak(); }; if (mk) mk.onclick = () => { ses.uyan(); ses.tas(.7); setTimeout(() => ses.tas(.5), 90); kanca.ocak(); }; if (g) g.onclick = () => { ses.uyan(); ses.dokun(true); kanca.sekme('gun'); };
+  markaTaze(); const e = $('.enerji'), g = $('.gundugme'); const mk = $('.tepe .marka'); if (e) e.onclick = () => enerjiAc(); const oc = $('.ocakac'); if (oc) oc.onclick = () => { ses.ocak(); kanca.ocak(); }; if (mk) mk.onclick = () => { ses.uyan(); ses.tas(.7); setTimeout(() => ses.tas(.5), 90); kanca.bonus(); }; if (g) g.onclick = () => { ses.uyan(); ses.dokun(true); kanca.sekme('gun'); };
   const s = $('#ses'); s.onclick = () => { ses.sesDegistir(); s.innerHTML = sesSimge(ses.sesAcik()); s.setAttribute('aria-pressed', ses.sesAcik()); };
 }
 // Sayfa: yazboz kâğıdı üstünde başlık + içerik. Girilmemişse önce hesap sorar.

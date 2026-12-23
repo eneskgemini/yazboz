@@ -1,6 +1,6 @@
 // Telefona bildirim: izin, abonelik, sw.js ile haberleşme
-import { cagir } from './ag.js?v=33';
-import { kayit, sakla, kanca } from './ortak.js?v=33';
+import { cagir } from './ag.js?v=34';
+import { kayit, sakla, kanca } from './ortak.js?v=34';
 
 const elma = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const ekranda = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;

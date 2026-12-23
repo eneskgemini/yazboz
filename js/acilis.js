@@ -1,10 +1,11 @@
 // Açılış: kalem YAZBOZ'u çizer, BOZ'un üstünü karalar, ıstakaya O-Y-N-A taşları dizilir
-import { cagir } from './ag.js?v=33';
-import * as ses from './ses.js?v=33';
-import { $, $$, ekran, kayit, mesgul, hata, bildir, pencere, kanca, sakin, titre } from './ortak.js?v=33';
-import { P, cagirP, gunDugme, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=33';
-import { BASLIK } from './baslik.js?v=33';
-import { hane, kodIstaka } from './resim.js?v=33';
+import { cagir } from './ag.js?v=34';
+import * as ses from './ses.js?v=34';
+import { $, $$, ekran, kayit, mesgul, hata, bildir, pencere, kanca, sakin, titre } from './ortak.js?v=34';
+import { bonusSor } from './bonus.js?v=34';
+import { P, cagirP, gunDugme, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=34';
+import { BASLIK } from './baslik.js?v=34';
+import { hane, kodIstaka } from './resim.js?v=34';
 
 const sor = new URLSearchParams(location.search);
 export const davet = { oda: (sor.get('masa') || '').replace(/[^1-9]/g, '').slice(0, 4), dost: (sor.get('dost') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 6), editor: (sor.get('editor') || '').slice(0, 60), ac: sor.get('ac') || '' };
@@ -29,7 +30,7 @@ function baslikCiz(bitti) {
   let t0 = null, evre = 'mavi', soylendi = false, z;
   const hazirla = () => { if (!soylendi) { soylendi = true; bitti(); } };
   const tasi = u => { const m = svg.getScreenCTM(), k = kalem.offsetParent.getBoundingClientRect(); kalem.style.translate = `${u.x * m.a + u.y * m.c + m.e - k.left}px ${u.x * m.b + u.y * m.d + m.f - k.top}px`; kalem.style.opacity = 1; };
-  const tamamla = () => { if (evre === 'bitti') return; evre = 'bitti'; cancelAnimationFrame(z); plan.forEach(p => { p[0].style.strokeDasharray = 'none'; }); [mavi, kirmizi].forEach(k => k.classList.add('gitti')); durdur = null; const beklemisti = soylendi; hazirla(); if (beklemisti) tasSesleri(); };
+  const tamamla = () => { if (evre === 'bitti') return; evre = 'bitti'; cancelAnimationFrame(z); plan.forEach(p => { p[0].style.strokeDasharray = 'none'; }); [mavi, kirmizi].forEach(k => k.classList.add('gitti')); durdur = null; const beklemisti = soylendi; hazirla(); if (beklemisti) tasSesleri(); bonusSor(davet.oda); };
   const kara = () => {
     if (evre === 'kara' || evre === 'bitti') return; if (!svg.isConnected) { durdur = null; karalama = false; return; }
     evre = 'kara'; mavi.classList.add('gitti'); kalem = kirmizi; kalem.classList.remove('bekler'); durdur = tamamla;
@@ -79,14 +80,14 @@ function tasSesleri(dusuyor) {
   }, bas + 3 * 130 + (dusuyor ? 260 : 420));
 }
 export function anaEkran(tekrar) {
-  if (tekrar && $('.baslik')) { const e = $('.tepe'); if (e) { e.outerHTML = tepe(); $('.gundugme').outerHTML = gunDugme(); tepeBagla(); } menuTaze('ana'); return; }
+  if (tekrar && $('.baslik')) { const e = $('.tepe'); if (e) { e.outerHTML = tepe(); $('.gundugme').outerHTML = gunDugme(); tepeBagla(); } menuTaze('ana'); return bonusSor(davet.oda); }
   ekran.innerHTML = `${tepe()}
   <section class="sayfa1"><div class="kagit1"><header aria-hidden="true"><p>№<span>00001</span></p></header><div class="cizgiler" aria-hidden="true"><i></i><i></i><i></i></div>
     ${baslikSvg()}<div class="kagitalt">${gunDugme()}<p class="not el" aria-hidden="true">çaylar kaybedenden</p></div></div>
     <img class="cizen" src="gorsel/kalem.webp" alt="" draggable="false"><img class="cizen" src="gorsel/kalem-kirmizi.webp" alt="" draggable="false"></section>
   <section class="altyer">${davet.oda ? `<p class="cagri">Seni ${davet.oda} numaralı odaya çağırıyorlar.</p>` : ''}${acik ? secenek() : istaka()}</section>${menu('ana')}`;
   tepeBagla(); menuBagla(); bagla();
-  if (cizildi || sakin()) { cizildi = true; ekran.classList.add('hazirim'); $$('.cizen').forEach(k => k.remove()); return; }
+  if (cizildi || sakin()) { cizildi = true; ekran.classList.add('hazirim'); $$('.cizen').forEach(k => k.remove()); return bonusSor(davet.oda); }
   $('.menu').classList.add('gizli');
   baslikCiz(() => {
     cizildi = true; ekran.classList.add('hazirim', 'diziliyor'); $('.menu')?.classList.remove('gizli');
