@@ -1,20 +1,21 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=35';
-import * as ses from './ses.js?v=35';
-import { ciz } from './kalem.js?v=35';
-import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=35';
-import { LAFLAR, lafSec } from './laf.js?v=35';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=35';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=35';
-import { anaEkran, davet, dostIste } from './acilis.js?v=35';
-import { rozetGoster, konuIz } from './rozet.js?v=35';
-import { editorEkran, editorLink } from './editor.js?v=35';
-import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=35';
-import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=35';
-import { ocakEkran, ocakTaze, dukkanYukle } from './ocak.js?v=35';
-import { itmeTazele } from './itme.js?v=35';
-import { silinen, yeniSilinen, seritler, ikiKat, bozTus, bozBagla, bozTaze, karalaYeni } from './boz.js?v=35';
-import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=35';
-import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=35';
+import { cagir, dinle, birak, simdi } from './ag.js?v=36';
+import * as ses from './ses.js?v=36';
+import { ciz } from './kalem.js?v=36';
+import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=36';
+import { LAFLAR, lafSec } from './laf.js?v=36';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=36';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=36';
+import { anaEkran, davet, dostIste } from './acilis.js?v=36';
+import { rozetGoster, konuIz } from './rozet.js?v=36';
+import { editorEkran, editorLink } from './editor.js?v=36';
+import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=36';
+import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=36';
+import { ocakEkran, ocakTaze, dukkanYukle } from './ocak.js?v=36';
+import { itmeTazele } from './itme.js?v=36';
+import { ozel, ozelAlan, ozelBagla, ozelTaze, soruIz } from './ozel.js?v=36';
+import { silinen, yeniSilinen, seritler, ikiKat, bozTus, bozBagla, bozTaze, karalaYeni } from './boz.js?v=36';
+import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=36';
+import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=36';
 
 const BASLIK = 3400, defterSure = () => (D.bozulan ? (yeniSilinen().length ? 6700 : 5100) : 4300);   // yazbozun ekranda kalması; BASLIK: sunucunun soru öncesi beklemesi (ms)
 
@@ -214,7 +215,7 @@ function baslaTaze(sahipYazi, digerYazi) {
 let sayac;
 function sigdir(x, p, tasti) { x.style.fontSize = `${p}px`; while (p > 11 && tasti()) x.style.fontSize = `${--p}px`; }
 const kafa = () => `<header class="kafa">
-  <div class="kacinci"><h2>${D.soru_no}. soru</h2><p>${KONU[D.soru.konu]}${ikiKat() ? ', iki kat' : ''}</p></div>
+  <div class="kacinci"><h2>${D.soru_no}. soru</h2><p>${ozel()?.ad ?? KONU[D.soru.konu]}${ikiKat() ? ', iki kat' : ''}</p></div>
   <b class="saat" id="sn" role="timer" aria-label="Kalan süre">15</b>
   <div class="cay" aria-hidden="true"><i></i><i></i></div>
 </header>`;
@@ -267,7 +268,7 @@ function siraTaze() {
     if (yazdi && !acik && !l.classList.contains('yazdi')) { l.classList.add('yazdi'); ciz(l, 'tik', { sinif: 'yazdi-tik', sure: 240, tohum: o.sira }); if (o.id !== D.ben) ses.tik(); }
     if (acik && !l.classList.contains('acik')) {
       l.classList.add('acik'); const c = D.cevaplar.find(x => x.oyuncu === o.id), e = $('em', l);
-      if (c?.dogru) { e.textContent = `+${c.puan}`; e.className = c === D.cevaplar[0] ? 'ilk' : 'var'; $('.isim', l).insertAdjacentHTML('afterend', `<small>${(c.ms / 1000).toFixed(1).replace('.', ',')} sn</small>`); }
+      if (c?.puan > 0 || c?.dogru) { e.textContent = `+${c.puan}`; e.className = c === D.cevaplar[0] ? 'ilk' : 'var'; if (!ozel()) $('.isim', l).insertAdjacentHTML('afterend', `<small>${(c.ms / 1000).toFixed(1).replace('.', ',')} sn</small>`); }
       else { e.textContent = '0'; e.className = 'yok'; }
     }
   });
@@ -278,12 +279,12 @@ const metinSigdir = () => { const m = $('.kart .metin'); sigdir(m, Math.round(pa
 // Soru gelmeden önce konu taşı ortaya atılır, döner, adı altına dizilir; sonra taş büyüyüp soru kartı olur
 function hazir() {
   clearInterval(sayac);
-  const ad = KONU[D.soru.konu], no = `${D.el}-${D.soru_no}`, gecen = Math.max(0, BASLIK - (D.basla - simdi())), durgun = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  ekran.innerHTML = `${kafa()}${soruKart()}${istakaya(Array(4).fill('<div class="sik"><div class="govde"><i class="sirt2"></i></div></div>'), 'kapali')}${sirada()}
+  const ad = ozel()?.ad ?? KONU[D.soru.konu], no = `${D.el}-${D.soru_no}`, gecen = Math.max(0, BASLIK - (D.basla - simdi())), durgun = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ekran.innerHTML = `${kafa()}${soruKart()}${ozel() ? ozelAlan() : istakaya(Array(4).fill('<div class="sik"><div class="govde"><i class="sirt2"></i></div></div>'), 'kapali')}${sirada()}
   <div class="konuekran" role="status" aria-label="${D.soru_no}. soru, ${ad}"><p class="kacsoru">${D.soru_no === D.toplam ? 'Son soru' : `${D.soru_no}. soru`}</p>
-    <div class="tasyer"><i class="kgolge"></i><div class="ktas">${Array.from({ length: 9 }, (_, i) => `<i class="kat" style="--z:${(i - 4) * 2.5}px"></i>`).join('')}<div class="yuzu">${konuIz(D.soru.konu)}<s></s></div><div class="sirt"></div></div></div>
-    <h1 class="konuad" aria-hidden="true">${ad.split(' ').map(k => `<span>${[...k].map(h => `<b>${h}</b>`).join('')}</span>`).join(' ')}</h1>${ikiKat() ? '<b class="ikikat">İki kat</b>' : ''}<div class="bozust" style="--b:${D.bozulan ? seritler().length : 0}"><ul class="bozlar el"></ul></div></div>${tezgah()}`;
-  caySeviye(15, true); altBagla(); metinSigdir(); siraTaze();
+    <div class="tasyer"><i class="kgolge"></i><div class="ktas">${Array.from({ length: 9 }, (_, i) => `<i class="kat" style="--z:${(i - 4) * 2.5}px"></i>`).join('')}<div class="yuzu">${soruIz(D.soru)}<s></s></div><div class="sirt"></div></div></div>
+    <h1 class="konuad" aria-hidden="true">${ad.split(' ').map(k => `<span>${[...k].map(h => `<b>${h}</b>`).join('')}</span>`).join(' ')}</h1>${ozel() ? `<p class="altyazi">${ozel().alt}</p>` : ''}${ikiKat() ? '<b class="ikikat">İki kat</b>' : ''}<div class="bozust" style="--b:${D.bozulan ? seritler().length : 0}"><ul class="bozlar el"></ul></div></div>${tezgah()}`;
+  caySeviye(15, true); altBagla(); metinSigdir(); siraTaze(); if (D.soru.tur === 'oylama') yuzleriDoldur($('.oylar'));
   const b = $('.konuad'); sigdir(b, 74, () => b.scrollWidth > b.parentNode.clientWidth - 36);
   if (durgun) return;
   const oyna = (x, kare, o) => { const a = x.animate(kare, { fill: 'both', ...o }); a.currentTime = gecen; return a; };
@@ -308,7 +309,7 @@ function hazir() {
   an(BASLIK - 480, () => {   // taş soru kartına dönüşür
     const a = ekran.getBoundingClientRect(), t = $('.tasyer').getBoundingClientRect(), k = $('.hazir > .kart', document).getBoundingClientRect(), x = document.createElement('div');
     const kutu = r => ({ left: `${r.left - a.left}px`, top: `${r.top - a.top}px`, width: `${r.width}px`, height: `${r.height}px` });
-    x.className = 'donusen'; x.innerHTML = konuIz(D.soru.konu); ekran.append(x); $('.tasyer').style.visibility = 'hidden'; ekran.classList.add('geliyor'); ses.vin();
+    x.className = 'donusen'; x.innerHTML = soruIz(D.soru); ekran.append(x); $('.tasyer').style.visibility = 'hidden'; ekran.classList.add('geliyor'); ses.vin();
     x.animate([{ ...kutu(t), transform: 'rotate(-3deg)' }, { ...kutu(k), transform: 'none' }], { duration: 430, easing: 'cubic-bezier(.4,0,.15,1)', fill: 'both' });
     x.firstChild.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(1.5)' }], { duration: 230, fill: 'both' });
   });
@@ -324,10 +325,10 @@ function soru() {
   gorulmeAni = performance.now() - (gecikti > 700 ? gecikti : 0);
   ekran.innerHTML = `${kafa()}
   ${soruKart()}
-  ${istakaya(D.soru.siklar.map((s, i) => `<button class="sik" data-i="${i}"><span class="govde"><i class="sirt2"></i><span class="onyuz"><span class="yer"><u>${kacis(tirnak(s))}</u></span><s></s><em></em></span></span></button>`))}${alt()}`;
+  ${ozel() ? ozelAlan() : istakaya(D.soru.siklar.map((s, i) => `<button class="sik" data-i="${i}"><span class="govde"><i class="sirt2"></i><span class="onyuz"><span class="yer"><u>${kacis(tirnak(s))}</u></span><s></s><em></em></span></span></button>`))}${alt()}`;
   $$('.siklar button').forEach(b => b.onclick = () => cevapla(+b.dataset.i));
-  altBagla(); siraTaze(); sikSigdir(); siklariAc(gecikti < 1500);   // oyuncular yerleşmeden taşların boyu belli olmaz
-  const e = evre; if (document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (evre === e) sikSigdir(); });
+  altBagla(); siraTaze(); if (ozel()) { metinSigdir(); ozelBagla(cevapla); } else { sikSigdir(); siklariAc(gecikti < 1500); }   // oyuncular yerleşmeden taşların boyu belli olmaz
+  const e = evre; if (document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (evre === e && !ozel()) sikSigdir(); });
   const sn = $('#sn');
   let son = null;
   const say = () => {
@@ -372,6 +373,7 @@ async function cevapla(i) {
   catch (h) { if (gonderilen?.no === no) gonderilen = null; $$('.halka, .yazdi-tik').forEach(x => x.remove()); $$('.sirada .ben').forEach(x => x.classList.remove('yazdi')); soruTaze(); bildir(h.message); }
 }
 function soruTaze() {
+  if (ozel()) { ozelTaze(D.benim ?? gonderilen?.i ?? null, () => { atTaze(); atIpucu(); botAt(); }); return siraTaze(); }
   const sec = D.benim ?? gonderilen?.i ?? null, dugme = $$('.siklar button'), acik = D.durum === 'cevap', kutu = $('.siklar');
   if (sec != null && !$('.halka')) {
     dugme[sec].classList.add('benim');
