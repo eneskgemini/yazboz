@@ -1,10 +1,11 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=23';
-import { GOOGLE } from './ayar.js?v=23';
-import * as ses from './ses.js?v=23';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=23';
-import { ROZET, kapak } from './rozet.js?v=23';
-import { sesSimge } from './resim.js?v=23';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=24';
+import { GOOGLE } from './ayar.js?v=24';
+import * as ses from './ses.js?v=24';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=24';
+import { ROZET, kapak } from './rozet.js?v=24';
+import { sesSimge } from './resim.js?v=24';
+import { itmeAc } from './itme.js?v=24';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
@@ -150,10 +151,12 @@ export const menuBagla = () => { const m = $('.menu'); if (m) m.dataset.y = menu
 }); };
 // Sayılar değişmediyse menüye dokunma, yoksa süren animasyon yarıda kalır
 export function menuTaze(aktif) { const m = $('.menu'), y = menu(aktif); if (!m || m.dataset.y === y) return; const gizli = m.classList.contains('gizli'); m.outerHTML = y; menuBagla(); $('.menu').classList.toggle('gizli', gizli); }
-export const tepe = () => `<header class="tepe">${enerjiDugme()}<button class="yuvarlak" id="ses" aria-label="Ses" aria-pressed="${ses.sesAcik()}">${sesSimge(ses.sesAcik())}</button></header>`;
+// Ana sayfada enerjinin yanında günün takvimi durur: oynanmadıysa kırmızı noktalı
+const gunDugme = () => { const g = P?.gunluk, n = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric' }).format(new Date(simdi())); return `<button class="gundugme${g?.bitti ? '' : ' bekler'}" aria-label="Günün 5 sorusu${g?.bitti ? `, ${g.dogru} doğru` : ''}"><i>${n}</i><span>${g?.bitti ? `Bugün<b>${g.dogru}/5</b>` : 'Günün<b>5 sorusu</b>'}</span></button>`; };
+export const tepe = ana => `<header class="tepe">${ana && !P ? '' : enerjiDugme()}${ana ? gunDugme() : ''}<button class="yuvarlak" id="ses" aria-label="Ses" aria-pressed="${ses.sesAcik()}">${sesSimge(ses.sesAcik())}</button></header>`;
 export function tepeBagla() {
   dolumYaz();
-  const e = $('.enerji'); if (e) e.onclick = () => enerjiAc();
+  const e = $('.enerji'), g = $('.gundugme'); if (e) e.onclick = () => enerjiAc(); if (g) g.onclick = () => { ses.uyan(); ses.dokun(true); kanca.sekme('gun'); };
   const s = $('#ses'); s.onclick = () => { ses.sesDegistir(); s.innerHTML = sesSimge(ses.sesAcik()); s.setAttribute('aria-pressed', ses.sesAcik()); };
 }
 // Sayfa: yazboz kâğıdı üstünde başlık + içerik. Girilmemişse önce hesap sorar.
@@ -216,10 +219,11 @@ export async function odayaGir(kod) { kanca.gir(await cagir('odaya_gir', { ...A(
 export function haberEkran() {
   sayfa('haber', 'Bildirimler', () => {
     const gelen = P.istekler.filter(i => !i.benden);
-    if (!gelen.length && !P.davetler.length && !cayIsteyen().length && !P.ikramlar.length) return '<p class="bosyazi">Şimdilik haber yok. Arkadaşların seni oyuna çağırınca burada görürsün.</p>';
-    return `<ul class="liste">${P.davetler.map(d => `<li>${yuz(d)}<span class="isim">${kacis(d.ad)}<small>Seni oyuna çağırdı</small></span><button class="minik dolu" data-katil="${d.kod}">Katıl</button><button class="minik" data-gec="${d.kod}">Sil</button></li>`).join('')}${P.ikramlar.map(v => `<li>${yuz(v)}<span class="isim">${kacis(v.ad)}<small>Sana ${v.adet} çay ısmarladı</small></span><button class="minik" data-cay="${v.id}">Eyvallah</button></li>`).join('')}${cayIsteyen().map(v => `<li>${yuz(v)}<span class="isim">${kacis(v.ad)}<small>Senden ${v.adet > 1 ? `${v.adet} çay` : 'çayını'} istiyor</small></span><button class="minik dolu" data-ode="${v.id}">Öde</button><button class="minik" data-cay="${v.id}">Sonra</button></li>`).join('')}${gelen.map(istekSatir).join('')}</ul>`;
+    if (!gelen.length && !P.davetler.length && !cayIsteyen().length && !P.ikramlar.length) return '<div class="itmeyer"></div><p class="bosyazi">Şimdilik haber yok. Arkadaşların seni oyuna çağırınca burada görürsün.</p>';
+    return `<div class="itmeyer"></div><ul class="liste">${P.davetler.map(d => `<li>${yuz(d)}<span class="isim">${kacis(d.ad)}<small>Seni oyuna çağırdı</small></span><button class="minik dolu" data-katil="${d.kod}">Katıl</button><button class="minik" data-gec="${d.kod}">Sil</button></li>`).join('')}${P.ikramlar.map(v => `<li>${yuz(v)}<span class="isim">${kacis(v.ad)}<small>Sana ${v.adet} çay ısmarladı</small></span><button class="minik" data-cay="${v.id}">Eyvallah</button></li>`).join('')}${cayIsteyen().map(v => `<li>${yuz(v)}<span class="isim">${kacis(v.ad)}<small>Senden ${v.adet > 1 ? `${v.adet} çay` : 'çayını'} istiyor</small></span><button class="minik dolu" data-ode="${v.id}">Öde</button><button class="minik" data-cay="${v.id}">Sonra</button></li>`).join('')}${gelen.map(istekSatir).join('')}</ul>`;
   });
   if (!P) return;
+  kanca.itmeSatir?.($('.itmeyer'), 'Telefona bildirim', true);
   istekBagla(haberEkran); bas('[data-katil]', v => odayaGir(v.katil)); $$('[data-ode]').forEach(b => b.onclick = () => kanca.ode?.(b.dataset.ode, haberEkran)); bas('[data-cay]', async v => { await cagirP('cay_goruldu', { p_kim: v.cay }); haberEkran(); }); bas('[data-gec]', async v => { await cagirP('davet_sil', { p_kod: v.gec }); haberEkran(); });
 }
 function davetGoster(d) {
@@ -274,8 +278,8 @@ function hesapAyar() {
   const f = $('#fsil', d), c = $('#cikis', d), s = $('#sil', d); let emin;
   if (f) f.onclick = () => mesgul(f, async () => { await cagirP('foto_koy', { p_veri: null }); d.close(); profilEkran(); });
   const unut = () => { delete kayit.profil; delete kayit.ad; sakla(); P = null; dinlenen = null; d.close(); kanca.sekme('ana'); };
-  if (c) c.onclick = unut;
-  s.onclick = () => { if (!emin) { emin = true; s.textContent = 'Silmek için tekrar dokun'; return; } mesgul(s, async () => { await cagir('hesap_sil', A()); unut(); bildir('Hesabın silindi.'); }); };
+  if (c) c.onclick = async () => { if (kayit.itme) await itmeAc(false).catch(() => {}); unut(); };
+  s.onclick = () => { if (!emin) { emin = true; s.textContent = 'Silmek için tekrar dokun'; return; } mesgul(s, async () => { if (kayit.itme) await itmeAc(false).catch(() => {}); await cagir('hesap_sil', A()); unut(); bildir('Hesabın silindi.'); }); };
 }
 
 /* ---------- odadayken arkadaş çağırma / oyuncu ekleme ---------- */

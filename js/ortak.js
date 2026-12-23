@@ -38,6 +38,8 @@ const METIN = {
   KONU_AZ: 'Bir konuda en az 10 soru kalmalı. Önce yenisini ekle.',
   CAY_YETMEZ: 'Bardağında o kadar çay yok.',
   CAY_BEKLE: 'Az önce istedin, birkaç saat sonra tekrar isteyebilirsin.',
+  GUN_OYNANDI: 'Bugünü oynadın. Yarın yenisi var.',
+  ITME_OLMADI: 'Bildirimler açılamadı. Birazdan tekrar dene.',
   VIDEO_EKSIK: 'Video sonuna kadar izlenmeden enerji gelmiyor.',
 };
 let uyariZ;

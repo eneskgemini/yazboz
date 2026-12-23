@@ -87,6 +87,7 @@ export const carp = cal((t, ne) => {
   else if (ne === 4) { [[2350, .5, .13], [3720, .34, .08], [5480, .2, .05]].forEach(([f, s, g]) => ton(f * (.97 + Math.random() * .06), t, s, g)); hisirti(t, .012, 4200, .5); }
   else [784, 988, 1175].forEach((f, i) => ton(f, t + i * .085, .5, .13));
 });
+export const yirt = cal(t => { for (let i = 0; i < 13; i++) hisirti(t + i * .024 + Math.random() * .01, .05, 1900 + i * 190, .16 + i * .016); hisirti(t + .3, .16, 2300, .12); });
 export const vin = cal(t => hisirti(t, .3, 760, .2));
 export const bitis = cal(t => { [0, .14, .3, .52].forEach((x, i) => cam(t + x, [1180, 1320, 1575, 1770][i], .15)); });
 

@@ -1,21 +1,25 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=23';
-import * as ses from './ses.js?v=23';
-import { ciz } from './kalem.js?v=23';
-import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=23';
-import { LAFLAR, lafSec } from './laf.js?v=23';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=23';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=23';
-import { anaEkran, davet, dostIste } from './acilis.js?v=23';
-import { rozetGoster, konuIz } from './rozet.js?v=23';
-import { editorEkran, editorLink } from './editor.js?v=23';
-import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=23';
-import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=23';
+import { cagir, dinle, birak, simdi } from './ag.js?v=24';
+import * as ses from './ses.js?v=24';
+import { ciz } from './kalem.js?v=24';
+import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=24';
+import { LAFLAR, lafSec } from './laf.js?v=24';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=24';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=24';
+import { anaEkran, davet, dostIste } from './acilis.js?v=24';
+import { rozetGoster, konuIz } from './rozet.js?v=24';
+import { editorEkran, editorLink } from './editor.js?v=24';
+import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=24';
+import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=24';
+import { itmeTazele } from './itme.js?v=24';
+import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=24';
+import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=24';
 
 const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 
 /* ---------- durum ---------- */
 let D = null, evre = '', saatler = [], yoklama, gorulmeAni = null, gonderilen = null;
 const ben = () => D.oyuncular.find(o => o.id === D.ben);
+const gunluk = () => D?.tur === 'gunluk';
 const sahipMi = () => D.sahibi === D.ben;
 const kisi = id => D.oyuncular.find(o => o.id === id);
 const puan = (id, n) => D.defter[n]?.[id] ?? 0;
@@ -25,8 +29,8 @@ const toplam = (id, son = D.soru_no) => { let t = 0; for (let n = 1; n <= son; n
 const kimlik = () => ({ p_kod: kayit.masa.kod, p_anahtar: kayit.masa.anahtar });
 
 function al(d) {
-  if (!d || (D && D.kod === d.kod && d.surum < D.surum)) return;
-  const eski = D; D = d;
+  if (!d || d.kod !== kayit.masa?.kod || (D && D.kod === d.kod && d.surum < D.surum)) return;   // çıkılan masadan geç gelen cevap oyunu geri açmasın
+  const eski = D; D = d; if (gunluk() && d.durum === 'bitti') return gunKapat();
   if (eski && d.durum === 'lobi' && d.oyuncular.length > eski.oyuncular.length) ses.cin(d.oyuncular.length);
   if (gonderilen && (gonderilen.no !== d.soru_no || gonderilen.el !== d.el)) gonderilen = null;
   if (eski && eski.el === d.el && (d.durum === 'soru' || d.durum === 'cevap')) { const g = eski.oyuncular.filter(o => !d.oyuncular.some(x => x.id === o.id)); if (g.length) bildir(`${say(g.map(o => o.ad))} oyundan çıktı.`, 2400, true); }
@@ -49,7 +53,7 @@ function planla() {
   const s = (an, f) => { const k = an - simdi(); if (k > 0) saatler.push(setTimeout(f, k + 8)); };
   if (D.durum === 'soru') { s(D.basla, goster); s(D.bitis + 960 + Math.random() * 250, sor); if (D.bot_an) s(D.bot_an + 60, sor); }
   if (D.durum === 'lobi' && D.kalkis) s(D.kalkis + 80 + Math.random() * 200, sor);
-  if (D.durum === 'cevap') { s(D.gecis - DEFTER, goster); s(D.gecis + 60 + Math.random() * 250, sor); }
+  if (D.durum === 'cevap') { if (!gunluk()) s(D.gecis - DEFTER, goster); s(D.gecis + 60 + Math.random() * 250, sor); }
   if (!document.hidden) yoklama = setInterval(sor, D.durum === 'lobi' || D.durum === 'bitti' ? 4000 : 3000);
 }
 document.addEventListener('visibilitychange', () => { if (D) { if (!document.hidden) sor(); planla(); uyanikKal(); } });
@@ -72,23 +76,26 @@ function cik() {
   delete kayit.masa; sakla(); D = null; evre = ''; kilit?.release?.().catch(() => {}); kilit = null; koptu(false); atisSil(); ekran.onclick = null; sekme = 'ana'; goster(); yenile();
 }
 async function kalk() {
-  const k = kimlik(); cik();
+  const k = kimlik(), g = gunluk(); cik(); if (g) kanca.sekme('gun');
   try { await cagir('masadan_kalk', k); } catch {}
+  if (g) gunTaze();
 }
+// Günün son sorusu bitti: masa kapanır, takvime sonuç yazılır
+function gunKapat() { const k = kimlik(); cik(); gunBitti(); kanca.sekme('gun'); cagir('masadan_kalk', k).catch(() => {}); }
 /* ---------- ekran seçimi ---------- */
 function hangiEvre() {
   if (!D) return `s_${sekme}`;
   if (D.durum === 'lobi') return 'lobi';
   if (D.durum === 'bitti') return `bitti-${D.el}`;
   if (D.durum === 'soru') return simdi() < D.basla ? `hazir-${D.el}-${D.soru_no}` : `soru-${D.el}-${D.soru_no}`;
-  return simdi() < D.gecis - DEFTER ? `soru-${D.el}-${D.soru_no}` : `defter-${D.el}-${D.soru_no}`;
+  return gunluk() || simdi() < D.gecis - DEFTER ? `soru-${D.el}-${D.soru_no}` : `defter-${D.el}-${D.soru_no}`;
 }
 let sekme = 'ana';
 kanca.odada = () => D; kanca.gir = gir; kanca.sor = () => D && sor();
 kanca.sekme = s => { sekme = s; evre = ''; goster(); yenile(); };
 // Profil tazelenince açık sekmeyi güncelle (yazı yazılıyorsa ya da pencere açıksa dokunma)
 kanca.taze = () => {
-  if (D || kanca.beklet) return; if (sekme === 'ana') return anaEkran(true);
+  if (D || kanca.beklet) return; if (sekme === 'ana') return anaEkran(true); if (sekme === 'gun') { menuTaze('ana'); return gunTaze(); }
   if (document.querySelector('dialog[open]') || document.activeElement?.matches('input') || $('#gdugme') || sekme === 'sira' || sekme === 'editor') return menuTaze({ editor: 'profil', veresiye: 'dost' }[sekme] ?? sekme);
   const y = $('.ic')?.scrollTop ?? 0; ({ dost: dostEkran, haber: haberEkran, profil: profilEkran, veresiye: veresiyeEkran })[sekme]?.(); const i = $('.ic'); if (i) i.scrollTop = y;
 };
@@ -96,7 +103,7 @@ function goster() {
   const e = hangiEvre(), ad = e.split('-')[0];
   if (e !== evre) {
     evre = e; ekran.className = ad; window.scrollTo(0, 0);
-    ({ s_ana: anaEkran, s_sira: siraEkran, s_dost: dostEkran, s_haber: haberEkran, s_profil: profilEkran, s_editor: editorEkran, s_veresiye: veresiyeEkran, lobi, hazir, soru, defter, bitti })[ad]();
+    ({ s_ana: anaEkran, s_sira: siraEkran, s_dost: dostEkran, s_haber: haberEkran, s_profil: profilEkran, s_editor: editorEkran, s_veresiye: veresiyeEkran, s_gun: gunEkran, lobi, hazir, soru, defter, bitti })[ad]();
     const p = $('.cikispen', document); if (p && (!D || ad === 'bitti' || p.dataset.oda !== String(ad === 'lobi'))) p.close();   // oyun başladı ya da bitti, soru boşa düştü
     if (ad === 'soru') balonYer(); else balonSil();   // laf atıldığı ekranda kalır, yazboza taşınmaz
     if (ad !== 'soru' && ad !== 'defter' && ad !== 'bitti') atisSil();
@@ -209,11 +216,19 @@ const kafa = () => `<header class="kafa">
   <div class="cay" aria-hidden="true"><i></i><i></i></div>
 </header>`;
 const CIKIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3H14V6H11.500V5.500H6.500V18.500H11.500V18H14V21H4ZM15.500 7L21 12L15.500 17V13.700H9.500V10.300H15.500Z"/></svg>';
-const tezgah = () => `<footer class="tezgah"><button id="cikis">${CIKIS}<span>Çık</span></button><button id="laf">${lafSimge}<span>Laf at</span></button>${atTus()}<button id="ses" aria-label="Ses"></button></footer>`;
-const alt = () => `<ul class="sirada"></ul>${tezgah()}`;
+const tezgah = () => gunluk() ? `<footer class="tezgah gunun"><button id="cikis">${CIKIS}<span>Çık</span></button><button id="ses" aria-label="Ses"></button></footer>` : `<footer class="tezgah"><button id="cikis">${CIKIS}<span>Çık</span></button><button id="laf">${lafSimge}<span>Laf at</span></button>${atTus()}<button id="ses" aria-label="Ses"></button></footer>`;
+// Günün sorularında oyuncular yerine beş kutu durur, cevap verildikçe işaretlenir
+const sirada = () => gunluk() ? `<ol class="tkutu besli">${'<li></li>'.repeat(D.toplam)}</ol>` : '<ul class="sirada"></ul>';
+function besTaze() {
+  $$('.besli li').forEach((l, i) => {
+    const n = i + 1, belli = n < D.soru_no || (n === D.soru_no && D.durum === 'cevap'); l.classList.toggle('simdi', n === D.soru_no);
+    if (!belli || l.firstChild) return; const d = puan(D.ben, n) > 0; l.classList.add(d ? 'bildi' : 'olmadi'); ciz(l, d ? 'tik' : 'carpi', { sure: 240, canli: n === D.soru_no, tohum: n + 1 });
+  });
+}
+const alt = () => `${sirada()}${tezgah()}`;
 function cikisSor() {
   const tek = D.oyuncular.filter(o => !o.bot).length < 2, oda = D.durum === 'lobi';
-  const yazi = oda ? (tek ? 'Odada başka kimse yok, çıkarsan oda kapanır.' : 'Oda açık kalır, aynı kodla geri gelebilirsin.')
+  const yazi = gunluk() ? 'Kalan sorular boş sayılır.' : oda ? (tek ? 'Odada başka kimse yok, çıkarsan oda kapanır.' : 'Oda açık kalır, aynı kodla geri gelebilirsin.')
     : `${tek ? 'Bu oyun yarıda kalır.' : D.tur === 'oda' ? 'Puanların silinir, herkese bir çay borçlanırsın.' : 'Puanların silinir.'}`;
   const d = pencere(`<i class="buyukcay" style="--k:8" aria-hidden="true"></i><h2>${oda ? 'Odadan' : 'Oyundan'} çıkılsın mı?</h2><p>${yazi}</p><div class="ikili"><button class="ikinci" id="hayir">${oda ? 'Kal' : 'Devam et'}</button><button class="ana" id="evet">Çık</button></div>`, 'deri xsiz cikispen');
   d.dataset.oda = oda; ses.dokun();
@@ -230,10 +245,11 @@ function altBagla() {
   const s = $('#ses'), y = () => { s.innerHTML = sesSimge(ses.sesAcik()); s.setAttribute('aria-pressed', ses.sesAcik()); };
   y(); s.onclick = () => { ses.sesDegistir(); y(); };
   $('#cikis').onclick = cikisSor;
-  atBagla(); const l = $('#laf'); l.onclick = lafAt;
+  if (gunluk()) return; atBagla(); const l = $('#laf'); l.onclick = lafAt;
   const kalan = lafBitis - Date.now(); if (kalan > 0) lafBeklet(l, kalan);
 }
 function siraTaze() {
+  if (gunluk()) return besTaze();
   const u = $('.sirada'); if (!u) return;
   const kim = D.oyuncular.map(o => o.id + o.ad).join();
   if (u.dataset.kim !== kim) {
@@ -259,7 +275,7 @@ const metinSigdir = () => { const m = $('.kart .metin'); sigdir(m, Math.round(pa
 function hazir() {
   clearInterval(sayac);
   const ad = KONU[D.soru.konu], no = `${D.el}-${D.soru_no}`, gecen = Math.max(0, BASLIK - (D.basla - simdi())), durgun = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  ekran.innerHTML = `${kafa()}${soruKart()}${istakaya(Array(4).fill('<div class="sik"><div class="govde"><i class="sirt2"></i></div></div>'), 'kapali')}<ul class="sirada"></ul>
+  ekran.innerHTML = `${kafa()}${soruKart()}${istakaya(Array(4).fill('<div class="sik"><div class="govde"><i class="sirt2"></i></div></div>'), 'kapali')}${sirada()}
   <div class="konuekran" role="status" aria-label="${D.soru_no}. soru, ${ad}"><p class="kacsoru">${D.soru_no === D.toplam ? 'Son soru' : `${D.soru_no}. soru`}</p>
     <div class="tasyer"><i class="kgolge"></i><div class="ktas">${Array.from({ length: 9 }, (_, i) => `<i class="kat" style="--z:${(i - 4) * 2.5}px"></i>`).join('')}<div class="yuzu">${konuIz(D.soru.konu)}<s></s></div><div class="sirt"></div></div></div>
     <h1 class="konuad" aria-hidden="true">${ad.split(' ').map(k => `<span>${[...k].map(h => `<b>${h}</b>`).join('')}</span>`).join(' ')}</h1></div>${tezgah()}`;
@@ -376,7 +392,7 @@ function soruTaze() {
       if (!sakin()) $('.govde', dugme[sec]).animate([0, -9, 8, -6, 4, 0].map((x, i) => ({ transform: `translateX(${x}px) rotate(${x * .28}deg)` })), { duration: 400 });
     }
     if (bildi) { ses.dogruSesi(); titre([14, 60, 14]); } else if (sec != null) { ses.yanlisSesi(); titre(90); }
-    $('.kacinci p').textContent = !ilk ? 'Bilen çıkmadı' : ilk.oyuncu === D.ben ? (D.oyuncular.length > 1 ? 'İlk bilen sensin' : 'Bildin') : `İlk bilen ${kisi(ilk.oyuncu)?.ad ?? ''}`;
+    $('.kacinci p').textContent = gunluk() ? (bildi ? 'Bildin' : sec == null ? 'Süre doldu' : 'Bilemedin') : !ilk ? 'Bilen çıkmadı' : ilk.oyuncu === D.ben ? (D.oyuncular.length > 1 ? 'İlk bilen sensin' : 'Bildin') : `İlk bilen ${kisi(ilk.oyuncu)?.ad ?? ''}`;
   }
   siraTaze();
 }
@@ -480,12 +496,15 @@ function bitti() {
   const [bas, ac] = p.length < 2 ? [`${ust} puan yazdın`, 'Asıl oyun arkadaşlarla, oda kur çağır.']
     : ust === dip ? ['Berabere bitti', 'Bu sefer herkes kendi çayını öder.']
     : [kaz.length > 1 ? `${say(kaz.map(x => x.ad))} berabere kazandı` : `Masayı ${kaz[0].ad} aldı`, `Çayları ${son.length < 2 && son[0].id === D.ben ? 'sen ısmarlıyorsun' : `${say(son.map(x => x.ad))} ısmarlıyor`}.`];
-  ekran.innerHTML = `<header class="kafa2"><div><h1></h1><p></p></div><img class="cayust" src="gorsel/cay-ust.webp" alt="" draggable="false"></header>${yazboz(0)}
+  ekran.innerHTML = `<header class="kafa2"><div><h1></h1><p></p></div><button class="paylas" id="paylas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 3.500L22 11L13.500 18.500V14.200C8.500 14.200 5 15.600 2.300 19.500C3 13.600 6.700 8.800 13.500 7.900Z"/></svg><span>Gruba gönder</span></button></header>${yazboz(0)}
   <footer class="tezgah son"><div class="yanyana"><div class="basla"></div>${atTus()}</div><div class="kucuk"><button class="duz" id="konu">Konular</button><button class="duz" id="ekle">Oyuncular</button><button class="duz" id="veresi">Defter</button><button class="duz" id="kalk">Odadan çık</button></div></footer>
   <dialog class="cekmece" id="konupen"><div class="deric">${konular(true)}<button class="ana" id="tamam">Tamam</button></div></dialog>`;
   $('.kafa2 h1').textContent = bas; $('.kafa2 p').textContent = ac;
   const c = $('#konupen'); $('#konu').onclick = () => c.showModal(); $('#tamam').onclick = () => c.close(); c.onclick = e => { if (disari(c, e)) c.close(); };
   $('#kalk').onclick = kalk; konularBagla(); yazbozBitir(); atBagla();
+  const ozet = { el: D.el, kod: D.kod, oyuncular: p.map(o => ({ ad: o.ad, t: o.t, puanlar: Array.from({ length: D.toplam }, (_, i) => puan(o.id, i + 1)) })), alt: p.length < 2 ? [p[0].ad, `${ust} puan yazdı`] : ust === dip ? ['Berabere bitti', 'Herkes kendi çayını öder'] : ['Çaylar', son.length > 3 ? `${son.length} kişiden` : cikma(say(son.map(x => x.ad)))] };
+  const resAd = `${D.kod}-${D.el}`, uret = () => yazbozResmi(ozet), gonder = $('#paylas'), metin = p.length < 2 ? `Yazboz'da ${ust} puan yazdım.` : ust === dip ? 'Yazboz berabere bitti.' : `${bas}. Çaylar ${ozet.alt[1].replace('’', "'")}.`;
+  gonder.onclick = () => mesgul(gonder, () => gonderResim(resAd, uret, metin)); setTimeout(() => { if (gonder.isConnected) resimHazirla(resAd, uret); }, 900);
   const df = $('#veresi'); df.hidden = D.tur !== 'oda' || !P; df.onclick = () => { ses.dokun(true); defterPencere(); };
   const el = evre; yenile().then(() => {   // borç deftere işlendi: toplamı da söyle
     if (evre !== el || D?.tur !== 'oda' || p.length < 2 || ust === dip) return;
@@ -509,7 +528,15 @@ function bittiTaze() {
 /* ---------- başlangıç ---------- */
 ['pointerdown', 'touchend', 'click'].forEach(o => addEventListener(o, () => ses.uyan(), { capture: true, passive: true }));   // iPhone sesi yalnız dokunuş bitince açar
 document.addEventListener('visibilitychange', () => { if (!document.hidden) ses.uyan(); });
-yenile().then(dostIste).then(editorLink);
+// Bildirime ya da paylaşılan linke dokununca ilgili yer açılır
+const YOL = { gunluk: 'gun', haber: 'haber', dost: 'dost', veresiye: 'veresiye' };
+kanca.itmeSatir = itmeSatir;
+kanca.yol = y => {
+  if (D) return; const s = new URLSearchParams(y), m = (s.get('masa') || '').replace(/[^1-9]/g, '').slice(0, 4), a = YOL[s.get('ac')];
+  if (m.length === 4) odayaGir(m).catch(h => bildir(h.message)); else if (a) kanca.sekme(a);
+};
+if (YOL[davet.ac] && !kayit.masa) { sekme = YOL[davet.ac]; history.replaceState(null, '', location.pathname); }
+yenile().then(dostIste).then(editorLink).then(itmeTazele);
 if (kayit.masa && (!davet.oda || davet.oda === kayit.masa.kod)) {
   ekran.className = 'yukleniyor';
   cagir('masa_durum', kimlik(), 1).then(d => gir({ ...kayit.masa, durum: d }))

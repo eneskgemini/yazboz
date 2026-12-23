@@ -1,13 +1,13 @@
 // Açılış: kalem YAZBOZ'u çizer, BOZ'un üstünü karalar, ıstakaya O-Y-N-A taşları dizilir
-import { cagir } from './ag.js?v=23';
-import * as ses from './ses.js?v=23';
-import { $, $$, ekran, kayit, mesgul, hata, bildir, pencere, kanca, sakin, titre } from './ortak.js?v=23';
-import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=23';
-import { BASLIK } from './baslik.js?v=23';
-import { hane, kodIstaka } from './resim.js?v=23';
+import { cagir } from './ag.js?v=24';
+import * as ses from './ses.js?v=24';
+import { $, $$, ekran, kayit, mesgul, hata, bildir, pencere, kanca, sakin, titre } from './ortak.js?v=24';
+import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=24';
+import { BASLIK } from './baslik.js?v=24';
+import { hane, kodIstaka } from './resim.js?v=24';
 
 const sor = new URLSearchParams(location.search);
-export const davet = { oda: (sor.get('masa') || '').replace(/[^1-9]/g, '').slice(0, 4), dost: (sor.get('dost') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 6), editor: (sor.get('editor') || '').slice(0, 60) };
+export const davet = { oda: (sor.get('masa') || '').replace(/[^1-9]/g, '').slice(0, 4), dost: (sor.get('dost') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 6), editor: (sor.get('editor') || '').slice(0, 60), ac: sor.get('ac') || '' };
 let cizildi = false, durdur = null, karalama = false;   // karalama: kırmızı kalem şu an çalışıyor
 
 const HARF = BASLIK.harf.length;
@@ -79,8 +79,8 @@ function tasSesleri(dusuyor) {
   }, bas + 3 * 130 + (dusuyor ? 260 : 420));
 }
 export function anaEkran(tekrar) {
-  if (tekrar && $('.baslik')) { const e = $('.tepe'); if (e) { e.outerHTML = tepe(); tepeBagla(); } menuTaze('ana'); return; }
-  ekran.innerHTML = `${tepe()}
+  if (tekrar && $('.baslik')) { const e = $('.tepe'); if (e) { e.outerHTML = tepe(true); tepeBagla(); } menuTaze('ana'); return; }
+  ekran.innerHTML = `${tepe(true)}
   <section class="sayfa1"><div class="kagit1"><header aria-hidden="true"><p>№<span>00001</span></p></header><div class="cizgiler" aria-hidden="true"><i></i><i></i><i></i></div>
     ${baslikSvg()}<p class="not el" aria-hidden="true">çaylar kaybedenden</p></div>
     <img class="cizen" src="gorsel/kalem.webp" alt="" draggable="false"><img class="cizen" src="gorsel/kalem-kirmizi.webp" alt="" draggable="false"></section>

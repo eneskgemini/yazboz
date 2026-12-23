@@ -37,14 +37,16 @@ function duzYolu(w, h, r) {
   const p = []; for (let i = 0; i <= 6; i++) p.push([(i / 6) * w, 3 + (r() - .5) * 3]);
   return yumusat(p);
 }
+const carpiYolu = r => `M${n1(4 + r() * 2)} ${n1(3 + r() * 2)}C10 9 16 15 ${n1(22 + r() * 2)} ${n1(20 + r() * 2)}M${n1(22 + r() * 2)} ${n1(2.5 + r() * 2)}C17 8 10 15 ${n1(3.5 + r() * 2)} ${n1(21 + r() * 2)}`;
 const tikYolu = () => 'M3 13.5C5 15 7.500 18.500 9.200 21.500C12 14.500 17 7 24.500 2.500';
 
+export const halkaCiz = (w, h, pay, tohum) => halkaYolu(w, h, rastgele(tohum), pay), carpiCiz = tohum => carpiYolu(rastgele(tohum)), tikCiz = tikYolu, duzCiz = (w, tohum) => duzYolu(w, 6, rastgele(tohum));
 export function ciz(hedef, tur, { sinif = '', pay = 5, tohum = 1, sure = 420, gecikme = 0, canli = true } = {}) {
   const w = hedef.offsetWidth, h = hedef.offsetHeight, r = rastgele(tohum * 7919 + w);
-  const d = tur === 'halka' ? halkaYolu(w, h, r, pay) : tur === 'karala' ? karalamaYolu(w, h, r) : tur === 'duz' ? duzYolu(w, h, r) : tikYolu();
+  const d = tur === 'halka' ? halkaYolu(w, h, r, pay) : tur === 'karala' ? karalamaYolu(w, h, r) : tur === 'duz' ? duzYolu(w, h, r) : tur === 'carpi' ? carpiYolu(r) : tikYolu();
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   s.setAttribute('class', `cizgi ${sinif}`); s.setAttribute('aria-hidden', 'true');
-  if (tur === 'tik') s.setAttribute('viewBox', '0 0 27 24');
+  if (tur === 'tik' || tur === 'carpi') s.setAttribute('viewBox', '0 0 27 24');
   else { s.setAttribute('width', w); s.setAttribute('height', h); }
   s.innerHTML = `<path d="${d}" pathLength="1"/>`;
   hedef.append(s);
