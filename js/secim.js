@@ -1,7 +1,7 @@
 // Oyun türü ve soru sayısı: oda kurarken, odada ve rövanştan önce aynı taşlarla seçilir
-import * as ses from './ses.js?v=40';
-import { $, $$, kayit, sakla, mesgul, pencere, titre } from './ortak.js?v=40';
-import { OZEL } from './ozel.js?v=40';
+import * as ses from './ses.js?v=41';
+import { $, $$, kayit, sakla, mesgul, pencere, titre } from './ortak.js?v=41';
+import { OZEL } from './ozel.js?v=41';
 
 const SIK = { ad: 'Şıklı', renk: '#141414', iz: '<path d="M2.500 2.500H10.700V10.700H2.500ZM13.300 13.300H21.500V21.500H13.300ZM2.500 13.300H10.700V21.500H2.500Z"/><path fill-rule="evenodd" d="M13.300 2.500H21.500V10.700H13.300ZM14.700 6.700L16.700 8.800L20.200 5L19.100 4L16.600 6.700L15.700 5.700Z"/>' };
 const ANLAT = { sik: 'Dört şık var, ilk bilen 10 puan yazar.', tahmin: 'Sayı yazarsın, en yakın olan 10 puan yazar.', oylama: 'Masadan birini seçersin, çoğunluğu tutturan yazar. En az 3 kişi.' };

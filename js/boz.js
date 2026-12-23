@@ -1,8 +1,8 @@
 // Boz hakkı: yazbozda rakip seçilir, sonraki soruda sen bilir o bilemezse son puanı kırmızı kalemle karalanır
-import { cagir } from './ag.js?v=40';
-import * as ses from './ses.js?v=40';
-import { $, $$, kacis, kayit, sakla, kanca, bildir, titre, sakin } from './ortak.js?v=40';
-import { ciz } from './kalem.js?v=40';
+import { cagir } from './ag.js?v=41';
+import * as ses from './ses.js?v=41';
+import { $, $$, kacis, kayit, sakla, kanca, bildir, titre, sakin } from './ortak.js?v=41';
+import { ciz } from './kalem.js?v=41';
 
 const oda = () => kanca.odada(), kisi = id => oda().oyuncular.find(o => o.id === id), adi = id => (id === oda().ben ? 'Sen' : kisi(id)?.ad ?? '');
 const siradaki = () => { const D = oda(); return D.durum === 'cevap' ? D.soru_no + 1 : D.soru_no; };
