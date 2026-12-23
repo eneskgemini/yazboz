@@ -1,7 +1,7 @@
 // Oyun sonunu ve günün sonucunu resim yapıp gruba gönderir
-import * as ses from './ses.js?v=34';
-import { halkaCiz, tikCiz, carpiCiz, duzCiz } from './kalem.js?v=34';
-import { $, bildir, pencere } from './ortak.js?v=34';
+import * as ses from './ses.js?v=35';
+import { halkaCiz, tikCiz, carpiCiz, duzCiz, karalaCiz } from './kalem.js?v=35';
+import { $, bildir, pencere } from './ortak.js?v=35';
 
 const W = 1080, H = 1350;
 const BASILI = 'Arial, "Helvetica Neue", Archivo, sans-serif', EL = 'Kalem, cursive', KIRMIZI = '#c4202b', KALEM = '#2446d8', SIYAH = '#161616';
@@ -52,6 +52,7 @@ export async function yazbozResmi(o) {
       const m = sol + s * (i + .5); if (i) cizgi(c, sol + s * i, bas, sol + s * i, y + h - 24);
       if (n > 5) yaz(c, k.ad, m + 13, bas + ad - 12, { f: `400 42px ${EL}`, h: 'left', en: ad - 22, aci: -90 }); else yaz(c, k.ad, m, bas + ad * .7, { f: `400 54px ${EL}`, en: s - 16 });
       k.puanlar.forEach((p, q) => yaz(c, p || '–', m + ((q * 29 + i * 17) % 11 - 5) * 1.6, bas + ad + sat * (q + .74), { f: `400 ${Math.min(58, sat * .82) | 0}px ${EL}`, aci: ((q * 37 + i * 53) % 9) - 4 }));
+      k.silinen?.forEach((v, q) => { if (!v) return; const b = Math.min(58, sat * .82), g = b * 1.5; kalem(c, karalaCiz(g, b * .9, q + 4), m + ((q * 29 + i * 17) % 11 - 5) * 1.6 - g / 2, bas + ad + sat * (q + .74) - b * .78, 1, KIRMIZI, 5); });
       kalem(c, duzCiz(s * .76, i + 3), m - s * .38, son - 2, 1, KALEM, 5); const g = yaz(c, k.t, m, son + 74, { f: `400 ${n > 5 ? 58 : 74}px ${EL}` });
       if (n > 1 && k.t === ust && ust !== dip) kalem(c, halkaCiz(g, 62, n > 5 ? 12 : 22, 5 + i), m - g / 2, son + 16, 1, KIRMIZI, 7);
     });

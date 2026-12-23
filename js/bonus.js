@@ -1,9 +1,9 @@
 // Günlük marka: yedi gün artan hediye. Alınmadıysa ana ekranda kendiliğinden açılır, sonra marka tuşundan bakılır
-import { cagir } from './ag.js?v=34';
-import * as ses from './ses.js?v=34';
-import { $, ekran, kayit, mesgul, pencere, sayi, kanca, sakin, titre } from './ortak.js?v=34';
-import { P, koy } from './kisi.js?v=34';
-import { TIK } from './resim.js?v=34';
+import { cagir } from './ag.js?v=35';
+import * as ses from './ses.js?v=35';
+import { $, ekran, kayit, mesgul, pencere, sayi, kanca, sakin, titre } from './ortak.js?v=35';
+import { P, koy } from './kisi.js?v=35';
+import { TIK } from './resim.js?v=35';
 
 let sorulan = null, zaman = 0;   // sorulan: bugün bir kez kendiliğinden açıldı, kapatan yeniden rahatsız edilmez
 // Açılıştaki kalem işini bitirmeden (ilk dokunuşu bekliyor olabilir) pencere açılmaz

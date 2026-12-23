@@ -25,11 +25,11 @@ function halkaYolu(w, h, r, pay) {
   return yumusat(p);
 }
 function karalamaYolu(w, h, r) {
-  // ileri geri, dar açılı karalama
-  const n = Math.max(6, Math.min(17, Math.round(w / 11))); let d = '';
+  // bastıra bastıra, sık ve dar açılı karalama; uçları sayının dışına taşar
+  const n = Math.max(12, Math.min(26, Math.round(w / 4))); let d = '';
   for (let i = 0; i <= n; i++) {
-    const x = (i / n) * (w + 2) + (i % 2 ? 9 : -5) + r() * 4, y = i % 2 ? h * (.16 + r() * .12) : h * (.76 + r() * .12);
-    d += i ? `Q${n1(x + (i % 2 ? -7 : 5))} ${n1(h * (.45 + r() * .1))} ${n1(x)} ${n1(y)}` : `M${n1(x)} ${n1(y)}`;
+    const u = i / n, x = u * w + (i % 2 ? 5 : -4) + (r() - .5) * 5, y = i % 2 ? h * (-.16 + r() * .22) : h * (.86 + r() * .24);
+    d += i ? `Q${n1(x + (i % 2 ? -5 : 4))} ${n1(h * (.4 + r() * .2))} ${n1(x)} ${n1(y)}` : `M${n1(x)} ${n1(y)}`;
   }
   return d;
 }
@@ -40,14 +40,14 @@ function duzYolu(w, h, r) {
 const carpiYolu = r => `M${n1(4 + r() * 2)} ${n1(3 + r() * 2)}C10 9 16 15 ${n1(22 + r() * 2)} ${n1(20 + r() * 2)}M${n1(22 + r() * 2)} ${n1(2.5 + r() * 2)}C17 8 10 15 ${n1(3.5 + r() * 2)} ${n1(21 + r() * 2)}`;
 const tikYolu = () => 'M3 13.5C5 15 7.500 18.500 9.200 21.500C12 14.500 17 7 24.500 2.500';
 
-export const halkaCiz = (w, h, pay, tohum) => halkaYolu(w, h, rastgele(tohum), pay), carpiCiz = tohum => carpiYolu(rastgele(tohum)), tikCiz = tikYolu, duzCiz = (w, tohum) => duzYolu(w, 6, rastgele(tohum));
+export const halkaCiz = (w, h, pay, tohum) => halkaYolu(w, h, rastgele(tohum), pay), carpiCiz = tohum => carpiYolu(rastgele(tohum)), tikCiz = tikYolu, karalaCiz = (w, h, tohum) => karalamaYolu(w, h, rastgele(tohum)), duzCiz = (w, tohum) => duzYolu(w, 6, rastgele(tohum));
 export function ciz(hedef, tur, { sinif = '', pay = 5, tohum = 1, sure = 420, gecikme = 0, canli = true } = {}) {
   const w = hedef.offsetWidth, h = hedef.offsetHeight, r = rastgele(tohum * 7919 + w);
-  const d = tur === 'halka' ? halkaYolu(w, h, r, pay) : tur === 'karala' ? karalamaYolu(w, h, r) : tur === 'duz' ? duzYolu(w, h, r) : tur === 'carpi' ? carpiYolu(r) : tikYolu();
+  const d = tur === 'halka' ? halkaYolu(w, h, r, pay) : tur === 'karala' ? karalamaYolu(w + pay * 2, h, r) : tur === 'duz' ? duzYolu(w, h, r) : tur === 'carpi' ? carpiYolu(r) : tikYolu();
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   s.setAttribute('class', `cizgi ${sinif}`); s.setAttribute('aria-hidden', 'true');
   if (tur === 'tik' || tur === 'carpi') s.setAttribute('viewBox', '0 0 27 24');
-  else { s.setAttribute('width', w); s.setAttribute('height', h); }
+  else { s.setAttribute('width', w); s.setAttribute('height', h); if (tur === 'karala') s.style.left = `${-pay}px`; }
   s.innerHTML = `<path d="${d}" pathLength="1"/>`;
   hedef.append(s);
   if (canli && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
