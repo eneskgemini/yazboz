@@ -1,7 +1,7 @@
 // Fırlatma: elindeki eşyayı seç, birinin bardağına (yazbozda sütununa) dokun, uçup çarpsın
-import { cagir, simdi } from './ag.js?v=28';
-import * as ses from './ses.js?v=28';
-import { ekran, $, kacis, kayit, sakla, bildir, kanca, sakin, titre } from './ortak.js?v=28';
+import { cagir, simdi } from './ag.js?v=29';
+import * as ses from './ses.js?v=29';
+import { ekran, $, kacis, kayit, sakla, bildir, kanca, sakin, titre } from './ortak.js?v=29';
 
 const ESYA = [null, ['domates', 'Domates'], ['yumurta', 'Yumurta'], ['terlik', 'Terlik'], ['kasik', 'Kaşık'], ['gul', 'Gül']];
 const resim = a => `gorsel/at-${a}.webp`;

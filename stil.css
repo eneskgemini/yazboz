@@ -416,9 +416,10 @@ button.sik:active { translate: 0 4px; }
 @media (max-height: 655px) { .kalaba .kackisi span { display: none; } }
 
 /* günün 5 sorusu: duvar takvimi */
-.coin { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 4px; border-radius: 18px; background: rgb(5 42 27 / .5); box-shadow: inset 0 1.5px 3px rgb(2 20 12 / .7), 0 1px 0 rgb(255 255 255 / .12); color: #fff; } .coin img { width: 34px; height: 34px; margin: -1px 0 -1px -1px; } .coin b { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
-.coin.artar img { animation: coindon .5s ease-in-out 2; } @keyframes coindon { 50% { transform: scaleX(.12); filter: brightness(1.5); } }
-.tepe .coin { margin: 0 auto 0 10px; } .kafa2 .coin { margin-top: 6px; }
+.marka { display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 13px 3px 4px; color: #1c1a16; background: linear-gradient(#fffefb, #f5f1e6); border-radius: 9px; box-shadow: inset 0 -4px 0 #d6ccb0, 0 3px 7px rgb(2 24 14 / .55); }
+.marka img { width: 57px; height: auto; margin: -7px -1px -2px -1px; } .marka b { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.marka.artar img { animation: markahop .42s ease-out 3; } .marka.hop img { animation: markahop .42s ease-out; } @keyframes markahop { 35% { transform: translateY(-7px) rotate(-5deg); } 70% { transform: translateY(1px); } }
+.tepe .marka { margin: 0 auto 0 9px; } .kafa2 .marka { height: 38px; margin-top: 9px; } .kafa2 .marka img { width: 49px; }
 .gundugme { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px 3px 7px; position: relative; color: #1c1a16; background: linear-gradient(#fffefb, #f5f1e6); border-radius: 9px; box-shadow: inset 0 -4px 0 #d6ccb0, 0 3px 7px rgb(2 24 14 / .55); text-align: left; }
 .gundugme i { width: 33px; height: 33px; padding-top: 8px; display: grid; place-items: center; font: 800 18px/1 var(--basili); color: #161616; background: linear-gradient(#b01e2a 0 8px, #fff 8px); border-radius: 3px; box-shadow: 0 0 0 1px rgb(22 22 22 / .35), 0 2px 0 #cfcab8, 0 3px 0 1px rgb(22 22 22 / .3); }
 .gundugme span { display: block; font-size: 13px; line-height: 1.1; font-weight: 600; } .gundugme b { display: block; font-size: 15.500px; font-weight: 800; white-space: nowrap; }
@@ -452,5 +453,5 @@ button.sik:active { translate: 0 4px; }
 .adhata { min-height: 22px; margin-top: 4px; font-size: 15px; font-weight: 700; color: #b01722; } .fiskagit #gdugme { margin: 6px 0 10px; }
 .onizle + .ana { margin-top: 12px; } .onizle ~ .ikili { margin-top: 12px; } .ikili > :only-child { grid-column: 1 / -1; }
 .onizle { display: block; width: auto; max-width: 100%; max-height: 52dvh; margin: 0 auto 4px; border-radius: 4px; box-shadow: 0 3px 9px rgb(0 14 8 / .5); } a.ana, a.ikinci { display: grid; place-items: center; text-decoration: none; }
-@media (max-height: 720px) { .kafa2 h1 { font-size: 22px; } .kafa2 p { font-size: 15px; margin-top: 2px; } .kalabalik .kim { height: 66px; } .kafa2 .coin { height: 28px; margin-top: 3px; padding-right: 10px; } .kafa2 .coin img { width: 27px; height: 27px; } .kafa2 .coin b { font-size: 15px; } }
+@media (max-height: 720px) { .kafa2 h1 { font-size: 22px; } .kafa2 p { font-size: 15px; margin-top: 2px; } .kalabalik .kim { height: 66px; } .kafa2 .marka { height: 30px; margin-top: 7px; padding-right: 10px; } .kafa2 .marka img { width: 40px; margin-top: -6px; } .kafa2 .marka b { font-size: 15px; } }
 @media (max-height: 720px) { .s_gun:not(.sade) { & .karton { width: min(290px, 100%); padding: 0 13px 14px; } & .karton h1 { padding: 6px 0; font-size: 17px; } & .tyaprak { padding: 17px 12px 9px; } & .tust { padding-bottom: 4px; font-size: 13px; } & .tust b { font-size: 18px; } & .tgun { font-size: 66px; } & .tad { font-size: 16px; } & .tkutu { margin-top: 5px; } & .tkutu li { width: 29px; height: 29px; } & .tkutu .cizgi { width: 31px; height: 31px; } & .tkutu .olmadi .cizgi { width: 25px; height: 25px; } & .tnot { top: 48px; font-size: 30px; } & .gunluk { margin-top: 20px; } } }

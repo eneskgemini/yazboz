@@ -1,7 +1,7 @@
 // Oyun sonunu ve günün sonucunu resim yapıp gruba gönderir
-import * as ses from './ses.js?v=28';
-import { halkaCiz, tikCiz, carpiCiz, duzCiz } from './kalem.js?v=28';
-import { $, bildir, pencere } from './ortak.js?v=28';
+import * as ses from './ses.js?v=29';
+import { halkaCiz, tikCiz, carpiCiz, duzCiz } from './kalem.js?v=29';
+import { $, bildir, pencere } from './ortak.js?v=29';
 
 const W = 1080, H = 1350;
 const BASILI = 'Arial, "Helvetica Neue", Archivo, sans-serif', EL = 'Kalem, cursive', KIRMIZI = '#c4202b', KALEM = '#2446d8', SIYAH = '#161616';

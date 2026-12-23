@@ -1,11 +1,11 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=28';
-import { GOOGLE } from './ayar.js?v=28';
-import * as ses from './ses.js?v=28';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=28';
-import { ROZET, kapak } from './rozet.js?v=28';
-import { sesSimge } from './resim.js?v=28';
-import { itmeAc } from './itme.js?v=28';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=29';
+import { GOOGLE } from './ayar.js?v=29';
+import * as ses from './ses.js?v=29';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=29';
+import { ROZET, kapak } from './rozet.js?v=29';
+import { sesSimge } from './resim.js?v=29';
+import { itmeAc } from './itme.js?v=29';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
@@ -27,7 +27,7 @@ function koy(j, benOdedim) {
       else if (iste) { bildir(`${iste.ad} çayını istiyor.`); ses.cin(1); } else if (silen && !benOdedim) { bildir(`${silen.ad} çay borcunu defterden sildi.`); ses.onay(); }
     }
   }
-  kanca.taze?.(); coinTaze();
+  kanca.taze?.(); markaTaze();
 }
 export async function yenile() {
   if (!kayit.profil) return;
@@ -153,26 +153,27 @@ export const menuBagla = () => { const m = $('.menu'); if (m) m.dataset.y = menu
 }); };
 // Sayılar değişmediyse menüye dokunma, yoksa süren animasyon yarıda kalır
 export function menuTaze(aktif) { const m = $('.menu'), y = menu(aktif); if (!m || m.dataset.y === y) return; const gizli = m.classList.contains('gizli'); m.outerHTML = y; menuBagla(); $('.menu').classList.toggle('gizli', gizli); }
-// Çayın yanında coin bakiyesi. Bakiye artmışsa eski sayıdan yenisine doğru sayar
-const coinYazi = () => `<span class="coin" role="img" aria-label="${sayi(P.ben.coin)} coin"><img src="gorsel/coin.webp" alt="" draggable="false"><b>${sayi(P.ben.coin)}</b></span>`;
-function coinTaze() {
-  const k = $('.tepe .coin'); if (!P || !k) return; const b = $('b', k), son = P.ben.coin, bas = kayit.coin?.id === P.ben.id ? kayit.coin.n : son;
+// Çayın yanında marka bakiyesi (sunucudaki adı coin). Bakiye artmışsa eski sayıdan yenisine doğru sayar
+const markaSayi = n => (n < 1e6 ? sayi(n) : `${(Math.floor(n / 1e5) / 10).toLocaleString('tr-TR')} Mn`);
+const markaDugme = () => `<button class="marka" aria-label="${sayi(P.ben.coin)} marka"><img src="gorsel/marka.webp" alt="" draggable="false"><b>${markaSayi(P.ben.coin)}</b></button>`;
+function markaTaze() {
+  const k = $('.tepe .marka'); if (!P || !k) return; const b = $('b', k), son = P.ben.coin, bas = kayit.coin?.id === P.ben.id ? kayit.coin.n : son;
   const bitir = () => { if (kayit.coin?.id !== P.ben.id || kayit.coin.n !== son) { kayit.coin = { id: P.ben.id, n: son }; sakla(); } };
-  k.setAttribute('aria-label', `${sayi(son)} coin`); if (k.dataset.son === String(son)) return; k.dataset.son = son;
-  if (son <= bas || sakin()) { b.textContent = sayi(son); return bitir(); }
-  k.classList.add('artar'); b.textContent = sayi(bas); const t0 = performance.now() + 350, sure = Math.min(1100, 300 + (son - bas) * 12);
+  k.setAttribute('aria-label', `${sayi(son)} marka`); if (k.dataset.son === String(son)) return; k.dataset.son = son;
+  if (son <= bas || sakin()) { b.textContent = markaSayi(son); return bitir(); }
+  k.classList.add('artar'); b.textContent = markaSayi(bas); const t0 = performance.now() + 350, sure = Math.min(1100, 300 + (son - bas) * 12);
   const adim = t => {
-    if (!b.isConnected || k.dataset.son !== String(son)) return; const u = Math.max(0, Math.min(1, (t - t0) / sure)); b.textContent = sayi(Math.round(bas + (son - bas) * (1 - (1 - u) ** 3)));
+    if (!b.isConnected || k.dataset.son !== String(son)) return; const u = Math.max(0, Math.min(1, (t - t0) / sure)); b.textContent = markaSayi(Math.round(bas + (son - bas) * (1 - (1 - u) ** 3)));
     if (u < 1) return requestAnimationFrame(adim); k.classList.remove('artar'); bitir(); ses.cin(2);
   };
   requestAnimationFrame(adim);
 }
-export const tepe = () => `<header class="tepe">${enerjiDugme()}${P ? coinYazi() : ''}<button class="yuvarlak" id="ses" aria-label="Ses" aria-pressed="${ses.sesAcik()}">${sesSimge(ses.sesAcik())}</button></header>`;
+export const tepe = () => `<header class="tepe">${enerjiDugme()}${P ? markaDugme() : ''}<button class="yuvarlak" id="ses" aria-label="Ses" aria-pressed="${ses.sesAcik()}">${sesSimge(ses.sesAcik())}</button></header>`;
 // Günün takvimi ana sayfadaki kâğıdın köşesinde durur: oynanmadıysa kırmızı noktalı
 export const gunDugme = () => { const g = P?.gunluk, n = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric' }).format(new Date(simdi())); return `<button class="gundugme${g?.bitti ? '' : ' bekler'}" aria-label="Günün 5 sorusu${g?.bitti ? `, ${g.dogru} doğru` : ''}"><i>${n}</i><span>${g?.bitti ? `Bugün<b>${g.dogru}/5</b>` : 'Günün<b>5 sorusu</b>'}</span></button>`; };
 export function tepeBagla() {
   dolumYaz();
-  coinTaze(); const e = $('.enerji'), g = $('.gundugme'); if (e) e.onclick = () => enerjiAc(); if (g) g.onclick = () => { ses.uyan(); ses.dokun(true); kanca.sekme('gun'); };
+  markaTaze(); const e = $('.enerji'), g = $('.gundugme'); const mk = $('.tepe .marka'); if (e) e.onclick = () => enerjiAc(); if (mk) mk.onclick = () => { ses.uyan(); ses.tas(.7); setTimeout(() => ses.tas(.5), 90); mk.classList.remove('hop'); void mk.offsetWidth; mk.classList.add('hop'); }; if (g) g.onclick = () => { ses.uyan(); ses.dokun(true); kanca.sekme('gun'); };
   const s = $('#ses'); s.onclick = () => { ses.sesDegistir(); s.innerHTML = sesSimge(ses.sesAcik()); s.setAttribute('aria-pressed', ses.sesAcik()); };
 }
 // Sayfa: yazboz kâğıdı üstünde başlık + içerik. Girilmemişse önce hesap sorar.

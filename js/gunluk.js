@@ -1,11 +1,11 @@
 // Günün 5 sorusu: duvar takvimi, sonuç ve arkadaşların tablosu
-import { cagir, simdi } from './ag.js?v=28';
-import * as ses from './ses.js?v=28';
-import { ciz } from './kalem.js?v=28';
-import { $, $$, ekran, kacis, kayit, sakla, mesgul, bildir, kanca, sakin, titre, sayi } from './ortak.js?v=28';
-import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, yenile, yuz, yuzleriDoldur } from './kisi.js?v=28';
-import { gonderResim, gunResmi, resimHazirla } from './paylasim.js?v=28';
-import { itmeHal, itmeAc } from './itme.js?v=28';
+import { cagir, simdi } from './ag.js?v=29';
+import * as ses from './ses.js?v=29';
+import { ciz } from './kalem.js?v=29';
+import { $, $$, ekran, kacis, kayit, sakla, mesgul, bildir, kanca, sakin, titre, sayi } from './ortak.js?v=29';
+import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, yenile, yuz, yuzleriDoldur } from './kisi.js?v=29';
+import { gonderResim, gunResmi, resimHazirla } from './paylasim.js?v=29';
+import { itmeHal, itmeAc } from './itme.js?v=29';
 
 export const BUGUN = 'Europe/Istanbul';
 export function gunParca(t = simdi()) {
