@@ -81,9 +81,8 @@ noscript { display: block; padding: 24px; color: #fff; }
 .menu.gizli { translate: 0 110%; }
 .menu button { position: relative; display: grid; justify-items: center; align-content: end; gap: 3px; min-height: 52px; color: #ece3cc; font-size: 12.5px; font-weight: 600; }
 .menu svg { width: 25px; fill: currentColor; } .menu [aria-current] { color: #fff; } .menu [aria-current] svg { fill: #ffd98f; }
-.menu .menutas svg { width: 22px; fill: var(--kirmizi); } .menu [aria-current] .menutas svg { fill: #fff; }
-.menutas { width: 50px; height: 39px; margin-top: -20px; display: grid; place-items: center; background: linear-gradient(#fffefb, #f5f1e6); border-radius: 8px; box-shadow: inset 0 -4px 0 #d6ccb0, 0 1px 0 #a99e80, 0 4px 8px rgb(0 0 0 / .5); }
-[aria-current] .menutas { width: 68px; background: linear-gradient(#3fae62, #1f8443); box-shadow: inset 0 1.5px 0 #8fdca4, inset 0 -3px 0 #14632f, 0 2px 0 #0e4722, 0 4px 9px rgb(0 0 0 / .55); }
+.menu .menutas svg { width: 22px; fill: #fff; }
+.menutas { width: 68px; height: 39px; margin-top: -20px; display: grid; place-items: center; border-radius: 8px; background: linear-gradient(#3fae62, #1f8443); box-shadow: inset 0 1.5px 0 #8fdca4, inset 0 -3px 0 #14632f, 0 2px 0 #0e4722, 0 4px 9px rgb(0 0 0 / .55); }
 .menu b { position: absolute; top: 0; left: calc(50% + 6px); min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; background: var(--kirmizi); color: #fff; font-size: 13px; font-weight: 800; border-radius: 10px; }
 
 /* sayfalar: sıralama, arkadaşlar, bildirimler, profil */

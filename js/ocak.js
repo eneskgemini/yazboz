@@ -1,9 +1,9 @@
 // Çay ocağı: markayla içecek, bardak, tabak ve fırlatmalık. Alınmamış olan önce denenir, sonra alınır
-import { cagir } from './ag.js?v=30';
-import * as ses from './ses.js?v=30';
-import { $, $$, ekran, kacis, kayit, sakla, mesgul, bildir, pencere, sayi, kanca, sakin, titre } from './ortak.js?v=30';
-import { P, cagirP, menu, menuBagla, tepe, tepeBagla, yuz, yuzleriDoldur, gorCoz, TABAK, ICECEK } from './kisi.js?v=30';
-import { ESYA, resim, atDene } from './at.js?v=30';
+import { cagir } from './ag.js?v=31';
+import * as ses from './ses.js?v=31';
+import { $, $$, ekran, kacis, kayit, sakla, mesgul, bildir, pencere, sayi, kanca, sakin, titre } from './ortak.js?v=31';
+import { P, cagirP, menu, menuBagla, tepe, tepeBagla, yuz, yuzleriDoldur, gorCoz, TABAK, ICECEK } from './kisi.js?v=31';
+import { ESYA, resim, atDene } from './at.js?v=31';
 
 let L = null, sekme = 'bardak', dene = null, secili = null;   // dene: ekrandaki örnek; secili: denenen ama daha alınmamış eşya
 export const dukkanYukle = () => (L ? Promise.resolve(L) : cagir('dukkan', {}, 1).then(l => (L = l)));
