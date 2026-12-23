@@ -1,8 +1,8 @@
 // Fırlatma: elindeki eşyayı seç, birinin bardağına (yazbozda sütununa) dokun, uçup çarpsın
-import { cagir, simdi } from './ag.js?v=36';
-import * as ses from './ses.js?v=36';
-import { P } from './kisi.js?v=36';
-import { ekran, $, kacis, kayit, sakla, bildir, kanca, sakin, titre } from './ortak.js?v=36';
+import { cagir, simdi } from './ag.js?v=37';
+import * as ses from './ses.js?v=37';
+import { P } from './kisi.js?v=37';
+import { ekran, $, kacis, kayit, sakla, bildir, kanca, sakin, titre } from './ortak.js?v=37';
 
 // tip: vicik (patlar, izi kalır), sek (sekip düşer), gul. don: uçarken kaç tur döner
 export const ESYA = [null, { a: 'domates', ad: 'Domates', don: 1.1, tip: 'vicik', iz: 'dizi' }, { a: 'yumurta', ad: 'Yumurta', don: 1.35, tip: 'vicik', iz: 'yizi' }, { a: 'terlik', ad: 'Terlik', don: 2.2, tip: 'sek' }, { a: 'kasik', ad: 'Kaşık', don: 2.6, tip: 'sek' }, { a: 'gul', ad: 'Gül', don: .12, tip: 'gul', iz: 'gul' },

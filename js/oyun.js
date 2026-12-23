@@ -1,21 +1,21 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=36';
-import * as ses from './ses.js?v=36';
-import { ciz } from './kalem.js?v=36';
-import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=36';
-import { LAFLAR, lafSec } from './laf.js?v=36';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=36';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=36';
-import { anaEkran, davet, dostIste } from './acilis.js?v=36';
-import { rozetGoster, konuIz } from './rozet.js?v=36';
-import { editorEkran, editorLink } from './editor.js?v=36';
-import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=36';
-import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=36';
-import { ocakEkran, ocakTaze, dukkanYukle } from './ocak.js?v=36';
-import { itmeTazele } from './itme.js?v=36';
-import { ozel, ozelAlan, ozelBagla, ozelTaze, soruIz } from './ozel.js?v=36';
-import { silinen, yeniSilinen, seritler, ikiKat, bozTus, bozBagla, bozTaze, karalaYeni } from './boz.js?v=36';
-import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=36';
-import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=36';
+import { cagir, dinle, birak, simdi } from './ag.js?v=37';
+import * as ses from './ses.js?v=37';
+import { ciz } from './kalem.js?v=37';
+import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=37';
+import { LAFLAR, lafSec } from './laf.js?v=37';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=37';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=37';
+import { anaEkran, davet, dostIste } from './acilis.js?v=37';
+import { rozetGoster, konuIz } from './rozet.js?v=37';
+import { editorEkran, editorLink } from './editor.js?v=37';
+import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=37';
+import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=37';
+import { ocakEkran, ocakTaze, dukkanYukle } from './ocak.js?v=37';
+import { itmeTazele } from './itme.js?v=37';
+import { ozel, ozelAlan, ozelBagla, ozelTaze, soruIz } from './ozel.js?v=37';
+import { silinen, yeniSilinen, seritler, ikiKat, bozTus, bozBagla, bozTaze, karalaYeni } from './boz.js?v=37';
+import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=37';
+import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=37';
 
 const BASLIK = 3400, defterSure = () => (D.bozulan ? (yeniSilinen().length ? 6700 : 5100) : 4300);   // yazbozun ekranda kalması; BASLIK: sunucunun soru öncesi beklemesi (ms)
 

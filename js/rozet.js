@@ -1,4 +1,4 @@
-import { kacis } from './ortak.js?v=36';
+import { kacis } from './ortak.js?v=37';
 // Rozetler gazoz kapağı: renkli kapak görseli + üstüne basılı işaret
 export const ROZET = {
   jet:          ['Sıcak Sıcak', 'Bir soruyu ilk 3 saniyede bil.', 'kirmizi', '<path d="M12 2.500C13 6 17.500 8 17.500 13.500A5.500 5.500 0 0 1 6.500 13.500C6.500 11 7.800 9.600 8.600 8.200C9.200 9.700 10 10.300 10.700 10.400C10.300 7.500 10.800 4.700 12 2.500Z"/>'],
