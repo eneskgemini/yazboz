@@ -2,6 +2,8 @@
 @font-face { font-family: Archivo; src: url(yazi/archivo-ext.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+100-130, U+141-151, U+154-17E, U+1E9E; }
 @font-face { font-family: Eski; src: url(yazi/eski.woff2) format("woff2"); font-display: swap; unicode-range: U+30-39; }
 @font-face { font-family: Eski; src: url(yazi/eski-no.woff2) format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+2116; }
+@font-face { font-family: Levha; src: url(yazi/levha.woff2) format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+20-7E, U+A0-FF, U+131, U+2013, U+2019; }
+@font-face { font-family: Levha; src: url(yazi/levha-ext.woff2) format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+100-130, U+141-17E; }
 @font-face { font-family: Kalem; src: url(yazi/mynerve.woff2) format("woff2"); font-display: swap; unicode-range: U+20-7E, U+A0-FF, U+131, U+2013, U+2019, U+2212; }
 @font-face { font-family: Kalem; src: url(yazi/mynerve-ext.woff2) format("woff2"); font-display: swap; unicode-range: U+100-130, U+141-17E; }
 
@@ -517,3 +519,36 @@ button.sik:active { translate: 0 4px; }
 .oylar .benim { translate: 0 -4px; } .oylar.yazildi .oy:not(.benim), .oylar.acildi .oy:not(.dogru) { filter: brightness(.76) sepia(.2); } .oylar.acildi .oy, .oylar.yazildi .oy { cursor: default; } .oy.dogru { color: #fff; background: linear-gradient(#37a55c, #1f8443); box-shadow: inset 0 -6px 0 #14602f, 0 2px 2px rgb(20 6 0 / .5), 0 7px 12px rgb(2 24 14 / .55); } .oy.dogru em { color: #fff; } .oy.dogru > s { color: #14602f; background: #fff; } .oy.dogru .halka path { stroke: #fff; }
 .tursec { margin: 0 var(--yan) 14px; } .sayiyaz { display: flex; gap: 12px; margin: 14px 12px 8px; } .sayiyaz label { flex: 1; min-width: 0; color: #fff; font-size: 16px; font-weight: 700; } .sayiyaz input { display: block; width: 100%; height: 54px; margin-top: 6px; padding: 0 14px; font: 400 30px/1 Kalem, cursive; color: var(--murekkep); background: linear-gradient(100deg, #f1f0e8, #e5e3d6); border-radius: 3px; box-shadow: 0 2px 0 #aeac9d, 0 5px 10px rgb(2 24 14 / .5); user-select: text; -webkit-user-select: text; } .sayiyaz input::placeholder { color: #8d897a; opacity: 1; }
 .sekmeler.tursec { border-color: rgb(255 255 255 / .8); } .tursec button { color: #fff; border-color: rgb(255 255 255 / .8); } .tursec [aria-selected=true] { color: #14245f; background: #fff; }
+
+/* sabit masa */
+.masam { position: relative; z-index: 2; flex: none; display: flex; align-items: center; justify-content: center; gap: 2px; margin: 4px 8px -13px; pointer-events: none; } .masam > * { pointer-events: auto; }
+.tepe:has(.ocakac) + .masam { margin-top: 13px; } @media (max-height: 700px) { .tepe:has(.ocakac) + .masam { margin-top: 8px; } }
+.kagitalt .not { position: absolute; right: 8px; bottom: calc(100% + 9px); } @media (max-height: 700px) { .kagitalt .not { display: none; } }
+.levha { position: relative; flex: none; display: block; width: min(296px, 76vw); } .levha img { display: block; width: 100%; height: auto; } .levha:active img { translate: 0 1px; }
+.oyma { position: absolute; left: 11%; right: 11%; top: 7%; height: 60%; display: grid; align-content: center; justify-items: center; text-align: center; font: 700 25px/1.12 Levha, Georgia, serif; color: #3b2407; text-shadow: 0 1px 0 rgb(255 240 184 / .75), 0 -1px 0 rgb(60 34 4 / .35); }
+.oyma small { font-size: 13px; line-height: 1.1; margin-bottom: 3px; } .oyma b { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; font-weight: 700; }
+.oyma input { width: 100%; height: 37px; font: 700 21px/1 Levha, Georgia, serif; text-align: center; color: #3b2407; border-bottom: 1.5px solid rgb(59 36 7 / .55); outline: none; user-select: text; -webkit-user-select: text; text-shadow: inherit; } .oyma input::placeholder { color: rgb(59 36 7 / .62); }
+.yanok { flex: none; width: 38px; height: 62px; display: grid; place-items: center; color: #fff; } .yanok svg { width: 25px; } .yanok:active { translate: 0 2px; }
+.haftalik { margin: 0 14px 20px; padding: 24px 14px 11px; rotate: none; }
+.haftalik header p { font: 600 17px/1 var(--basili); } .haftalik .bilgi { align-items: center; min-height: 27px; margin: 6px 0 5px; line-height: 1.2; } .haftalik .bilgi b { font: 600 15px/1.2 Archivo, sans-serif; } .haftalik .songece { color: #b01722; font-weight: 800; }
+.alti { padding: 8px 0 8px 14px; margin: -8px 0; font: 600 15px/1.2 Archivo, sans-serif; text-decoration: underline 1.5px; text-underline-offset: 3px; color: #161616; }
+.haftalik .cizelge { grid-template-columns: 39px repeat(var(--n), minmax(0, 1fr)); }
+.gunad { min-height: 0; display: flex; flex-direction: column; } .gunad .kim, .gunad .derece { flex: none; } .gunad ol { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); padding-top: 5px; } .gunad li { display: grid; align-items: center; padding-left: 3px; font: 400 14.500px/1 var(--basili); } .gunad::after { content: ""; flex: none; height: clamp(40px, 7vh, 52px); }
+.haftalik .sut { border-left: 1.5px solid #161616; } .haftalik .toplam { height: clamp(40px, 7vh, 52px); font-size: clamp(25px, 4.4vh, 33px); margin: 0 9%; }
+.haftalik li.bugun { background: rgb(255 224 92 / .5); font-weight: 700; } .haftalik .sut li { font-size: clamp(12px, 11.5cqh, 24px); }
+.haftalik.kalabalik .kim { height: 72px; } .haftalik.kalabalik .toplam { font-size: 21px; margin: 0 2px; } .haftalik.tikis .toplam { font-size: 16.500px; } .haftalik.kalabalik .sut li { font-size: clamp(12px, 11cqh, 19px); }
+.dipyazi { margin: 5px 0 0; padding-top: 6px; border-top: 1.5px solid #161616; text-align: center; font-size: 19px; line-height: 1.12; text-wrap: balance; }
+.s_sabit .altus { padding-bottom: 24px; } .s_sabit .ikili { margin-top: 0; }
+.oturyer { display: grid; grid-template-columns: 1fr 62px; gap: 10px; } .oturyer .ikinci { display: grid; place-items: center; padding: 0 0 5px; } .oturyer svg { width: 28px; fill: #1c1a16; } #otur small { display: block; margin-top: 1px; font-size: 14px; font-weight: 600; font-stretch: 100%; }
+.masadugme { min-width: 0; padding-left: 6px; } .masadugme img { flex: none; width: 54px; height: auto; margin: 2px -1px 0 -2px; } .masadugme span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } @media (max-width: 379px) { .kagitalt .gundugme { padding-right: 9px; } .masadugme img { width: 46px; } }
+.masadugme b { overflow: hidden; text-overflow: ellipsis; }
+.haftapen { width: min(430px, calc(100vw - 12px)); } .haftapen .deric { padding: 26px 15px 22px; display: flex; flex-direction: column; align-items: center; height: min(600px, 82dvh); } .haftapen .levha { width: 236px; margin-bottom: -12px; z-index: 2; } .haftapen .haftalik { align-self: stretch; margin: 0 0 6px; text-align: left; color: #161616; } .haftapen .haftalik h2 { font-size: 23px; text-shadow: none; text-align: left; margin: 0; }
+.masapen .ikinci + .ikinci { margin-top: 9px; }
+@media (max-height: 750px) {
+  .levha { width: 210px; } .oyma small { font-size: 10.5px; margin-bottom: 1px; } .oyma input { height: 27px; font-size: 16px; } .masam { margin-bottom: -10px; } .yanok { height: 50px; }
+  .haftalik { margin-bottom: 15px; padding: 17px 12px 8px; } .haftalik h2 { font-size: 21px; } .haftalik header p { font-size: 15px; } .haftalik .bilgi { min-height: 21px; margin: 3px 0; } .haftalik .bilgi b, .alti { font-size: 14px; }
+  .haftalik .derece { display: none; } .haftalik .kim { height: 29px; } .haftalik.kalabalik .kim { height: 60px; } .haftalik .toplam, .gunad::after { height: 35px; } .haftalik .toplam { font-size: 23px; } .gunad li { font-size: 13px; } .dipyazi { margin-top: 3px; padding-top: 4px; font-size: 16.5px; }
+  .s_sabit .altus { padding-bottom: 17px; } .s_sabit .altus > .ana, .s_sabit .altus .ikinci, .oturyer .ana { min-height: 52px; } .haftapen .haftalik h2 { font-size: 20px; } .haftapen .levha { width: 190px; }
+}
+@media (max-height: 590px) { .levha { width: 160px; } .oyma small { display: none; } .haftalik { padding-top: 13px; } .haftalik .bilgi { min-height: 18px; margin: 1px 0; } .haftalik.kalabalik .kim { height: 48px; } .tepe:has(.ocakac) + .masam { margin-top: 3px; } }
+@media (max-width: 379px) { .masadugme span { font-size: 12px; } .masadugme b { font-size: 14.500px; } }

@@ -1,14 +1,15 @@
 // Açılış: kalem YAZBOZ'u çizer, BOZ'un üstünü karalar, ıstakaya O-Y-N-A taşları dizilir
-import { cagir } from './ag.js?v=37';
-import * as ses from './ses.js?v=37';
-import { $, $$, ekran, kayit, mesgul, hata, bildir, pencere, kanca, sakin, titre } from './ortak.js?v=37';
-import { bonusSor } from './bonus.js?v=37';
-import { P, cagirP, gunDugme, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=37';
-import { BASLIK } from './baslik.js?v=37';
-import { hane, kodIstaka } from './resim.js?v=37';
+import { cagir } from './ag.js?v=38';
+import * as ses from './ses.js?v=38';
+import { $, $$, ekran, kayit, mesgul, hata, bildir, pencere, kanca, sakin, titre } from './ortak.js?v=38';
+import { bonusSor } from './bonus.js?v=38';
+import { P, cagirP, gunDugme, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=38';
+import { sabitDugme } from './sabit.js?v=38';
+import { BASLIK } from './baslik.js?v=38';
+import { hane, kodIstaka } from './resim.js?v=38';
 
 const sor = new URLSearchParams(location.search);
-export const davet = { oda: (sor.get('masa') || '').replace(/[^1-9]/g, '').slice(0, 4), dost: (sor.get('dost') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 6), editor: (sor.get('editor') || '').slice(0, 60), ac: sor.get('ac') || '' };
+export const davet = { oda: (sor.get('masa') || '').replace(/[^1-9]/g, '').slice(0, 4), dost: (sor.get('dost') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 6), editor: (sor.get('editor') || '').slice(0, 60), sabit: (sor.get('sabit') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 6), ac: sor.get('ac') || '' };
 let cizildi = false, durdur = null, karalama = false;   // karalama: kırmızı kalem şu an çalışıyor
 
 const HARF = BASLIK.harf.length;
@@ -80,10 +81,10 @@ function tasSesleri(dusuyor) {
   }, bas + 3 * 130 + (dusuyor ? 260 : 420));
 }
 export function anaEkran(tekrar) {
-  if (tekrar && $('.baslik')) { const e = $('.tepe'); if (e) { e.outerHTML = tepe(); $('.gundugme').outerHTML = gunDugme(); tepeBagla(); } menuTaze('ana'); return bonusSor(davet.oda); }
+  if (tekrar && $('.baslik')) { const e = $('.tepe'); if (e) { e.outerHTML = tepe(); $('.gundugme').outerHTML = gunDugme(); $('.masadugme').outerHTML = sabitDugme(); tepeBagla(); } menuTaze('ana'); return bonusSor(davet.oda); }
   ekran.innerHTML = `${tepe()}
   <section class="sayfa1"><div class="kagit1"><header aria-hidden="true"><p>№<span>00001</span></p></header><div class="cizgiler" aria-hidden="true"><i></i><i></i><i></i></div>
-    ${baslikSvg()}<div class="kagitalt">${gunDugme()}<p class="not el" aria-hidden="true">çaylar kaybedenden</p></div></div>
+    ${baslikSvg()}<div class="kagitalt"><p class="not el" aria-hidden="true">çaylar kaybedenden</p>${gunDugme()}${sabitDugme()}</div></div>
     <img class="cizen" src="gorsel/kalem.webp" alt="" draggable="false"><img class="cizen" src="gorsel/kalem-kirmizi.webp" alt="" draggable="false"></section>
   <section class="altyer">${davet.oda ? `<p class="cagri">Seni ${davet.oda} numaralı odaya çağırıyorlar.</p>` : ''}${acik ? secenek() : istaka()}</section>${menu('ana')}`;
   tepeBagla(); menuBagla(); bagla();

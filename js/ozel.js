@@ -1,10 +1,10 @@
 // Şıksız sorular. Tahmin: herkes bir sayı yazar, en yakın kazanır. Oylama: şıklar masadakiler, çoğunluğu tutturan kazanır
-import * as ses from './ses.js?v=37';
-import { $, $$, kacis, kanca, sayi, sakin, titre } from './ortak.js?v=37';
-import { yuz, yuzleriDoldur } from './kisi.js?v=37';
-import { konuIz } from './rozet.js?v=37';
-import { ciz } from './kalem.js?v=37';
-import { TIK } from './resim.js?v=37';
+import * as ses from './ses.js?v=38';
+import { $, $$, kacis, kanca, sayi, sakin, titre } from './ortak.js?v=38';
+import { yuz, yuzleriDoldur } from './kisi.js?v=38';
+import { konuIz } from './rozet.js?v=38';
+import { ciz } from './kalem.js?v=38';
+import { TIK } from './resim.js?v=38';
 
 const oda = () => kanca.odada(), kisi = id => oda().oyuncular.find(o => o.id === id);
 export const OZEL = { tahmin: { ad: 'Tahmin', alt: 'En yakın kazanır', renk: '#c4202b', iz: '<path fill-rule="evenodd" d="M12 1.500A10.500 10.500 0 1 0 12 22.500A10.500 10.500 0 1 0 12 1.500ZM12 5A7 7 0 1 1 12 19A7 7 0 1 1 12 5Z"/><circle cx="12" cy="12" r="3.700"/>' },

@@ -47,6 +47,11 @@ const METIN = {
   BOZ_BITTI: 'Boz hakkını kullandın.',
   MARKA_YETMEZ: 'Markan yetmiyor.',
   ESYA_YOK: 'Bu artık satılmıyor.',
+  SABIT_AD: 'Masanın adı 2 ile 18 harf arasında olmalı.',
+  SABIT_COK: 'En fazla 3 sabit masan olabilir.',
+  SABIT_YOK: 'Bu sabit masa artık yok.',
+  SABIT_DOLU: 'Bu masa dolu, en fazla 8 kişi olabiliyor.',
+  SABIT_KURUCU: 'Bunu yalnız masayı kuran yapabilir.',
   VIDEO_EKSIK: 'Video sonuna kadar izlenmeden enerji gelmiyor.',
 };
 let uyariZ;

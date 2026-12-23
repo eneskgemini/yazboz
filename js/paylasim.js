@@ -1,7 +1,7 @@
 // Oyun sonunu ve günün sonucunu resim yapıp gruba gönderir
-import * as ses from './ses.js?v=37';
-import { halkaCiz, tikCiz, carpiCiz, duzCiz, karalaCiz } from './kalem.js?v=37';
-import { $, bildir, pencere } from './ortak.js?v=37';
+import * as ses from './ses.js?v=38';
+import { halkaCiz, tikCiz, carpiCiz, duzCiz, karalaCiz } from './kalem.js?v=38';
+import { $, bildir, pencere } from './ortak.js?v=38';
 
 const W = 1080, H = 1350;
 const BASILI = 'Arial, "Helvetica Neue", Archivo, sans-serif', EL = 'Kalem, cursive', KIRMIZI = '#c4202b', KALEM = '#2446d8', SIYAH = '#161616';
@@ -39,17 +39,18 @@ const dosya = (t, ad) => new Promise(r => t.toBlob(b => r(new File([b], `${ad}.j
 
 // o: { oyuncular: [{ ad, puanlar, t }], el, kod, alt: [küçük, büyük] }
 export async function yazbozResmi(o) {
-  const [t, c] = await tuval(), cay = await resim('cay-yan2.webp'), n = o.oyuncular.length, x = 74, y = 66, w = W - 148, h = 1000, sol = x + 40, en = w - 80, s = en / n, ust = Math.max(...o.oyuncular.map(k => k.t)), dip = Math.min(...o.oyuncular.map(k => k.t)), z = new Date(), iki = v => String(v).padStart(2, '0');
+  const [t, c] = await tuval(), cay = await resim('cay-yan2.webp'), n = o.oyuncular.length, x = 74, y = 66, w = W - 148, h = 1000, sol = x + 40, en = w - 80, gg = o.gunler ? 92 : 0, sg = sol + gg, s = (en - gg) / n, ust = Math.max(...o.oyuncular.map(k => k.t)), dip = Math.min(...o.oyuncular.map(k => k.t)), z = new Date(), iki = v => String(v).padStart(2, '0');
   egik(c, -.8, () => {
     kagit(c, x, y, w, h);
     const b = yaz(c, 'YAZBOZ', sol, y + 82, { f: `700 60px ${BASILI}`, r: SIYAH, h: 'left' }); cizgi(c, sol, y + 94, sol + b, y + 94);
     const ny = yaz(c, String(o.el).padStart(5, '0'), sol + en, y + 80, { f: '400 50px Eski, Georgia, serif', r: SIYAH, h: 'right' }); yaz(c, '№', sol + en - ny - 22, y + 80, { f: '600 50px Eski, Georgia, serif', r: SIYAH, h: 'right' });
-    yaz(c, 'Masa No:', sol, y + 148, { f: `400 34px ${BASILI}`, r: SIYAH, h: 'left' }); yaz(c, o.kod, sol + 164, y + 148, { f: `400 44px ${EL}`, h: 'left' });
-    yaz(c, `${iki(z.getDate())}.${iki(z.getMonth() + 1)}.${z.getFullYear()}`, sol + en, y + 148, { f: `400 44px ${EL}`, h: 'right' });
+    yaz(c, o.gunler ? 'Masa:' : 'Masa No:', sol, y + 148, { f: `400 34px ${BASILI}`, r: SIYAH, h: 'left' }); yaz(c, o.kod, sol + (o.gunler ? 112 : 164), y + 148, { f: `400 44px ${EL}`, h: 'left' });
+    yaz(c, o.tarih ?? `${iki(z.getDate())}.${iki(z.getMonth() + 1)}.${z.getFullYear()}`, sol + en, y + 148, { f: `400 44px ${EL}`, h: 'right' });
     const bas = y + 172, ad = n > 5 ? 172 : 78, son = y + h - 118, sat = (son - bas - ad) / o.oyuncular[0].puanlar.length;
     cizgi(c, sol, bas, sol + en, bas); cizgi(c, sol, bas + ad, sol + en, bas + ad);
+    o.gunler?.forEach((g, q) => yaz(c, g, sol + 4, bas + ad + sat * (q + .66), { f: `400 34px ${BASILI}`, r: SIYAH, h: 'left' }));
     o.oyuncular.forEach((k, i) => {
-      const m = sol + s * (i + .5); if (i) cizgi(c, sol + s * i, bas, sol + s * i, y + h - 24);
+      const m = sg + s * (i + .5); if (i || gg) cizgi(c, sg + s * i, bas, sg + s * i, y + h - 24);
       if (n > 5) yaz(c, k.ad, m + 13, bas + ad - 12, { f: `400 42px ${EL}`, h: 'left', en: ad - 22, aci: -90 }); else yaz(c, k.ad, m, bas + ad * .7, { f: `400 54px ${EL}`, en: s - 16 });
       k.puanlar.forEach((p, q) => yaz(c, p || '–', m + ((q * 29 + i * 17) % 11 - 5) * 1.6, bas + ad + sat * (q + .74), { f: `400 ${Math.min(58, sat * .82) | 0}px ${EL}`, aci: ((q * 37 + i * 53) % 9) - 4 }));
       k.silinen?.forEach((v, q) => { if (!v) return; const b = Math.min(58, sat * .82), g = b * 1.5; kalem(c, karalaCiz(g, b * .9, q + 4), m + ((q * 29 + i * 17) % 11 - 5) * 1.6 - g / 2, bas + ad + sat * (q + .74) - b * .78, 1, KIRMIZI, 5); });

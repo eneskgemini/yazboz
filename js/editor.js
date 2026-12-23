@@ -1,11 +1,11 @@
 // Soru editörü: soruları listeler, arar, ekler, düzenler. Yetkiyi sunucu verir, burada yalnız ekran var.
-import { cagir } from './ag.js?v=37';
-import * as ses from './ses.js?v=37';
-import { KONU, ekran, $, $$, tirnak, kacis, kayit, bildir, mesgul, pencere, kanca, sayi } from './ortak.js?v=37';
-import { P, menu, menuBagla, tepe, tepeBagla, hesapSor, cagirP } from './kisi.js?v=37';
-import { istakaya, TIK, CARPI } from './resim.js?v=37';
-import { OZEL, bicim } from './ozel.js?v=37';
-import { davet } from './acilis.js?v=37';
+import { cagir } from './ag.js?v=38';
+import * as ses from './ses.js?v=38';
+import { KONU, ekran, $, $$, tirnak, kacis, kayit, bildir, mesgul, pencere, kanca, sayi } from './ortak.js?v=38';
+import { P, menu, menuBagla, tepe, tepeBagla, hesapSor, cagirP } from './kisi.js?v=38';
+import { istakaya, TIK, CARPI } from './resim.js?v=38';
+import { OZEL, bicim } from './ozel.js?v=38';
+import { davet } from './acilis.js?v=38';
 
 const EN_SORU = 110, EN_SIK = 32;
 let ara = '', konu = '', yazilan = null, sonKonu = 'genel', istek = 0;
