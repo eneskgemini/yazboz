@@ -1,11 +1,11 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=31';
-import { GOOGLE } from './ayar.js?v=31';
-import * as ses from './ses.js?v=31';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=31';
-import { ROZET, kapak } from './rozet.js?v=31';
-import { sesSimge } from './resim.js?v=31';
-import { itmeAc } from './itme.js?v=31';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=32';
+import { GOOGLE } from './ayar.js?v=32';
+import * as ses from './ses.js?v=32';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=32';
+import { ROZET, kapak } from './rozet.js?v=32';
+import { sesSimge } from './resim.js?v=32';
+import { itmeAc } from './itme.js?v=32';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
@@ -173,12 +173,12 @@ function markaTaze() {
   };
   requestAnimationFrame(adim);
 }
-export const tepe = () => `<header class="tepe">${enerjiDugme()}${P ? markaDugme() : ''}<button class="yuvarlak" id="ses" aria-label="Ses" aria-pressed="${ses.sesAcik()}">${sesSimge(ses.sesAcik())}</button></header>`;
+export const tepe = () => `<header class="tepe">${enerjiDugme()}${P ? `${markaDugme()}<button class="ocakac" aria-label="Çay ocağı"><i></i><img src="gorsel/ocak.webp" alt="" draggable="false"></button>` : ''}<button class="yuvarlak" id="ses" aria-label="Ses" aria-pressed="${ses.sesAcik()}">${sesSimge(ses.sesAcik())}</button></header>`;
 // Günün takvimi ana sayfadaki kâğıdın köşesinde durur: oynanmadıysa kırmızı noktalı
 export const gunDugme = () => { const g = P?.gunluk, n = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric' }).format(new Date(simdi())); return `<button class="gundugme${g?.bitti ? '' : ' bekler'}" aria-label="Günün 5 sorusu${g?.bitti ? `, ${g.dogru} doğru` : ''}"><i>${n}</i><span>${g?.bitti ? `Bugün<b>${g.dogru}/5</b>` : 'Günün<b>5 sorusu</b>'}</span></button>`; };
 export function tepeBagla() {
   dolumYaz();
-  markaTaze(); const e = $('.enerji'), g = $('.gundugme'); const mk = $('.tepe .marka'); if (e) e.onclick = () => enerjiAc(); if (mk) mk.onclick = () => { ses.uyan(); ses.tas(.7); setTimeout(() => ses.tas(.5), 90); kanca.ocak(); }; if (g) g.onclick = () => { ses.uyan(); ses.dokun(true); kanca.sekme('gun'); };
+  markaTaze(); const e = $('.enerji'), g = $('.gundugme'); const mk = $('.tepe .marka'); if (e) e.onclick = () => enerjiAc(); const oc = $('.ocakac'); if (oc) oc.onclick = () => { ses.ocak(); kanca.ocak(); }; if (mk) mk.onclick = () => { ses.uyan(); ses.tas(.7); setTimeout(() => ses.tas(.5), 90); kanca.ocak(); }; if (g) g.onclick = () => { ses.uyan(); ses.dokun(true); kanca.sekme('gun'); };
   const s = $('#ses'); s.onclick = () => { ses.sesDegistir(); s.innerHTML = sesSimge(ses.sesAcik()); s.setAttribute('aria-pressed', ses.sesAcik()); };
 }
 // Sayfa: yazboz kâğıdı üstünde başlık + içerik. Girilmemişse önce hesap sorar.

@@ -76,6 +76,7 @@ export const dokun = cal((t, yukari) => {
 export const tas = cal((t, k = 1) => { hisirti(t, .03, 1500, .95 * k); ton(540, t, .06, .17 * k, 'triangle'); ton(250, t, .09, .15 * k, 'triangle'); });
 // Onay: iki tahta çubuk notası, ikincisi daha tiz
 const cubuk = (f, t, g) => { ton(f, t, .42, g); ton(f * 3.93, t, .07, g * .22); ton(f / 2, t, .2, g * .3); };
+export const ocak = cal(t => { for (let i = 0; i < 6; i++) hisirti(t + i * .05, .12, 5200 - i * 260, .16 - i * .02); cam(t + .05, 1320, .13); cam(t + .17, 1660, .09); });   // buhar tıslar, bardak çınlar
 export const onay = cal(t => { cubuk(587, t, .26); cubuk(880, t + .12, .3); });
 // Fırlatılan eşyanın çarpması: 1 domates, 2 yumurta, 3 terlik, 4 kaşık, 5 gül
 export const carp = cal((t, ne) => {
