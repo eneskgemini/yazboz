@@ -1,8 +1,8 @@
 // Boz hakkı: yazbozda rakip seçilir, sonraki soruda sen bilir o bilemezse son puanı kırmızı kalemle karalanır
-import { cagir } from './ag.js?v=39';
-import * as ses from './ses.js?v=39';
-import { $, $$, kacis, kayit, sakla, kanca, bildir, titre, sakin } from './ortak.js?v=39';
-import { ciz } from './kalem.js?v=39';
+import { cagir } from './ag.js?v=40';
+import * as ses from './ses.js?v=40';
+import { $, $$, kacis, kayit, sakla, kanca, bildir, titre, sakin } from './ortak.js?v=40';
+import { ciz } from './kalem.js?v=40';
 
 const oda = () => kanca.odada(), kisi = id => oda().oyuncular.find(o => o.id === id), adi = id => (id === oda().ben ? 'Sen' : kisi(id)?.ad ?? '');
 const siradaki = () => { const D = oda(); return D.durum === 'cevap' ? D.soru_no + 1 : D.soru_no; };
@@ -53,9 +53,8 @@ export function karalaYeni(ekran, bekle, sonra) {
   const p = y => { const e = $('.kafa2 p'); if (e) e.textContent = y; };
   if (!L.length) { if (tutmayan.length) setTimeout(() => ayni() && p(tutmayan.some(o => o.id === D.ben) ? 'Bozamadın' : `${tutmayan.map(o => o.ad).join(', ')} bozamadı`), bekle); return; }
   L.forEach((b, i) => setTimeout(() => {
-    if (!ayni()) return; const h = $(`.sut[data-id="${b.kime}"] li[data-n="${b.soru}"] span`), a = ekran.getBoundingClientRect(); if (!h) return;
-    const r = h.getBoundingClientRect(), x = r.left - a.left + r.width / 2, y = r.top - a.top + r.height / 2; ciz(h, 'karala', { sinif: 'kirmizi', pay: 9, tohum: b.soru + 3, sure: 640 }); ses.karala(640, .65, 58); titre(b.kime === D.ben ? [40, 30, 40, 30, 60] : 25);
-    if (!sakin()) {
+    if (!ayni()) return; const h = $(`.sut[data-id="${b.kime}"] li[data-n="${b.soru}"] span`), a = ekran.getBoundingClientRect(), r = h?.getBoundingClientRect(), x = r && r.left - a.left + r.width / 2, y = r && r.top - a.top + r.height / 2; if (h) ciz(h, 'karala', { sinif: 'kirmizi', pay: 9, tohum: b.soru + 3, sure: 640 }); ses.karala(640, .65, 58); titre(b.kime === D.ben ? [40, 30, 40, 30, 60] : 25);
+    if (h && !sakin()) {   // silinen puan devirde kaldıysa karalanacak satır yoktur, toplam yine düşer
       const k = document.createElement('img'); k.className = 'yazan'; k.src = 'gorsel/kalem-kirmizi.webp'; k.alt = ''; ekran.append(k);
       k.animate([{ translate: `${a.width + 40}px ${y + 90}px`, offset: 0 }, ...Array.from({ length: 9 }, (_, q) => ({ translate: `${x - 15 + q * 3.6}px ${y + (q % 2 ? -8 : 7)}px`, offset: .2 + q * .065 })), { translate: `${a.width + 60}px ${y + 120}px`, offset: 1 }], { duration: 800, fill: 'both' }).finished.then(() => k.remove()).catch(() => {});
     }

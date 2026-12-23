@@ -1,22 +1,23 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=39';
-import * as ses from './ses.js?v=39';
-import { ciz } from './kalem.js?v=39';
-import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=39';
-import { LAFLAR, lafSec } from './laf.js?v=39';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=39';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=39';
-import { anaEkran, davet, dostIste } from './acilis.js?v=39';
-import { rozetGoster, konuIz } from './rozet.js?v=39';
-import { editorEkran, editorLink } from './editor.js?v=39';
-import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=39';
-import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=39';
-import { ocakEkran, ocakTaze, dukkanYukle } from './ocak.js?v=39';
-import { itmeTazele } from './itme.js?v=39';
-import { ozel, ozelAlan, ozelBagla, ozelTaze, soruIz } from './ozel.js?v=39';
-import { silinen, yeniSilinen, seritler, ikiKat, bozTus, bozBagla, bozTaze, karalaYeni } from './boz.js?v=39';
-import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=39';
-import { sabitEkran, sabitTaze, sabitAc, sabitDavet, sabitKatil, haftaPen, haftaYazi } from './sabit.js?v=39';
-import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=39';
+import { cagir, dinle, birak, simdi } from './ag.js?v=40';
+import * as ses from './ses.js?v=40';
+import { ciz } from './kalem.js?v=40';
+import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=40';
+import { LAFLAR, lafSec } from './laf.js?v=40';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=40';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=40';
+import { anaEkran, davet, dostIste } from './acilis.js?v=40';
+import { rozetGoster, konuIz } from './rozet.js?v=40';
+import { editorEkran, editorLink } from './editor.js?v=40';
+import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=40';
+import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=40';
+import { ocakEkran, ocakTaze, dukkanYukle } from './ocak.js?v=40';
+import { itmeTazele } from './itme.js?v=40';
+import { ozel, ozelAlan, ozelBagla, ozelTaze, soruIz, soruAd } from './ozel.js?v=40';
+import { PUANLAR, turu, turIz, secimIc, secimBagla, secimPen, hatirla } from './secim.js?v=40';
+import { silinen, yeniSilinen, seritler, ikiKat, bozTus, bozBagla, bozTaze, karalaYeni } from './boz.js?v=40';
+import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=40';
+import { sabitEkran, sabitTaze, sabitAc, sabitDavet, sabitKatil, haftaPen, haftaYazi } from './sabit.js?v=40';
+import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=40';
 
 const BASLIK = 3400, defterSure = () => (D.bozulan ? (yeniSilinen().length ? 6700 : 5100) : 4300);   // yazbozun ekranda kalması; BASLIK: sunucunun soru öncesi beklemesi (ms)
 
@@ -143,7 +144,17 @@ function konuTaze() {
   f.disabled = !sahipMi(); $('.konunot', f).textContent = sahipMi() ? 'Dokunduğun taş döner, o konu kapanır.' : `Konuları ${kisi(D.sahibi)?.ad ?? 'oda sahibi'} seçiyor.`;
   $$('input', f).forEach(g => { g.checked = D.konular.includes(g.value); });
 }
-const puanCizelge = () => `<ul class="puanlar" aria-label="Kim kaç puan yazar">${[10, 7, 5].map((p, i) => `<li>${i < 2 ? `${i + 1}. bilen` : 'Sonrakiler'}<b class="el">${p}</b></li>`).join('')}</ul>`;
+// Odadaki fiş: ne oynanacağı, kaç soru olduğu ve puanlar. Oda sahibi dokunup değiştirir
+const oyunFis = () => '<div class="oyunfis"><button class="oyunsec"></button><ul class="puanlar" aria-label="Kim kaç puan yazar"></ul></div>';
+const secUygula = async s => al(await cagir('oyun_sec', { ...kimlik(), p_mod: s.mod, p_toplam: s.toplam }));
+function fisTaze() {
+  const b = $('.oyunsec'), o = D.oyun; if (!b || !o) return; const n = Math.min(o.toplam, o.stok?.[o.mod] ?? 99), hal = [o.mod, n, sahipMi()].join();
+  $('.konular').hidden = o.mod === 'oylama'; if (b.dataset.hal === hal) return; const ilk = !b.dataset.hal; b.dataset.hal = hal;
+  b.innerHTML = `${turIz(o.mod)}<b>${turu(o.mod).ad}</b><span>${n} soru</span>${sahipMi() ? '<em>Değiştir</em>' : ''}`; b.disabled = !sahipMi();
+  $('.puanlar').innerHTML = PUANLAR[o.mod].map(([a, p]) => `<li>${a}<b class="el">${p}</b></li>`).join('');
+  b.onclick = () => { ses.uyan(); ses.dokun(true); secimPen(D.oyun, 'Tamam', secUygula, () => D?.oyun?.stok); };
+  if (!ilk && !sakin()) $('.oyunfis').animate([{ transform: 'scale(1.03)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+}
 const link = () => `${location.origin}${location.pathname}?masa=${D.kod}`;
 const cagirArkadas = () => paylas(`Yazboz'da oda açtım, gel. Kod: ${D.kod}`, link());
 function lobi() {
@@ -152,7 +163,7 @@ function lobi() {
   <section class="masa-no"><h2>${D.sabit ? kacis(D.sabit.ad) : 'Oda kodu'}</h2>${kodIstaka(D.kod)}
     <div class="cagirlar"><button class="kagit-dugme" id="cagir">Linki gönder</button><button class="kagit-dugme" id="dostcagir">Arkadaş çağır</button></div></section>
   <section class="oturan"><p class="kackisi" role="status"><b></b><span></span></p><ul class="tabaklar"></ul></section>
-  <section class="fis">${konular(true)}${puanCizelge()}<div class="basla"></div></section>`;
+  <section class="fis">${oyunFis()}${konular(true)}<div class="basla"></div></section>`;
   ustBarBagla(); konularBagla(); $('#cagir').onclick = cagirArkadas; $('#dostcagir').onclick = () => arkadasCagir(D.kod);
 }
 function hizliLobi() {
@@ -193,16 +204,16 @@ function lobiTaze() {
   $('span', k).textContent = bot && n - bot < 2 ? 'Sıralamaya yazılmaz' : n > 7 ? '' : n < 2 ? '8 kişiye kadar oynayabilirsiniz' : `8 kişiye kadar oynanır, ${8 - n} kişilik yer daha var`;
   const gel = D.sabit && P?.sabitler.find(m => m.id === D.sabit.id)?.uyeler.filter(u => !kisiler.some(o => o.profil === u.id)).map(u => u.ad);   // sabit masanın daha oturmayanları
   if (gel?.length && n < 8) $('span', k).textContent = gel.length > 3 ? `${gel.length} kişi bekleniyor` : `${say(gel)} bekleniyor`;
-  konuTaze(); baslaTaze('Oyunu başlat', 'başlatınca ilk soru gelir');
+  fisTaze(); konuTaze(); baslaTaze('Oyunu başlat', 'başlatınca ilk soru gelir');
 }
 function baslaTaze(sahipYazi, digerYazi) {
   const b = $('.basla'), s = kisi(D.sahibi), biten = D.oyuncular.filter(o => o.bitkin), benBitkin = ben()?.bitkin;
-  const hal = [benBitkin, sahipMi(), D.oyuncular.length > 1, D.oyuncular.length > 7, s?.ad, s?.burada, biten.map(o => o.id)].join();
+  const azKisi = D.oyun?.mod === 'oylama' && D.oyuncular.length < 3, hal = [azKisi, benBitkin, sahipMi(), D.oyuncular.length > 1, D.oyuncular.length > 7, s?.ad, s?.burada, biten.map(o => o.id)].join();
   if (b.dataset.hal === hal) return; b.dataset.hal = hal;
   if (benBitkin) {
     b.innerHTML = '<button class="ana">Enerjin bitti, kazan</button>'; $('button', b).onclick = () => enerjiAc(true);
   } else if (sahipMi()) {
-    b.innerHTML = biten.length ? `<p>${kacis(say(biten.map(o => o.ad)))} enerji kazanınca başlayabilirsiniz.</p>` : `<button class="ana">${D.oyuncular.length > 1 ? sahipYazi : 'Tek başına dene'}</button>`;
+    b.innerHTML = biten.length ? `<p>${kacis(say(biten.map(o => o.ad)))} enerji kazanınca başlayabilirsiniz.</p>` : azKisi ? '<p>Oylama için en az 3 kişi lazım.</p>' : `<button class="ana">${D.oyuncular.length > 1 ? sahipYazi : 'Tek başına dene'}</button>`;
     if (D.durum === 'lobi' && D.tur === 'oda' && D.oyuncular.length < 8) {
       b.insertAdjacentHTML('beforeend', '<button class="ikinci botekle">Bilgisayar ekle</button>');
       $('.botekle', b).onclick = e => { ses.uyan(); mesgul(e.currentTarget, async () => al(await cagir('bot_ekle', kimlik()))); };
@@ -218,7 +229,7 @@ function baslaTaze(sahipYazi, digerYazi) {
 let sayac;
 function sigdir(x, p, tasti) { x.style.fontSize = `${p}px`; while (p > 11 && tasti()) x.style.fontSize = `${--p}px`; }
 const kafa = () => `<header class="kafa">
-  <div class="kacinci"><h2>${D.soru_no}. soru</h2><p>${ozel()?.ad ?? KONU[D.soru.konu]}${ikiKat() ? ', iki kat' : ''}</p></div>
+  <div class="kacinci"><h2>${D.soru_no}. soru</h2><p>${soruAd(D.soru)}${ikiKat() ? ', iki kat' : ''}</p></div>
   <b class="saat" id="sn" role="timer" aria-label="Kalan süre">15</b>
   <div class="cay" aria-hidden="true"><i></i><i></i></div>
 </header>`;
@@ -282,7 +293,7 @@ const metinSigdir = () => { const m = $('.kart .metin'); sigdir(m, Math.round(pa
 // Soru gelmeden önce konu taşı ortaya atılır, döner, adı altına dizilir; sonra taş büyüyüp soru kartı olur
 function hazir() {
   clearInterval(sayac);
-  const ad = ozel()?.ad ?? KONU[D.soru.konu], no = `${D.el}-${D.soru_no}`, gecen = Math.max(0, BASLIK - (D.basla - simdi())), durgun = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ad = soruAd(D.soru), no = `${D.el}-${D.soru_no}`, gecen = Math.max(0, BASLIK - (D.basla - simdi())), durgun = matchMedia('(prefers-reduced-motion: reduce)').matches;
   ekran.innerHTML = `${kafa()}${soruKart()}${ozel() ? ozelAlan() : istakaya(Array(4).fill('<div class="sik"><div class="govde"><i class="sirt2"></i></div></div>'), 'kapali')}${sirada()}
   <div class="konuekran" role="status" aria-label="${D.soru_no}. soru, ${ad}"><p class="kacsoru">${D.soru_no === D.toplam ? 'Son soru' : `${D.soru_no}. soru`}</p>
     <div class="tasyer"><i class="kgolge"></i><div class="ktas">${Array.from({ length: 9 }, (_, i) => `<i class="kat" style="--z:${(i - 4) * 2.5}px"></i>`).join('')}<div class="yuzu">${soruIz(D.soru)}<s></s></div><div class="sirt"></div></div></div>
@@ -454,16 +465,19 @@ function balonYer() {
 
 /* ---------- yazboz ---------- */
 // Kahvehanedeki basılı yazboz kâğıdı. yeni: bu sorunun satırı elle yazılarak eklenir
+// On sorudan uzun oyunda kâğıda son on satır sığar, öncekiler "devir" diye tek satırda toplanır
+const ilkSatir = son => (son > 11 ? son - 9 : 1), devir = (id, ilk) => { let t = 0; for (let n = 1; n < ilk; n++) t += puan(id, n); return t; };
 function yazboz(yeni) {
   const o = D.oyuncular, son = D.soru_no, t = new Date(), iki = x => String(x).padStart(2, '0');
   const top = o.map(k => toplam(k.id)), sirasi = i => 1 + top.filter(x => x > top[i]).length;
+  const uzun = D.toplam > 10, ilk = ilkSatir(son);
   return `<section class="yb${o.length > 4 ? ' kalabalik' : ''}" aria-label="Yazboz">
     <header><h2>YAZBOZ</h2><p>№<span>${String(D.el).padStart(5, '0')}</span></p></header>
     <div class="bilgi"><p>Masa No: <i class="nokta"><b class="el">${D.kod}</b></i></p><p><i class="nokta"><b class="el">${iki(t.getDate())}</b></i>/<i class="nokta"><b class="el">${iki(t.getMonth() + 1)}</b></i>/20<i class="nokta"><b class="el">${iki(t.getFullYear() % 100)}</b></i></p></div>
     <div class="cizelge" style="--n:${o.length}">${o.map((k, i) => `<div class="sut${k.id === D.ben ? ' ben' : ''}" data-id="${k.id}">
       <div class="derece el">${o.length > 1 && Math.max(...top) ? `${sirasi(i)}.` : ''}</div>
       <div class="kim el"><span>${kacis(k.ad)}</span></div>
-      <ol style="--t:${D.toplam}">${Array.from({ length: son }, (_, x) => x + 1).map(n => `<li class="el${n === yeni ? ' yeni' : ''}" data-n="${n}" style="--e:${((n * 37 + i * 53) % 9) - 4}deg;--x:${((n * 29 + i * 17) % 11) - 5}px;--g:${.35 + i * .34}s"><span>${silinen(k.id, n)?.eski ?? (puan(k.id, n) || '–')}</span></li>`).join('')}</ol>
+      <ol style="--t:${uzun ? 11 : D.toplam}">${ilk > 1 ? `<li class="el devir"><span>${o.length < 4 ? '<i>devir</i>' : ''}${devir(k.id, ilk)}</span></li>` : ''}${Array.from({ length: son - ilk + 1 }, (_, x) => x + ilk).map(n => `<li class="el${n === yeni ? ' yeni' : ''}" data-n="${n}" style="--e:${((n * 37 + i * 53) % 9) - 4}deg;--x:${((n * 29 + i * 17) % 11) - 5}px;--g:${.35 + i * .34}s"><span>${silinen(k.id, n)?.eski ?? (puan(k.id, n) || '–')}</span></li>`).join('')}</ol>
       <div class="toplam el"><span>${yeni ? toplam(k.id, son - 1) : top[i]}</span></div>${yeni ? bozTus(k.id, top[i] > 0) : ''}
     </div>`).join('')}</div>
   </section>`;
@@ -504,6 +518,7 @@ function defter() {
   });
 }
 const say = a => a.length < 2 ? a[0] ?? '' : `${a.slice(0, -1).join(', ')} ve ${a.at(-1)}`;
+let secTazele = () => {};
 function bitti() {
   clearInterval(sayac); gonderilen = null; bozOnce = false;
   const p = D.oyuncular.map(o => ({ ...o, t: toplam(o.id) })), ust = Math.max(...p.map(x => x.t)), dip = Math.min(...p.map(x => x.t));
@@ -513,12 +528,15 @@ function bitti() {
     : [kaz.length > 1 ? `${say(kaz.map(x => x.ad))} berabere kazandı` : `Masayı ${kaz[0].ad} aldı`, `Çayları ${son.length < 2 && son[0].id === D.ben ? 'sen ısmarlıyorsun' : `${say(son.map(x => x.ad))} ısmarlıyor`}.`];
   const kazanc = p.find(o => o.id === D.ben)?.t ?? 0;
   ekran.innerHTML = `<header class="kafa2"><div><h1></h1><p></p>${kazanc ? `<span class="marka artar" role="img" aria-label="${kazanc} marka kazandın"><img src="gorsel/marka.webp" alt="" draggable="false"><b>+${kazanc}</b></span>` : ''}</div><button class="paylas" id="paylas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 3.500L22 11L13.500 18.500V14.200C8.500 14.200 5 15.600 2.300 19.500C3 13.600 6.700 8.800 13.500 7.900Z"/></svg><span>Paylaş</span></button></header>${yazboz(0)}
-  <footer class="tezgah son"><div class="yanyana"><div class="basla"></div>${atTus()}</div><div class="kucuk"><button class="duz" id="konu">Konular</button><button class="duz" id="ekle">Oyuncular</button><button class="duz" id="veresi">${D.sabit ? 'Hafta' : 'Defter'}</button><button class="duz" id="kalk">Odadan çık</button></div></footer>
-  <dialog class="cekmece" id="konupen"><div class="deric">${konular(true)}<button class="ana" id="tamam">Tamam</button></div></dialog>`;
+  <footer class="tezgah son"><div class="yanyana"><div class="basla"></div>${atTus()}</div><div class="kucuk"><button class="duz" id="konu">Oyun</button><button class="duz" id="ekle">Oyuncular</button><button class="duz" id="veresi">${D.sabit ? 'Hafta' : 'Defter'}</button><button class="duz" id="kalk">Odadan çık</button></div></footer>
+  <dialog class="cekmece secpen" id="konupen"><div class="deric">${secimIc()}${konular(true)}<button class="ana" id="tamam">Tamam</button></div></dialog>`;
   $('.kafa2 h1').textContent = bas; $('.kafa2 p').textContent = ac;
-  const c = $('#konupen'); $('#konu').onclick = () => c.showModal(); $('#tamam').onclick = () => c.close(); c.onclick = e => { if (disari(c, e)) c.close(); };
+  const c = $('#konupen'), sc = { mod: 'sik', toplam: 10 }; secTazele = secimBagla(c, sc, () => D?.oyun?.stok, s => { $('.konular', c).hidden = s.mod === 'oylama'; });
+  $('#konu').onclick = () => { Object.assign(sc, { mod: D.oyun?.mod ?? 'sik', toplam: D.oyun?.toplam ?? 10 }); secTazele(); c.showModal(); };
+  $('#tamam').onclick = () => mesgul($('#tamam'), async () => { if (sc.mod !== D.oyun?.mod || sc.toplam !== D.oyun?.toplam) { hatirla(sc); await secUygula(sc); } c.close(); }); c.onclick = e => { if (disari(c, e)) c.close(); };
   $('#kalk').onclick = kalk; konularBagla(); yazbozBitir(); atBagla();
-  const ozet = { el: D.el, kod: D.kod, oyuncular: p.map(o => ({ ad: o.ad, t: o.t, puanlar: Array.from({ length: D.toplam }, (_, i) => silinen(o.id, i + 1)?.eski ?? puan(o.id, i + 1)), silinen: Array.from({ length: D.toplam }, (_, i) => !!silinen(o.id, i + 1)) })), alt: p.length < 2 ? [p[0].ad, `${ust} puan yazdı`] : ust === dip ? ['Berabere bitti', 'Herkes kendi çayını öder'] : ['Çaylar', son.length > 3 ? `${son.length} kişiden` : cikma(say(son.map(x => x.ad)))] };
+  const ilk = ilkSatir(D.toplam), satir = f => Array.from({ length: D.toplam - ilk + 1 }, (_, i) => f(i + ilk));
+  const ozet = { el: D.el, kod: D.kod, devir: ilk > 1, oyuncular: p.map(o => ({ ad: o.ad, t: o.t, puanlar: [...(ilk > 1 ? [devir(o.id, ilk)] : []), ...satir(n => silinen(o.id, n)?.eski ?? puan(o.id, n))], silinen: [...(ilk > 1 ? [false] : []), ...satir(n => !!silinen(o.id, n))] })), alt: p.length < 2 ? [p[0].ad, `${ust} puan yazdı`] : ust === dip ? ['Berabere bitti', 'Herkes kendi çayını öder'] : ['Çaylar', son.length > 3 ? `${son.length} kişiden` : cikma(say(son.map(x => x.ad)))] };
   const resAd = `${D.kod}-${D.el}`, uret = () => yazbozResmi(ozet), gonder = $('#paylas');
   gonder.onclick = () => mesgul(gonder, () => gonderResim(resAd, uret)); setTimeout(() => { if (gonder.isConnected) resimHazirla(resAd, uret); }, 900);
   const df = $('#veresi'); df.hidden = D.tur !== 'oda' || !P; df.onclick = () => { ses.dokun(true); D.sabit ? haftaPen(D.sabit.id) : defterPencere(); };
@@ -539,7 +557,7 @@ function bittiTaze() {
     g.onclick = () => mesgul(g, async () => { const k = kimlik(), r = await cagir('hemen_oyna', { p_anahtar: kayit.profil }); cagir('masadan_kalk', k).catch(() => {}); D = null; evre = ''; gir(r); });
     return;
   }
-  $('#konu').hidden = !sahipMi(); konuTaze(); baslaTaze('Rövanş', 'rövanşı başlatınca devam');
+  $('#konu').hidden = !sahipMi(); konuTaze(); if ($('#konupen').open) secTazele(); baslaTaze('Rövanş', 'rövanşı başlatınca devam');
 }
 
 /* ---------- başlangıç ---------- */

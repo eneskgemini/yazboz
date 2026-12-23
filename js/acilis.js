@@ -1,12 +1,13 @@
 // Açılış: kalem YAZBOZ'u çizer, BOZ'un üstünü karalar, ıstakaya O-Y-N-A taşları dizilir
-import { cagir } from './ag.js?v=39';
-import * as ses from './ses.js?v=39';
-import { $, $$, ekran, kayit, mesgul, hata, bildir, pencere, kanca, sakin, titre } from './ortak.js?v=39';
-import { bonusSor } from './bonus.js?v=39';
-import { P, cagirP, gunDugme, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=39';
-import { sabitDugme } from './sabit.js?v=39';
-import { BASLIK } from './baslik.js?v=39';
-import { hane, kodIstaka } from './resim.js?v=39';
+import { cagir } from './ag.js?v=40';
+import * as ses from './ses.js?v=40';
+import { $, $$, ekran, kayit, mesgul, hata, bildir, pencere, kanca, sakin, titre } from './ortak.js?v=40';
+import { bonusSor } from './bonus.js?v=40';
+import { P, cagirP, gunDugme, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, odayaGir, yenile } from './kisi.js?v=40';
+import { secimPen } from './secim.js?v=40';
+import { sabitDugme } from './sabit.js?v=40';
+import { BASLIK } from './baslik.js?v=40';
+import { hane, kodIstaka } from './resim.js?v=40';
 
 const sor = new URLSearchParams(location.search);
 export const davet = { oda: (sor.get('masa') || '').replace(/[^1-9]/g, '').slice(0, 4), dost: (sor.get('dost') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 6), editor: (sor.get('editor') || '').slice(0, 60), sabit: (sor.get('sabit') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 6), ac: sor.get('ac') || '' };
@@ -106,7 +107,7 @@ function bagla() {
     acik = true; $('.altyer').innerHTML = secenek(); $('.secenekler').classList.add('gelir'); bagla(); anaEkran(true);
     if (!seslendi) { seslendi = true; [220, 310, 400].forEach(t => setTimeout(() => ses.tas(.6), t)); setTimeout(() => ses.onay(), 680); }
   }); };
-  const is = { hemen: async () => kanca.gir(await cagirP('hemen_oyna')), kur: async () => kanca.gir(await cagirP('oda_kur')), kod: async () => kodSor() };
+  const is = { hemen: async () => kanca.gir(await cagirP('hemen_oyna')), kur: async () => secimPen(kayit.oyun, 'Odayı kur', async s => kanca.gir(await cagirP('oda_kur', { p_mod: s.mod, p_toplam: s.toplam }))), kod: async () => kodSor() };
   $$('[data-s]').forEach(b => b.onclick = () => mesgul(b, async () => { ses.uyan(); ses.dokun(true); await hesapSor(); await is[b.dataset.s](); }));
 }
 // Arkadaş davet linkiyle gelen

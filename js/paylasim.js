@@ -1,7 +1,7 @@
 // Oyun sonunu ve günün sonucunu resim yapıp gruba gönderir
-import * as ses from './ses.js?v=39';
-import { halkaCiz, tikCiz, carpiCiz, duzCiz, karalaCiz } from './kalem.js?v=39';
-import { $, bildir, pencere } from './ortak.js?v=39';
+import * as ses from './ses.js?v=40';
+import { halkaCiz, tikCiz, carpiCiz, duzCiz, karalaCiz } from './kalem.js?v=40';
+import { $, bildir, pencere } from './ortak.js?v=40';
 
 const W = 1080, H = 1350;
 const BASILI = 'Arial, "Helvetica Neue", Archivo, sans-serif', EL = 'Kalem, cursive', KIRMIZI = '#c4202b', KALEM = '#2446d8', SIYAH = '#161616';
@@ -49,6 +49,7 @@ export async function yazbozResmi(o) {
     const bas = y + 172, ad = n > 5 ? 172 : 78, son = y + h - 118, sat = (son - bas - ad) / o.oyuncular[0].puanlar.length;
     cizgi(c, sol, bas, sol + en, bas); cizgi(c, sol, bas + ad, sol + en, bas + ad);
     o.gunler?.forEach((g, q) => yaz(c, g, sol + 4, bas + ad + sat * (q + .66), { f: `400 34px ${BASILI}`, r: SIYAH, h: 'left' }));
+    if (o.devir) { cizgi(c, sol, bas + ad + sat, sol + en, bas + ad + sat); if (n < 5) yaz(c, 'devir', sol + 6, bas + ad + sat * .74, { f: `400 34px ${EL}`, h: 'left' }); }
     o.oyuncular.forEach((k, i) => {
       const m = sg + s * (i + .5); if (i || gg) cizgi(c, sg + s * i, bas, sg + s * i, y + h - 24);
       if (n > 5) yaz(c, k.ad, m + 13, bas + ad - 12, { f: `400 42px ${EL}`, h: 'left', en: ad - 22, aci: -90 }); else yaz(c, k.ad, m, bas + ad * .7, { f: `400 54px ${EL}`, en: s - 16 });

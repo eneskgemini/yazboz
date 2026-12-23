@@ -1,11 +1,11 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=39';
-import { GOOGLE } from './ayar.js?v=39';
-import * as ses from './ses.js?v=39';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=39';
-import { ROZET, kapak } from './rozet.js?v=39';
-import { sesSimge } from './resim.js?v=39';
-import { itmeAc } from './itme.js?v=39';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=40';
+import { GOOGLE } from './ayar.js?v=40';
+import * as ses from './ses.js?v=40';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, kurSecim, KONU, bekle, sakin } from './ortak.js?v=40';
+import { ROZET, kapak } from './rozet.js?v=40';
+import { sesSimge } from './resim.js?v=40';
+import { itmeAc } from './itme.js?v=40';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
@@ -225,7 +225,7 @@ export function dostEkran() {
   $('#kodpaylas').onclick = () => paylas(`Yazboz'da arkadaş olalım. Kodum: ${P.ben.davet}`, davetLink());
   const f = $('.kodekle'); f.onsubmit = e => { e.preventDefault(); mesgul($('button', f), async () => { const k = $('#dkod').value.trim(); if (k.length < 6) throw new Error('KISI_YOK'); await cagirP('arkadas_ekle', { p_davet: k }); bildir('İstek gönderildi.'); dostEkran(); }); };
   istekBagla(dostEkran);
-  bas('[data-cagir]', async (v) => { await hesapSor(); const r = await cagirP('oda_kur'); await cagirP('odaya_cagir', { p_kod: r.kod, p_kim: v.cagir }); kanca.gir(r); bildir('Oda kuruldu, arkadaşın çağrıldı.'); });
+  bas('[data-cagir]', async (v) => { await hesapSor(); const r = await cagirP('oda_kur', kurSecim()); await cagirP('odaya_cagir', { p_kod: r.kod, p_kim: v.cagir }); kanca.gir(r); bildir('Oda kuruldu, arkadaşın çağrıldı.'); });
   $$('[data-sil]').forEach(b => b.onclick = () => {
     const d = pencere(`<h2>${kacis(b.dataset.ad)}</h2><p class="aciklama">Arkadaş listenden çıkarırsan birbirinizi oyuna çağıramazsınız.</p><button class="ikinci" id="cikar">Arkadaşlıktan çıkar</button>`);
     $('#cikar', d).onclick = async () => { d.close(); await cagirP('arkadas_yanit', { p_kim: b.dataset.sil, p_kabul: false }).catch(h => bildir(h.message)); dostEkran(); };

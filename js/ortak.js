@@ -11,6 +11,8 @@ export const bekle = ms => new Promise(r => setTimeout(r, ms));
 
 export let kayit = {};
 try { kayit = JSON.parse(localStorage.getItem('yazboz')) || {}; } catch {}
+// Arkadaşı doğrudan çağırırken son seçim; oylama iki kişiyle olmaz
+export const kurSecim = () => { const s = kayit.oyun; return s && s.mod !== 'oylama' ? { p_mod: s.mod, p_toplam: s.toplam } : {}; };
 export const sakla = () => { try { localStorage.setItem('yazboz', JSON.stringify(kayit)); } catch {} };
 
 // Ekranlar birbirini buradan çağırır (oyun.js doldurur)
@@ -35,6 +37,9 @@ const METIN = {
   SORU_EKSIK: 'Soru kaydedilemedi. Boş ya da çok uzun bir yer var.',
   SIK_AYNI: 'İki şık aynı olamaz.',
   SORU_VAR: 'Bu soru zaten var.',
+  OYLAMA_AZ: 'Oylama için masada en az 3 kişi olmalı.',
+  SORU_AZ: 'Bu konularda soru kalmamış, başka konu da aç.',
+  SECIM_YOK: 'Oyun türünü yeniden seç.',
   KONU_AZ: 'Bir konuda en az 10 soru kalmalı. Önce yenisini ekle.',
   CAY_YETMEZ: 'Bardağında o kadar çay yok.',
   CAY_BEKLE: 'Az önce istedin, birkaç saat sonra tekrar isteyebilirsin.',

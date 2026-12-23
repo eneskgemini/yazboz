@@ -1,16 +1,18 @@
 // Şıksız sorular. Tahmin: herkes bir sayı yazar, en yakın kazanır. Oylama: şıklar masadakiler, çoğunluğu tutturan kazanır
-import * as ses from './ses.js?v=39';
-import { $, $$, kacis, kanca, sayi, sakin, titre } from './ortak.js?v=39';
-import { yuz, yuzleriDoldur } from './kisi.js?v=39';
-import { konuIz } from './rozet.js?v=39';
-import { ciz } from './kalem.js?v=39';
-import { TIK } from './resim.js?v=39';
+import * as ses from './ses.js?v=40';
+import { KONU, $, $$, kacis, kanca, sayi, sakin, titre } from './ortak.js?v=40';
+import { yuz, yuzleriDoldur } from './kisi.js?v=40';
+import { konuIz } from './rozet.js?v=40';
+import { ciz } from './kalem.js?v=40';
+import { TIK } from './resim.js?v=40';
 
 const oda = () => kanca.odada(), kisi = id => oda().oyuncular.find(o => o.id === id);
 export const OZEL = { tahmin: { ad: 'Tahmin', alt: 'En yakın kazanır', renk: '#c4202b', iz: '<path fill-rule="evenodd" d="M12 1.500A10.500 10.500 0 1 0 12 22.500A10.500 10.500 0 1 0 12 1.500ZM12 5A7 7 0 1 1 12 19A7 7 0 1 1 12 5Z"/><circle cx="12" cy="12" r="3.700"/>' },
   oylama: { ad: 'Oylama', alt: 'Masa kimi seçer?', renk: '#1a35ab', iz: '<path fill-rule="evenodd" d="M7 1.500H17V11H7ZM9.200 6.200L11.300 8.400L15 4.300L13.900 3.200L11.200 6.200L10.200 5.100Z"/><path d="M2.500 9H5.500V12.500H18.500V9H21.500V22H2.500Z"/>' } };
 export const ozel = () => OZEL[oda()?.soru?.tur];
-export const soruIz = s => (OZEL[s.tur] ? `<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:${OZEL[s.tur].renk}">${OZEL[s.tur].iz}</svg>` : konuIz(s.konu));
+// Tahminin de konusu var; oylamanın yerine sandık durur
+export const soruAd = s => (s.tur === 'oylama' ? OZEL.oylama.ad : KONU[s.konu]);
+export const soruIz = s => (s.tur === 'oylama' ? `<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:${OZEL.oylama.renk}">${OZEL.oylama.iz}</svg>` : konuIz(s.konu));
 // Birimi olmayan sayı yıldır, noktayla ayrılmaz
 export const bicim = (n, birim) => (birim ? sayi(n) : String(n));
 const SIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5H21V19H8.500L2 12Z" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round"/><path d="M11.500 9.300L17 14.700M17 9.300L11.500 14.700" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg>';

@@ -1,13 +1,13 @@
 // Günlük marka: yedi gün artan hediye. Alınmadıysa ana ekranda kendiliğinden açılır, sonra marka tuşundan bakılır
-import { cagir } from './ag.js?v=39';
-import * as ses from './ses.js?v=39';
-import { $, ekran, kayit, mesgul, pencere, sayi, kanca, sakin, titre } from './ortak.js?v=39';
-import { P, koy } from './kisi.js?v=39';
-import { TIK } from './resim.js?v=39';
+import { cagir } from './ag.js?v=40';
+import * as ses from './ses.js?v=40';
+import { $, ekran, kayit, mesgul, pencere, sayi, kanca, sakin, titre } from './ortak.js?v=40';
+import { P, koy } from './kisi.js?v=40';
+import { TIK } from './resim.js?v=40';
 
 let sorulan = null, zaman = 0;   // sorulan: bugün bir kez kendiliğinden açıldı, kapatan yeniden rahatsız edilmez
 // Açılıştaki kalem işini bitirmeden (ilk dokunuşu bekliyor olabilir) pencere açılmaz
-const uygun = bos => P?.bonus && !P.bonus.alindi && P.ben.ad_secti && sorulan !== P.bonus.bugun && !bos && $('.baslik') && ekran.classList.contains('hazirim') && !$('.cizen:not(.gitti)') && !$('dialog[open]') && !$('#oyna')?.disabled && !kanca.odada();
+const uygun = bos => P?.bonus && !P.bonus.alindi && P.ben.ad_secti && sorulan !== P.bonus.bugun && !bos && $('.baslik') && ekran.classList.contains('hazirim') && !$('.cizen:not(.gitti)') && !document.querySelector('dialog[open]') && !$('#oyna')?.disabled && !kanca.odada();
 export function bonusSor(davetli) { clearTimeout(zaman); if (uygun(davetli)) zaman = setTimeout(() => { if (uygun(davetli) && !document.hidden) bonusAc(); }, 1500); }
 
 const yigin = g => `<img src="gorsel/bonus${g}.webp" alt="" draggable="false">`;
