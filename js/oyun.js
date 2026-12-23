@@ -1,15 +1,15 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=22';
-import * as ses from './ses.js?v=22';
-import { ciz } from './kalem.js?v=22';
-import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=22';
-import { LAFLAR, lafSec } from './laf.js?v=22';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=22';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=22';
-import { anaEkran, davet, dostIste } from './acilis.js?v=22';
-import { rozetGoster, konuIz } from './rozet.js?v=22';
-import { editorEkran, editorLink } from './editor.js?v=22';
-import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=22';
-import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=22';
+import { cagir, dinle, birak, simdi } from './ag.js?v=23';
+import * as ses from './ses.js?v=23';
+import { ciz } from './kalem.js?v=23';
+import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=23';
+import { LAFLAR, lafSec } from './laf.js?v=23';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=23';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, paylas, enerjiAc } from './kisi.js?v=23';
+import { anaEkran, davet, dostIste } from './acilis.js?v=23';
+import { rozetGoster, konuIz } from './rozet.js?v=23';
+import { editorEkran, editorLink } from './editor.js?v=23';
+import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=23';
+import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=23';
 
 const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 
