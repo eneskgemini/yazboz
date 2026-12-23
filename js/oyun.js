@@ -1,18 +1,18 @@
-import { cagir, dinle, birak, simdi } from './ag.js?v=27';
-import * as ses from './ses.js?v=27';
-import { ciz } from './kalem.js?v=27';
-import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=27';
-import { LAFLAR, lafSec } from './laf.js?v=27';
-import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=27';
-import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=27';
-import { anaEkran, davet, dostIste } from './acilis.js?v=27';
-import { rozetGoster, konuIz } from './rozet.js?v=27';
-import { editorEkran, editorLink } from './editor.js?v=27';
-import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=27';
-import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=27';
-import { itmeTazele } from './itme.js?v=27';
-import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=27';
-import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=27';
+import { cagir, dinle, birak, simdi } from './ag.js?v=28';
+import * as ses from './ses.js?v=28';
+import { ciz } from './kalem.js?v=28';
+import { kodIstaka, istakaya, TIK, CARPI, lafSimge, sesSimge } from './resim.js?v=28';
+import { LAFLAR, lafSec } from './laf.js?v=28';
+import { KONU, ekran, $, $$, tirnak, kacis, titre, kayit, sakla, bildir, mesgul, pencere, disari, kanca, sakin } from './ortak.js?v=28';
+import { P, yuz, yuzleriDoldur, yenile, siraEkran, dostEkran, haberEkran, profilEkran, menuTaze, arkadasCagir, oyuncuEkle, odayaGir, paylas, enerjiAc } from './kisi.js?v=28';
+import { anaEkran, davet, dostIste } from './acilis.js?v=28';
+import { rozetGoster, konuIz } from './rozet.js?v=28';
+import { editorEkran, editorLink } from './editor.js?v=28';
+import { atTus, atBagla, atTaze, atGeldi, atIpucu, atisSil, atYukle, botAt } from './at.js?v=28';
+import { gunEkran, gunTaze, gunBitti, itmeSatir } from './gunluk.js?v=28';
+import { itmeTazele } from './itme.js?v=28';
+import { gonderResim, yazbozResmi, resimHazirla, cikma } from './paylasim.js?v=28';
+import { veresiyeEkran, defterPencere, hesabi, borc } from './veresiye.js?v=28';
 
 const DEFTER = 4300, BASLIK = 3400;   // BASLIK: sunucunun soru öncesi beklemesi (ms)
 
@@ -496,15 +496,16 @@ function bitti() {
   const [bas, ac] = p.length < 2 ? [`${ust} puan yazdın`, 'Asıl oyun arkadaşlarla, oda kur çağır.']
     : ust === dip ? ['Berabere bitti', 'Bu sefer herkes kendi çayını öder.']
     : [kaz.length > 1 ? `${say(kaz.map(x => x.ad))} berabere kazandı` : `Masayı ${kaz[0].ad} aldı`, `Çayları ${son.length < 2 && son[0].id === D.ben ? 'sen ısmarlıyorsun' : `${say(son.map(x => x.ad))} ısmarlıyor`}.`];
-  ekran.innerHTML = `<header class="kafa2"><div><h1></h1><p></p></div><button class="paylas" id="paylas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 3.500L22 11L13.500 18.500V14.200C8.500 14.200 5 15.600 2.300 19.500C3 13.600 6.700 8.800 13.500 7.900Z"/></svg><span>Gruba gönder</span></button></header>${yazboz(0)}
+  const coin = p.find(o => o.id === D.ben)?.t ?? 0;
+  ekran.innerHTML = `<header class="kafa2"><div><h1></h1><p></p>${coin ? `<span class="coin artar" role="img" aria-label="${coin} coin kazandın"><img src="gorsel/coin.webp" alt="" draggable="false"><b>+${coin}</b></span>` : ''}</div><button class="paylas" id="paylas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 3.500L22 11L13.500 18.500V14.200C8.500 14.200 5 15.600 2.300 19.500C3 13.600 6.700 8.800 13.500 7.900Z"/></svg><span>Gruba gönder</span></button></header>${yazboz(0)}
   <footer class="tezgah son"><div class="yanyana"><div class="basla"></div>${atTus()}</div><div class="kucuk"><button class="duz" id="konu">Konular</button><button class="duz" id="ekle">Oyuncular</button><button class="duz" id="veresi">Defter</button><button class="duz" id="kalk">Odadan çık</button></div></footer>
   <dialog class="cekmece" id="konupen"><div class="deric">${konular(true)}<button class="ana" id="tamam">Tamam</button></div></dialog>`;
   $('.kafa2 h1').textContent = bas; $('.kafa2 p').textContent = ac;
   const c = $('#konupen'); $('#konu').onclick = () => c.showModal(); $('#tamam').onclick = () => c.close(); c.onclick = e => { if (disari(c, e)) c.close(); };
   $('#kalk').onclick = kalk; konularBagla(); yazbozBitir(); atBagla();
   const ozet = { el: D.el, kod: D.kod, oyuncular: p.map(o => ({ ad: o.ad, t: o.t, puanlar: Array.from({ length: D.toplam }, (_, i) => puan(o.id, i + 1)) })), alt: p.length < 2 ? [p[0].ad, `${ust} puan yazdı`] : ust === dip ? ['Berabere bitti', 'Herkes kendi çayını öder'] : ['Çaylar', son.length > 3 ? `${son.length} kişiden` : cikma(say(son.map(x => x.ad)))] };
-  const resAd = `${D.kod}-${D.el}`, uret = () => yazbozResmi(ozet), gonder = $('#paylas'), metin = p.length < 2 ? `Yazboz'da ${ust} puan yazdım.` : ust === dip ? 'Yazboz berabere bitti.' : `${bas}. Çaylar ${ozet.alt[1].replace('’', "'")}.`;
-  gonder.onclick = () => mesgul(gonder, () => gonderResim(resAd, uret, metin)); setTimeout(() => { if (gonder.isConnected) resimHazirla(resAd, uret); }, 900);
+  const resAd = `${D.kod}-${D.el}`, uret = () => yazbozResmi(ozet), gonder = $('#paylas');
+  gonder.onclick = () => mesgul(gonder, () => gonderResim(resAd, uret)); setTimeout(() => { if (gonder.isConnected) resimHazirla(resAd, uret); }, 900);
   const df = $('#veresi'); df.hidden = D.tur !== 'oda' || !P; df.onclick = () => { ses.dokun(true); defterPencere(); };
   const el = evre; yenile().then(() => {   // borç deftere işlendi: toplamı da söyle
     if (evre !== el || D?.tur !== 'oda' || p.length < 2 || ust === dip) return;

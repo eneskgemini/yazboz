@@ -1,11 +1,11 @@
 // Günün 5 sorusu: duvar takvimi, sonuç ve arkadaşların tablosu
-import { cagir, simdi } from './ag.js?v=27';
-import * as ses from './ses.js?v=27';
-import { ciz } from './kalem.js?v=27';
-import { $, $$, ekran, kacis, kayit, sakla, mesgul, bildir, kanca, sakin, titre, sayi } from './ortak.js?v=27';
-import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, yenile, yuz, yuzleriDoldur } from './kisi.js?v=27';
-import { gonderResim, gunResmi, resimHazirla } from './paylasim.js?v=27';
-import { itmeHal, itmeAc } from './itme.js?v=27';
+import { cagir, simdi } from './ag.js?v=28';
+import * as ses from './ses.js?v=28';
+import { ciz } from './kalem.js?v=28';
+import { $, $$, ekran, kacis, kayit, sakla, mesgul, bildir, kanca, sakin, titre, sayi } from './ortak.js?v=28';
+import { P, cagirP, hesapSor, menu, menuBagla, menuTaze, tepe, tepeBagla, yenile, yuz, yuzleriDoldur } from './kisi.js?v=28';
+import { gonderResim, gunResmi, resimHazirla } from './paylasim.js?v=28';
+import { itmeHal, itmeAc } from './itme.js?v=28';
 
 export const BUGUN = 'Europe/Istanbul';
 export function gunParca(t = simdi()) {
@@ -57,7 +57,7 @@ function alt(bitti) {
   const a = $('.altus'), hal = `${!!bitti}${!!T}`; if (!a || a.dataset.b === hal) return; a.dataset.b = hal;
   a.innerHTML = `<button class="ana">${bitti ? 'Gruba gönder' : 'Başla'}</button>`; const b = $('button', a);
   const g = gunParca(), uret = () => gunResmi(g, T, P), ad = `gun-${g.tarih}-${P?.ben.ad}`;
-  b.onclick = bitti ? () => mesgul(b, async () => { if (T) await gonderResim(ad, uret, `Yazboz'da günün 5 sorusunda ${T.dogru} bildim. Geçebilir misin?`); })
+  b.onclick = bitti ? () => mesgul(b, async () => { if (T) await gonderResim(ad, uret); })
     : () => mesgul(b, async () => { ses.uyan(); ses.dokun(true); await hesapSor(); if (!T && P) { await gunTaze(true); if (T?.bitti) return; }
       try { const r = await cagirP('gunluk_basla'); if (r.bitti) { await yenile(); return gunTaze(true); } kanca.gir(r); } catch (h) { if (h.message === 'GUN_OYNANDI') gunTaze(true); throw h; } });
   if (bitti && T) resimHazirla(ad, uret);

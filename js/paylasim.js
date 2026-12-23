@@ -1,7 +1,7 @@
 // Oyun sonunu ve günün sonucunu resim yapıp gruba gönderir
-import * as ses from './ses.js?v=27';
-import { halkaCiz, tikCiz, carpiCiz, duzCiz } from './kalem.js?v=27';
-import { $, bildir, kacis, pencere } from './ortak.js?v=27';
+import * as ses from './ses.js?v=28';
+import { halkaCiz, tikCiz, carpiCiz, duzCiz } from './kalem.js?v=28';
+import { $, bildir, pencere } from './ortak.js?v=28';
 
 const W = 1080, H = 1350;
 const BASILI = 'Arial, "Helvetica Neue", Archivo, sans-serif', EL = 'Kalem, cursive', KIRMIZI = '#c4202b', KALEM = '#2446d8', SIYAH = '#161616';
@@ -83,17 +83,20 @@ export async function gunResmi(g, T, P) {
 // Paylaşma penceresi yalnız dokunuşun hemen ardından açılır; resim bu yüzden önceden hazırlanır
 let hazir = { ad: '', is: null };
 export function resimHazirla(ad, uret) { if (hazir.ad !== ad) { const is = uret(); is.catch(() => { if (hazir.is === is) hazir = { ad: '', is: null }; }); hazir = { ad, is }; } return hazir.is; }
-export async function gonderResim(ad, uret, yazi) {
-  ses.dokun(true); let f = null;
-  try { f = await resimHazirla(ad, uret); } catch (h) { console.warn(h); }
-  if (f && matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) {
-    try { return await navigator.share({ files: [f], text: yazi }); } catch (h) { if (h.name === 'AbortError') return; }
-  }
-  const wa = `https://wa.me/?text=${encodeURIComponent(yazi)}`, r = f && URL.createObjectURL(f);
-  // Bilgisayarda link yalnız yazıyı taşır; resim panoya kopyalanır, sohbete yapıştırılır
-  let png = null; const kopya = f && window.ClipboardItem && navigator.clipboard?.write;
-  if (kopya) png = createImageBitmap(f).then(b => new Promise(ok => { const t = document.createElement('canvas'); t.width = b.width; t.height = b.height; t.getContext('2d').drawImage(b, 0, 0); t.toBlob(ok, 'image/png'); }));
-  const d = pencere(`${r ? `<img class="onizle" src="${r}" alt="Paylaşılacak resim">` : ''}<a class="ana" href="${kacis(wa)}" target="_blank" rel="noopener">WhatsApp’ta gönder</a>${kopya ? '<p class="kucukyazi">Resim kopyalanır, sohbete yapıştır.</p>' : ''}${r ? `<a class="ikinci" href="${r}" download="${f.name}">Resmi indir</a>` : ''}`);
-  if (kopya) $('.ana', d).addEventListener('click', () => navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]).catch(h => console.warn(h)));
-  d.addEventListener('close', () => r && setTimeout(() => URL.revokeObjectURL(r), 4000)); $('.ana', d).addEventListener('click', () => setTimeout(() => d.close(), 300));
+// Telefonda yalnız resim gönderilir: yanına yazı konunca bazı telefonlarda WhatsApp resmi atıp yazıyı gönderiyor.
+// Bilgisayarda WhatsApp siteden resim almaz; resim panoya kopyalanır, sohbete yapıştırılır
+export async function gonderResim(ad, uret) {
+  ses.dokun(true); let f; try { f = await resimHazirla(ad, uret); } catch (h) { console.warn(h); return bildir('RESIM_YOK'); }
+  const olur = navigator.canShare?.({ files: [f] }), telefon = matchMedia('(pointer: coarse)').matches;
+  const paylas = async () => { try { await navigator.share({ files: [f] }); return true; } catch (h) { return h.name === 'AbortError'; } };
+  if (telefon && olur && await paylas()) return;
+  const r = URL.createObjectURL(f), png = window.ClipboardItem && navigator.clipboard?.write ? createImageBitmap(f).then(b => new Promise(ok => { const t = document.createElement('canvas'); t.width = b.width; t.height = b.height; t.getContext('2d').drawImage(b, 0, 0); t.toBlob(ok, 'image/png'); })) : null;
+  const d = pencere(`<img class="onizle" src="${r}" alt="Gönderilecek resim"><button class="ana" id="kopyala">${png ? 'Resmi kopyala, WhatsApp’ı aç' : 'WhatsApp’ı aç'}</button><p class="kucukyazi">${png ? 'Sohbette yapıştır (Ctrl+V), resim gider.' : 'Önce resmi indir, sonra sohbete ekle.'}</p><div class="ikili">${olur ? '<button class="ikinci" id="paylasd">Paylaş</button>' : ''}<a class="ikinci" href="${r}" download="${f.name}">İndir</a></div>`);
+  d.addEventListener('close', () => setTimeout(() => URL.revokeObjectURL(r), 4000));
+  $('#kopyala', d).onclick = async () => {   // önce kopyala, sonra aç: sekme değişince tarayıcı kopyalamaya izin vermez
+    let oldu = false; if (png) try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': await png })]); oldu = true; } catch (h) { console.warn(h); }
+    if (png && !oldu) return bildir('Resim kopyalanamadı. İndirip sohbete ekle.');
+    if (oldu) bildir('Resim kopyalandı. Sohbete yapıştır.', 6000); window.open('https://web.whatsapp.com/', '_blank', 'noopener');
+  };
+  const p = $('#paylasd', d); if (p) p.onclick = async () => { if (await paylas()) d.close(); };
 }

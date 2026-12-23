@@ -1,11 +1,11 @@
 // Hesap, enerji, arkadaşlar, bildirimler, sıralama, profil
-import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=27';
-import { GOOGLE } from './ayar.js?v=27';
-import * as ses from './ses.js?v=27';
-import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=27';
-import { ROZET, kapak } from './rozet.js?v=27';
-import { sesSimge } from './resim.js?v=27';
-import { itmeAc } from './itme.js?v=27';
+import { cagir, kisiDinle, girisYap, simdi } from './ag.js?v=28';
+import { GOOGLE } from './ayar.js?v=28';
+import * as ses from './ses.js?v=28';
+import { $, $$, ekran, kacis, kayit, sakla, bildir, mesgul, pencere, sayi, kanca, KONU, bekle, sakin } from './ortak.js?v=28';
+import { ROZET, kapak } from './rozet.js?v=28';
+import { sesSimge } from './resim.js?v=28';
+import { itmeAc } from './itme.js?v=28';
 
 export let P = null;            // sunucudan gelen profil durumu
 let dinlenen = null;
@@ -27,7 +27,7 @@ function koy(j, benOdedim) {
       else if (iste) { bildir(`${iste.ad} çayını istiyor.`); ses.cin(1); } else if (silen && !benOdedim) { bildir(`${silen.ad} çay borcunu defterden sildi.`); ses.onay(); }
     }
   }
-  kanca.taze?.();
+  kanca.taze?.(); coinTaze();
 }
 export async function yenile() {
   if (!kayit.profil) return;
@@ -73,7 +73,6 @@ export async function enerjiAc(bitti) {
   if (!P || document.querySelector('.enerjikutu')) return;
   const b = P.ben, d = pencere(`<div class="enerjikutu"><i class="buyukcay" style="--k:${Math.min(15, Math.round(b.enerji * 1.5))}"></i><div><h2>${bitti ? 'Enerjin bitti' : `Enerjin ${b.enerji > 10 ? b.enerji : `${b.enerji}/10`}`}</h2>
     <p>${b.dolum ? 'Sıradaki enerji <b data-dolum></b> sonra gelecek.' : 'Bardak dolu, oynamaya hazırsın.'}</p></div></div>
-    <p class="aciklama">Her oyun 1 enerji harcar. 3 saatte bir 1 enerji gelir, gece yarısı 10’a dolar.</p>
     ${b.enerji < 10 ? `<button class="ana" id="izle"${b.video < 1 ? ' disabled' : ''}>Video izle, 1 enerji kazan</button><p class="kucukyazi">${b.video > 0 ? `Bugün ${b.video} video hakkın var.` : 'Bugünlük video hakkın bitti.'}</p>` : ''}`);
   dolumYaz(); const i = $('#izle', d); if (i) i.onclick = () => mesgul(i, async () => { d.close(); await videoIzle(); });
 }
@@ -115,24 +114,27 @@ async function googleDugme(yer, tamam) {
     google.accounts.id.renderButton(yer, { theme: 'outline', size: 'large', shape: 'rectangular', text: 'continue_with', locale: 'tr', width: Math.min(360, yer.clientWidth) });
   } catch (h) { console.warn(h); yer.innerHTML = '<p class="kucukyazi">Google girişi yüklenemedi. Sayfayı yenileyip tekrar dene.</p>'; }
 }
-export function hesapSor() {
-  if (P) return Promise.resolve();
-  return new Promise((tamam, vazgec) => {
-    let oldu = false;
-    const d = pencere(`<h2>Masaya kim oturuyor?</h2>
-      ${GOOGLE ? '<p class="aciklama">Google ile girersen puanın ve arkadaşların telefon değişse de seninle gelir.</p><div id="gdugme"></div><div class="ya">ya da</div>' : ''}
-      <label class="satir"><span>Adın</span><input id="ad" maxlength="12" autocomplete="nickname" autocapitalize="words" enterkeyhint="done" spellcheck="false" value="${kacis(kayit.ad || '')}"></label>
-      <button class="${GOOGLE ? 'ikinci' : 'ana'}" id="misafir">${GOOGLE ? 'Misafir olarak gir' : 'Oyuna gir'}</button><p class="kucukyazi"><a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik ve kullanım</a></p>`);
-    const bit = () => { oldu = true; d.close(); tamam(); };
-    d.addEventListener('close', () => { if (!oldu) vazgec(new Error('VAZGEC')); });
-    if (GOOGLE) googleDugme($('#gdugme', d), bit);
-    const ad = $('#ad', d), m = $('#misafir', d);
-    ad.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); m.click(); } };
-    m.onclick = () => mesgul(m, async () => {
-      const a = ad.value.trim(); if (!a) { ad.focus(); throw new Error('AD_BOS'); }
-      const r = await cagir('profil_ac', { p_ad: a }); kayit.profil = r.anahtar; kayit.ad = a; sakla(); koy(r.profil); bit();
-    });
+// Oynamak için Google hesabı ve kimsede olmayan bir kullanıcı adı gerekir
+export const hesapSor = async () => { if (!P?.ben.bagli) await girSor(); if (!P.ben.ad_secti) await adSor(); };
+const girSor = () => new Promise((tamam, vazgec) => {
+  let oldu = false;
+  const d = pencere(`<h2>Oynamak için gir</h2><div id="gdugme"></div><p class="kucukyazi">${P ? 'Puanın ve arkadaşların aynen kalır.' : '<a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik ve kullanım</a>'}</p>`);
+  d.addEventListener('close', () => { if (!oldu) vazgec(new Error('VAZGEC')); });
+  googleDugme($('#gdugme', d), () => { oldu = true; d.close(); tamam(); });
+});
+const adSor = () => new Promise((tamam, vazgec) => {
+  let oldu = false; const d = adPencere('Kullanıcı adını seç', 'Tamam', () => { oldu = true; d.close(); tamam(); });
+  d.addEventListener('close', () => { if (!oldu) vazgec(new Error('VAZGEC')); });
+});
+function adPencere(baslik, tus, bitti) {
+  const d = pencere(`<h2>${baslik}</h2><label class="satir"><span>Adın</span><input id="yad" maxlength="12" value="${kacis(P.ben.ad)}" autocomplete="nickname" autocapitalize="words" enterkeyhint="done" spellcheck="false"></label><p class="adhata" role="alert"></p><button class="ana" id="kaydet">${tus}</button>`);
+  const k = $('#kaydet', d), i = $('#yad', d), h = $('.adhata', d); i.focus(); i.select(); i.oninput = () => { h.textContent = ''; }; i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); k.click(); } };
+  k.onclick = () => mesgul(k, async () => {
+    const a = i.value.trim(); if (!a) { i.focus(); h.textContent = 'Bir ad yaz.'; return; }
+    try { await cagirP('profil_ad', { p_ad: a }); } catch (e) { if (e.message !== 'AD_DOLU') throw e; h.textContent = 'Bu ad alınmış, başka bir ad yaz.'; i.select(); return; }
+    kayit.ad = P.ben.ad; sakla(); bitti();
   });
+  return d;
 }
 
 /* ---------- alt menü ---------- */
@@ -151,17 +153,31 @@ export const menuBagla = () => { const m = $('.menu'); if (m) m.dataset.y = menu
 }); };
 // Sayılar değişmediyse menüye dokunma, yoksa süren animasyon yarıda kalır
 export function menuTaze(aktif) { const m = $('.menu'), y = menu(aktif); if (!m || m.dataset.y === y) return; const gizli = m.classList.contains('gizli'); m.outerHTML = y; menuBagla(); $('.menu').classList.toggle('gizli', gizli); }
-// Ana sayfada enerjinin yanında günün takvimi durur: oynanmadıysa kırmızı noktalı
-const gunDugme = () => { const g = P?.gunluk, n = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric' }).format(new Date(simdi())); return `<button class="gundugme${g?.bitti ? '' : ' bekler'}" aria-label="Günün 5 sorusu${g?.bitti ? `, ${g.dogru} doğru` : ''}"><i>${n}</i><span>${g?.bitti ? `Bugün<b>${g.dogru}/5</b>` : 'Günün<b>5 sorusu</b>'}</span></button>`; };
-export const tepe = ana => `<header class="tepe">${ana && !P ? '' : enerjiDugme()}${ana ? gunDugme() : ''}<button class="yuvarlak" id="ses" aria-label="Ses" aria-pressed="${ses.sesAcik()}">${sesSimge(ses.sesAcik())}</button></header>`;
+// Çayın yanında coin bakiyesi. Bakiye artmışsa eski sayıdan yenisine doğru sayar
+const coinYazi = () => `<span class="coin" role="img" aria-label="${sayi(P.ben.coin)} coin"><img src="gorsel/coin.webp" alt="" draggable="false"><b>${sayi(P.ben.coin)}</b></span>`;
+function coinTaze() {
+  const k = $('.tepe .coin'); if (!P || !k) return; const b = $('b', k), son = P.ben.coin, bas = kayit.coin?.id === P.ben.id ? kayit.coin.n : son;
+  const bitir = () => { if (kayit.coin?.id !== P.ben.id || kayit.coin.n !== son) { kayit.coin = { id: P.ben.id, n: son }; sakla(); } };
+  k.setAttribute('aria-label', `${sayi(son)} coin`); if (k.dataset.son === String(son)) return; k.dataset.son = son;
+  if (son <= bas || sakin()) { b.textContent = sayi(son); return bitir(); }
+  k.classList.add('artar'); b.textContent = sayi(bas); const t0 = performance.now() + 350, sure = Math.min(1100, 300 + (son - bas) * 12);
+  const adim = t => {
+    if (!b.isConnected || k.dataset.son !== String(son)) return; const u = Math.max(0, Math.min(1, (t - t0) / sure)); b.textContent = sayi(Math.round(bas + (son - bas) * (1 - (1 - u) ** 3)));
+    if (u < 1) return requestAnimationFrame(adim); k.classList.remove('artar'); bitir(); ses.cin(2);
+  };
+  requestAnimationFrame(adim);
+}
+export const tepe = () => `<header class="tepe">${enerjiDugme()}${P ? coinYazi() : ''}<button class="yuvarlak" id="ses" aria-label="Ses" aria-pressed="${ses.sesAcik()}">${sesSimge(ses.sesAcik())}</button></header>`;
+// Günün takvimi ana sayfadaki kâğıdın köşesinde durur: oynanmadıysa kırmızı noktalı
+export const gunDugme = () => { const g = P?.gunluk, n = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric' }).format(new Date(simdi())); return `<button class="gundugme${g?.bitti ? '' : ' bekler'}" aria-label="Günün 5 sorusu${g?.bitti ? `, ${g.dogru} doğru` : ''}"><i>${n}</i><span>${g?.bitti ? `Bugün<b>${g.dogru}/5</b>` : 'Günün<b>5 sorusu</b>'}</span></button>`; };
 export function tepeBagla() {
   dolumYaz();
-  const e = $('.enerji'), g = $('.gundugme'); if (e) e.onclick = () => enerjiAc(); if (g) g.onclick = () => { ses.uyan(); ses.dokun(true); kanca.sekme('gun'); };
+  coinTaze(); const e = $('.enerji'), g = $('.gundugme'); if (e) e.onclick = () => enerjiAc(); if (g) g.onclick = () => { ses.uyan(); ses.dokun(true); kanca.sekme('gun'); };
   const s = $('#ses'); s.onclick = () => { ses.sesDegistir(); s.innerHTML = sesSimge(ses.sesAcik()); s.setAttribute('aria-pressed', ses.sesAcik()); };
 }
 // Sayfa: yazboz kâğıdı üstünde başlık + içerik. Girilmemişse önce hesap sorar.
 function sayfa(ad, baslik, ic) {
-  ekran.innerHTML = `${tepe()}<section class="yaprak"><h1>${baslik}</h1><div class="ic">${P ? ic() : '<p class="bosyazi">Burayı görmek için önce adını yaz.</p><button class="ana" id="girs">Hesap aç</button>'}</div></section>${menu(ad)}`;
+  ekran.innerHTML = `${tepe()}<section class="yaprak"><h1>${baslik}</h1><div class="ic">${P ? ic() : '<p class="bosyazi">Burayı görmek için önce gir.</p><button class="ana" id="girs">Gir</button>'}</div></section>${menu(ad)}`;
   menuBagla(); tepeBagla(); yuzleriDoldur();
   const g = $('#girs'); if (g) g.onclick = () => hesapSor().then(() => kanca.sekme(ad)).catch(() => {});
 }
@@ -202,7 +218,7 @@ export function dostEkran() {
   $('#kodpaylas').onclick = () => paylas(`Yazboz'da arkadaş olalım. Kodum: ${P.ben.davet}`, davetLink());
   const f = $('.kodekle'); f.onsubmit = e => { e.preventDefault(); mesgul($('button', f), async () => { const k = $('#dkod').value.trim(); if (k.length < 6) throw new Error('KISI_YOK'); await cagirP('arkadas_ekle', { p_davet: k }); bildir('İstek gönderildi.'); dostEkran(); }); };
   istekBagla(dostEkran);
-  bas('[data-cagir]', async (v) => { const r = await cagirP('oda_kur'); await cagirP('odaya_cagir', { p_kod: r.kod, p_kim: v.cagir }); kanca.gir(r); bildir('Oda kuruldu, arkadaşın çağrıldı.'); });
+  bas('[data-cagir]', async (v) => { await hesapSor(); const r = await cagirP('oda_kur'); await cagirP('odaya_cagir', { p_kod: r.kod, p_kim: v.cagir }); kanca.gir(r); bildir('Oda kuruldu, arkadaşın çağrıldı.'); });
   $$('[data-sil]').forEach(b => b.onclick = () => {
     const d = pencere(`<h2>${kacis(b.dataset.ad)}</h2><p class="aciklama">Arkadaş listenden çıkarırsan birbirinizi oyuna çağıramazsınız.</p><button class="ikinci" id="cikar">Arkadaşlıktan çıkar</button>`);
     $('#cikar', d).onclick = async () => { d.close(); await cagirP('arkadas_yanit', { p_kim: b.dataset.sil, p_kabul: false }).catch(h => bildir(h.message)); dostEkran(); };
@@ -215,7 +231,7 @@ function istekBagla(sonra) {
 }
 
 /* ---------- bildirimler ---------- */
-export async function odayaGir(kod) { kanca.gir(await cagir('odaya_gir', { ...A(), p_kod: kod })); }
+export async function odayaGir(kod) { await hesapSor(); kanca.gir(await cagir('odaya_gir', { ...A(), p_kod: kod })); }
 export function haberEkran() {
   sayfa('haber', 'Bildirimler', () => {
     const gelen = P.istekler.filter(i => !i.benden);
@@ -258,11 +274,7 @@ function rozetAc(k) {
   const n = P.rozetler[k] ?? 0, konu = k.startsWith('usta_') ? k.slice(5) : null, y = konu ? Math.min(25, P.konular[konu] ?? 0) : 0;
   pencere(`<div class="rozetac">${kapak(k, { soluk: !n })}<h2>${kacis(ROZET[k][0])}</h2><p>${kacis(ROZET[k][1])}</p><p class="kucukyazi">${n ? 'Kazandın.' : konu ? `${KONU[konu]}: ${y}/25` : 'Daha kazanmadın.'}</p></div>`); ses.uyan(); ses.cin(2);
 }
-function adDegis() {
-  const d = pencere(`<h2>Adını değiştir</h2><label class="satir"><span>Adın</span><input id="yad" maxlength="12" value="${kacis(P.ben.ad)}" autocomplete="nickname" spellcheck="false"></label><button class="ana" id="kaydet">Kaydet</button>`);
-  const k = $('#kaydet', d), i = $('#yad', d); i.focus(); i.onkeydown = e => { if (e.key === 'Enter') k.click(); };
-  k.onclick = () => mesgul(k, async () => { if (!i.value.trim()) throw new Error('AD_BOS'); await cagirP('profil_ad', { p_ad: i.value }); kayit.ad = i.value.trim(); sakla(); d.close(); profilEkran(); });
-}
+const adDegis = () => { const d = adPencere('Kullanıcı adını değiştir', 'Kaydet', () => { d.close(); profilEkran(); }); };
 async function fotoSec(f) {
   if (!f) return;
   try {
